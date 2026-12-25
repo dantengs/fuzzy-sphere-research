@@ -1,0 +1,117 @@
+{
+  "flow_source_v2.zip": {
+    "path": "flow_source_v2.zip",
+    "sha256": "4b79387faee880181d9ff3693319ebd6222c5d9436aba397b830baf01ac6ccbf",
+    "bytes": 9207372
+  },
+  "fixed_v3.zip": {
+    "path": "fixed_v3.zip",
+    "sha256": "394507e8c1094dee53ef88219ec2040eeb51843dddda1ff3d9211057bfcc247b",
+    "bytes": 4779245
+  },
+  "reanalysis_2612_27410.zip": {
+    "path": "literature_review_2612_27410/reanalysis_2612_27410.zip",
+    "sha256": "a6a4759e8966349847125bed35d6990a62236963aef74a76dbcad2dff46473a5",
+    "bytes": 1592237
+  },
+  "independent_impl_v0.1.zip": {
+    "path": "literature_review_2612_27410/reproduction/independent_impl_v0.1.zip",
+    "sha256": "125c24db86d667ced373c244bce5fd5c02d226bcabe7adc61674f4d198a0fde0",
+    "bytes": 59944
+  },
+  "SOURCE_STATUS_ZH.md": {
+    "path": "literature_review_2612_27410/reproduction/SOURCE_STATUS_ZH.md",
+    "sha256": "48f8801d9f349f544057889a4bba7754ba02c06777ea4955300a4f1b7b8334e8",
+    "bytes": 4637
+  },
+  "data_search_agent.md": {
+    "path": "literature_review_2612_27410/data_search_agent.md",
+    "sha256": "69359128609b00511d1b69e6ec80820b1c56f5e2f56622b79fe98c7d9bd2a678",
+    "bytes": 3707
+  },
+  "all_fits_index.csv": {
+    "path": "literature_review_2612_27410/reanalysis/results/all_fits_index.csv",
+    "sha256": "f6488b1c407eb07d69b542785a97a6a6885cacda296a31a1ef414028cc86a5e0",
+    "bytes": 19875
+  },
+  "panel_b.csv": {
+    "path": "flow_source_v2/audit/panel_b.csv",
+    "sha256": "2150eb29826cc9e95843d8a6a281c6037a372405009db51231134729c7bd9947",
+    "bytes": 23036
+  },
+  "panel_fit.csv": {
+    "path": "flow_source_v2/audit/panel_fit.csv",
+    "sha256": "8a131df90b661fbcf318ceded8bfe5ced5014a60531d1dbf2dd154bacedda1b5",
+    "bytes": 3696
+  },
+  "panel_a.csv": {
+    "path": "flow_source_v2/audit/panel_a.csv",
+    "sha256": "ebda31fb79aedbbe5b7ac9407111562b5110a96bbea8b71da4fa2496240333a0",
+    "bytes": 30358
+  },
+  "input.csv": {
+    "path": "fixed_v3/ode/input.csv",
+    "sha256": "24108ad568cd230850a968fb440f266372c125002068953afbc154298b7c929c",
+    "bytes": 6716
+  },
+  "extra.json": {
+    "path": "fixed_v3/ode/extra.json",
+    "sha256": "a618a388a7714dffab2ce044beef7070050f6299f6adc46201c173f49953ca6b",
+    "bytes": 74328
+  },
+  "calibration.csv": {
+    "path": "fixed_v3/ode/calibration.csv",
+    "sha256": "03810be670c05b7d16ddbb4c8a14a090791f511b693d93634ae75c4bb0e13fcf",
+    "bytes": 57357
+  },
+  "checked_profile.csv": {
+    "path": "fixed_v3/ode/checked_profile.csv",
+    "sha256": "6f9f1d87d0362e8f6b5b133cc607543a4d3ffbea596642a9e1907cfc8a301a74",
+    "bytes": 5022
+  },
+  "calibration.json": {
+    "path": "fixed_v3/ode/calibration.json",
+    "sha256": "83528e4b7b231af3af6504f9b98c5e4e3c24c3a40213dc33dbc162db53f7dc2c",
+    "bytes": 450
+  },
+  "models.csv": {
+    "path": "flow_source_v2/direct/models.csv",
+    "sha256": "f0cdf50ffbb92afe3dfb5802430fe550684b15b6c4d2ca5e1d3e55f8ff6e526b",
+    "bytes": 17974
+  },
+  "fits.json": {
+    "path": "fixed_v3/ode/fits.json",
+    "sha256": "0dc6c4a30efc417bd7a938675cd175c2fd83ec3f6434eeb5604cc8f79330e3e9",
+    "bytes": 868089
+  },
+  "restart.json": {
+    "path": "fixed_v3/ode/restart.json",
+    "sha256": "f08cacf130106846459ac9e5fde6e0d4daa583d98c348d083813d37fda2f81f7",
+    "bytes": 209301
+  },
+  "ordered.json": {
+    "path": "fixed_v3/ode/ordered.json",
+    "sha256": "88dd84e5a2d8cb689072945d65ccdec18672d50e8251872a876b29070f0d2038",
+    "bytes": 245673
+  },
+  "anchor.json": {
+    "path": "fixed_v3/ode/anchor.json",
+    "sha256": "94a79dc3a4a000500908965c5d774ace7e851ba795368057a1234d20dc7edb9c",
+    "bytes": 227561
+  },
+  "fits.csv": {
+    "path": "fixed_v3/step/fits.csv",
+    "sha256": "d44e5ce6edc1264a5b23755078c4cd114ebe62bc15ecaa3985fcee6fb7ded1e7",
+    "bytes": 25490
+  },
+  "smooth.csv": {
+    "path": "fixed_v3/local/smooth.csv",
+    "sha256": "2b099af8aede79eee1c48e7bf153e2798ce03730598832451ca802c5714f7f90",
+    "bytes": 3648
+  },
+  "validation.json": {
+    "path": "literature_review_2612_27410/reproduction/independent_impl/results/validation.json",
+    "sha256": "83ca510c77620dce16315eb60d148a591318b42a0182469024298d6ac784767e",
+    "bytes": 2790
+  }
+}

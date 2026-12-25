@@ -1,0 +1,24 @@
+{
+  "title": "N5–10 共有谱、身份依据与 OPE 外推",
+  "snapshot_date": "2026-10-19",
+  "inputs": {
+    "physics": "inputs/physics",
+    "fullQ": "inputs/fullQ",
+    "half": "inputs/half",
+    "paper": "inputs/paper",
+    "cg": "inputs/cg/cg_factors.json",
+    "cached_raw_targets": "inputs/cached_raw_targets",
+    "kk_diagnostics": "inputs/kk_diagnostics",
+    "provenance": "inputs/provenance"
+  },
+  "sizes": [5, 6, 7, 8, 9, 10],
+  "main_sizes": [6, 7, 8, 9, 10],
+  "window_sizes": [[5, 6, 7, 8, 9], [7, 8, 9, 10]],
+  "spectrum_delta_max": 6.6,
+  "max_L": 4,
+  "paper_reference_max": 5.5,
+  "stability_width": 0.1,
+  "family_spacing_tolerance": 0.1,
+  "kk_threshold": 0.25,
+  "require_cached_raw_targets": true
+}

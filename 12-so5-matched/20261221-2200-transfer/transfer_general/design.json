@@ -1,0 +1,10 @@
+{
+  "id": "all-even-discrete-v1",
+  "protocol": "6b0e70f8555d087f334d96d9e1f42e398e6be68b830129f9e71150edda24f710",
+  "reference_sources": "82317b4c02ff81790d26649302a619ffc230415bc814f90c6bcf1852b712ec77",
+  "model": "g=1, 200 slices, dt=0.04, Gaussian-averaged symmetric quadrature product, all even relative momenta including 0, M=-1,0,+1 in J",
+  "small": "N=2,4 independent full-sector discrete.cpp vs compact deterministic complex ket, 3 successive slices in both spin sectors; one and two-thread replicas, insertion vectors vs basis.py. Test flavor permutation including all exterior signs.",
+  "match": "N=5 full ordered 12 cuts against ed01/step/curve200.npz one, late, two, conn, jm, j, energy. Absolute elementwise tolerance 1e-9, no energy or curve values reported.",
+  "upper_bound": "Validation jobs may run only 2,4,5. No larger pilot, enumeration or production.",
+  "failure": "No replacement, no rerouting, no precision changes. Halt promotion on failed check."
+}

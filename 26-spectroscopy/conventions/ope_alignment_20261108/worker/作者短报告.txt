@@ -1,0 +1,45 @@
+Fuzzy-sphere OPE 归一化整理（2026-11-08）
+
+结论
+已按实际 Λ=23 Skydiving minS ver4 解析后 Spectrum 的约定重建。
+采用 beta_ABR=(d_R/(d_A d_B))^(1/4) lambda_iso，不再额外乘旧 h_ell。
+原始提取 c_r、内部 CG、带号 singlet normalization 和已保存相位全部保留。
+换算使用原始机器可读 lambda_iso；另列 me/Z/c_r/CG 重放值，绝不从论文三位小数反推。
+
+出版值
+publication_cells.csv 包含两张表全部 53 个非空 FS 单元，并逐单元解析原 TeX 的显示值校验；另存 5 个缺失单元及理由。
+需改 9 个单元，即 7 个独立 stress 值（φφT N11、N12 在两表重复）：
+φφT：N10 0.207→0.254，N11 0.216→0.264，N12 0.223→0.273。
+ssT：N11 1.578→1.933，N12 1.551→1.899。
+ttT：N11 0.821→1.005，N12 0.816→1.000。
+其余标量比、current、M6、M8、高通道单元均保持原显示值。
+Table XVII 的高阶 (10,1+) 是原有 b3/T0066 身份，Δ11=4.508562919647533；其系数是0.04902396458159584，未误用 b2。
+
+数据覆盖
+all_routes_alignment.csv：687 行。76 条原有路线在 N5–11 的509条记录、严格 N12 全部177条记录、独立盲 current 1条。
+76条中45条为可由外部 φ,s,t 系统比较的路线，31条至少包含两个外部集合之外的算符。分路、分尺寸保留，不平均、不强配 bootstrap individual roots。
+687行中396行完成转换，291行保留身份和界外理由。N12严格177条中87条可转换，90条界外；另加独立current。
+raw_v034_archive_alignment.csv：所采用 v0.3.4 三类原始档案全部36844行；2159行可按外部标量约定转换其分量。原始 publishable、身份和提取状态仍随行保留，转换不等于入选论文。
+raw_N12_review_archive_alignment.csv：严格N12目录的同版本上游 reviewed 原档全部845行，其中177条 eligible_strict。94行可转换原始分量；其余缺项、宇称禁戒、未认证张量和界外行原样标明，不提升为稿件已采用结果。
+v055_independent_raw_alignment.csv：独立 v0.5.5 全部37689行，2253行可转换其分量；与稿件采用版本分开，不替换稿件入选态。
+v055_independent_series_alignment.csv：独立 v0.5.5 全部699条系列，272条有转换；原拟合量仍标为 iso，未冒充重新拟合。
+所有未转换的缺 CG、禁戒、界外状态保留；原源明确 parity_allowed=False 或 odd_tensor_unverified=True 的行优先列为宇称禁戒/张量取向未认证，beta留空，原始残差保留。series也核PX*PZ=INS_P，未自行额外乘(-1)^ell。详见 coverage_by_size.csv 和 QA 文件。
+
+取向与验证
+区分插入 rank r、交换 spin ell、原始 X×Y→Z 与 bootstrap 外场对/交换腿。
+对仅需标量腿置换的路线，目录另给 target_group_factor 和 source_to_bootstrap_iso_magnitude_factor=sqrt(d_source_output/d_bootstrap_exchange)。G_source lambda_iso 与目标 G_target 乘重定向 iso 的模相等；未定相位只报告模。
+最新独立盲审 15×5 因子表及比较回执的 SHA256 已绑定 QA；52条允许通道的 total_STF_to_solver_numeric 全部核验，相关逐路转换也逐项断言。
+该独立表 tt->35 的 C2_standard=16 对应稿件 35prime，而 vt->35 是另一表示；未混淆二者。
+18476次有效原始分量重放全部通过，最大绝对差4.44e-13。source_lambda_iso 保留原字符串，replay_lambda_iso_magnitude 仅供独立校验。beta 使用前者。
+N12 stress 最近二进制独立重放 0.27302177743532086 与保存机器读数所给0.27302177743532在浮点精度内一致。
+
+正文与随稿数据
+affected_content_inventory.csv 给出受影响公式/表格/数据清单：主文转换式、附录转换式和表注取消额外 h_ell；λ_phi phi T=f_phi phi T。提取角因子、内部G表数值和 f/iso 源数据不改。
+原正文0.2350、0.1943、current0.857、M6两条插入1.044/1.012以及M8约23%差值均不变。
+条件外推正文只指认一个 f_phi phi t 结构，未显示其外推系数；f=lambda_iso 口径应保留，其外部标量转换 G=(14/25)^(1/4) 本来就不受本次spin修正影响。原归档1.247、0.057已是舍入的iso中心/系统包络，不宜把再乘G的结果称作全精度重算；本次不新造外推值，也不将系统包络写成统计误差。
+Bootstrap已解析的Spectrum和AB_C系数无需缩放。未改 manuscript、CURRENT_MANUSCRIPT、旧数据、公共仓库或线上文件。
+
+复算
+运行 python ope_alignment_20261108/worker/rebuild_alignment.py。
+输入哈希与计数见 QA.json；独立新版覆盖见 QA_v055.json；因子绑定见 QA_factor_binding.json。
+这组派生数据不证明未配对态的一一对应，也不将非publishable原始分量提升为可靠OPE测量。未确定相位、外部自旋张量、版本差异和有限N资格保持原边界。

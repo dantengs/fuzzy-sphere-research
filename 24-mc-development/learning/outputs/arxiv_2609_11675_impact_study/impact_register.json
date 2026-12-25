@@ -1,0 +1,174 @@
+{
+  "project_state_version": "arxiv2609-impact-v1",
+  "paper": {
+    "arxiv": "2609.11675v1",
+    "submitted": "2026-09-10",
+    "pdf_sha256": "73C953944E6C578C19A830C0FDC7F9D6CB17F35FC62B83A4EB41C14BB4D9D983",
+    "tex_sha256": "F3E54CD8DD15E75234260664F9D2705C0A3F531B1C3A9DEF9165ACCB1991168F",
+    "code_repository": "https://github.com/virgilb91/FuzzySphereLDiag.jl",
+    "code_commit": "b40b0a8491f1a19e6ded91039a8630893356727b"
+  },
+  "local_project_head": "6cf69dcfa098160a646ac9f014f343f737becc12",
+  "validation_run": "Static paper/TeX/code and local-project audit only; no new Julia ED, fit, or performance run.",
+  "benefits": [
+    {
+      "priority": 1,
+      "id": "o5_existing_basis_gs_rbm",
+      "method": "Affine reduced-basis emulator on the existing FuzzifiED basis",
+      "paper_evidence": "strong",
+      "local_applicability": "high",
+      "engineering_cost": "medium_low",
+      "decision": "go_pilot",
+      "expected_payoff": "High for future dense two-parameter scans; current default 3x3 grid may only break even.",
+      "paper_anchors": ["Sec. II.3", "Eqs. 13-19", "Figs. 3-7"],
+      "local_anchors": [
+        "dqcp_reproduction/o5_run/o5_vector_scan.jl:38-71",
+        "dqcp_reproduction/o5_run/o5_vector_scan.jl:102-146",
+        "dqcp_reproduction/o5_run/o5_vector_scan.jl:336-347",
+        "dqcp_reproduction/o5_run/o5_vector_scan.jl:412-456"
+      ]
+    },
+    {
+      "priority": 2,
+      "id": "residual_greedy_and_derivatives",
+      "method": "Residual-driven sampling plus analytic reduced-space gradients and Hessians",
+      "paper_evidence": "strong",
+      "local_applicability": "high_for_isolated_levels",
+      "engineering_cost": "medium",
+      "decision": "include_in_pilot",
+      "expected_payoff": "Continuous energy/response surfaces without interpolation or finite differences.",
+      "qualification": "Derivatives are exact for the reduced Ritz surface; full-space accuracy still requires held-out convergence."
+    },
+    {
+      "priority": 3,
+      "id": "dqcp_fixed_coupling_ground_state_scan",
+      "method": "Common-coupling DQCP ground-state emulators across N",
+      "paper_evidence": "medium_strong",
+      "local_applicability": "medium",
+      "engineering_cost": "medium",
+      "decision": "research_pilot",
+      "expected_payoff": "Independent finite-size walking diagnostic.",
+      "qualification": "Do not reuse the current size-dependent stress-tuned coupling sequence."
+    },
+    {
+      "priority": 4,
+      "id": "reduced_prediction_warm_start",
+      "method": "Warm-start exact eigensolves from the reduced prediction",
+      "paper_evidence": "medium",
+      "local_applicability": "medium",
+      "engineering_cost": "low",
+      "decision": "secondary_optimization",
+      "expected_payoff": "Paper reports 1.6-1.7x faster exact solves; local end-to-end gain is unverified."
+    },
+    {
+      "priority": 5,
+      "id": "deformation_response_ope",
+      "method": "Energy-slope extraction of diagonal deformation responses/OPE data",
+      "paper_evidence": "medium",
+      "local_applicability": "medium",
+      "engineering_cost": "medium_high",
+      "decision": "after_degeneracy_and_mixing_gate",
+      "qualification": "Does not replace cross-sector projected OPE machinery."
+    },
+    {
+      "priority": 6,
+      "id": "dqcp_multistate_spectrum_ope_rbm",
+      "method": "Multi-state RBM for deep DQCP spectrum, K-dagger-K, and projected OPE",
+      "paper_evidence": "limited_to_simpler_o2_sectors",
+      "local_applicability": "low_to_medium",
+      "engineering_cost": "high",
+      "decision": "hold",
+      "qualification": "Requires projector-level validation, copy identity, cutoff closure, and complex-phase-safe contractions."
+    },
+    {
+      "priority": 7,
+      "id": "four_six_flavour_exact_L",
+      "method": "Exact-L J-scheme backend for four-flavour DQCP or six-flavour O(5)",
+      "paper_evidence": "strong_for_two_and_three_flavours",
+      "local_applicability": "unknown",
+      "engineering_cost": "very_high",
+      "decision": "dimension_census_and_low_N_oracle_only",
+      "expected_payoff": "Potentially changes the N=10-11 memory frontier, but no transferable speed factor is established.",
+      "qualification": "New tower recoupling and internal-representation backend; not a drop-in dependency."
+    },
+    {
+      "priority": 8,
+      "id": "chi_as_dqcp_production_tuner",
+      "method": "Use the along-line chi stationary point as the DQCP production tuning rule",
+      "paper_evidence": "paper_reports_instability",
+      "local_applicability": "low",
+      "engineering_cost": "medium",
+      "decision": "no_go",
+      "qualification": "May be used only as a finite-size diagnostic with fit-order and window sensitivity."
+    }
+  ],
+  "certification_scope": {
+    "certified": [
+      "Ritz variational upper bound for the targeted extremal level in a fixed finite-N sector",
+      "Residual norm and distance to some exact eigenvalue",
+      "Conditional target-level bound when the state identity and a full-space spectral gap are established"
+    ],
+    "not_certified_without_additional_tests": [
+      "SO(5) or O(5) irrep/copy identity",
+      "Degenerate eigenvector columns rather than invariant subspaces",
+      "K-dagger-K primary classification",
+      "Generic observable or OPE error",
+      "Uniform accuracy between finite candidate points",
+      "Continuum criticality or the existence of a true DQCP"
+    ]
+  },
+  "gates": {
+    "pilot_A_o5_gs_rbm": {
+      "status": "recommended",
+      "pass": [
+        "Affine action mismatch <= 1e-12",
+        "At least 10 off-snapshot exact holdouts",
+        "Ritz bound and direct-versus-Gram residual agreement",
+        "Protected dimensions and tuning cost agree within 5e-4",
+        "Analytic slopes agree to 1e-7 relative or 1e-9 absolute",
+        "Rank remains below half the requested grid points",
+        "Cold end-to-end speedup >= 2x and peak memory <= 1.25x baseline"
+      ],
+      "stop": [
+        "Rank grows toward the grid size",
+        "Target identity fails near a crossing",
+        "No >=2x cold end-to-end gain"
+      ]
+    },
+    "pilot_B_multistate": {
+      "status": "conditional_on_A",
+      "pass": [
+        "Largest principal angle to direct subspace < 1e-6",
+        "Invariant OPE block norms stable to 1e-8",
+        "Results invariant under random rotations within degenerate subspaces",
+        "No multiplet cut at the publication boundary"
+      ]
+    },
+    "pilot_C_o5_chi_line": {
+      "status": "conditional_on_A_and_B",
+      "pass": [
+        "Transverse ridge is interior and stable across adjacent five-size windows",
+        "Ridge shifts by less than half a grid step under fit-order changes",
+        "Independent order-parameter or protected-spectrum line agrees within one grid step"
+      ]
+    },
+    "pilot_D_dqcp_walking": {
+      "status": "exploratory",
+      "pass": [
+        "Feature persists across N=5-9 and N=6-10 windows",
+        "Feature survives fit-order changes",
+        "Feature tracks independent spectral and singlet-drift diagnostics"
+      ],
+      "maximum_claim": "finite_size_walking_candidate"
+    },
+    "pilot_E_exact_L": {
+      "status": "separate_research_track",
+      "pass": [
+        "N=4,6 low spectra match FuzzifiED to 1e-10",
+        "Random matvec and degenerate projectors agree",
+        "Internal labels and cross-sector operator conventions survive",
+        "N=8 cold time improves >=3x and peak memory improves >=4x"
+      ]
+    }
+  }
+}

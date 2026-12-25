@@ -1,0 +1,11 @@
+{
+  "problem": "even7_cont/r1 undeformed continuous SO(5) g=1 mirror curves only. Trial f0,3. M=0. No PH projection. No spectra, estimator, MC, interpolated lengths or added samples.",
+  "utc": "2026-12-21T14:25:37Z",
+  "parent": "cont_general/r1 manifest b6e0423fa5b5400047a69eeabdbebbf1f5bd76166d7373cdb8568306fb157a7a; unchanged basis.hpp, propagate.hpp, trial and current J0, mirror formula. Hahn test from pairdiag/r1 b55bf5e114e6624a8cc738c1adffbbe9ddfdf5fb685ca8d908ffa5eb9c82bb85.",
+  "operators": "Sum all V_k=|P03+P12|^2 separately over pair m, ascending even k<N. N5 k=0,2,4. N7 k=0,2,4,6. Each (k,p=a+b) compared with frontend/operators.py to a sign common to the two flavours and full symmetric projector; max 1e-11 before propagation. Rank-one J0 unchanged.",
+  "geometry": "L=200,300. j=0,...,11. u_j=exp(-.04(L/2-j)H)T; y_k=exp(-.04jH_s)O_k u_j/||u0||, v=u0/||u0||. Matrices late x early; one=v^T y, late=y^T v, two=y^T y, conn=y^T(I-vv^T)y, j field=||y_J||^2 and energy=v^T H v.",
+  "schema": "main and audit curve{200,300}.npz float64 one,late [12,K], two,conn [12,K,K], j [12], energy scalar. K=3 for N5 and 4 for N7.",
+  "controls": "Deterministic, no random seeds. Same parent Lanczos methods. m<=128, (11 ticks, stride 4, tol 1e-14) and (6 ticks, min 2 parts, stride 3, tol 5e-16); L2 unit state and log norms <=5e-11 between branches. Subtraction <=2e-10.",
+  "acceptance": "All six fields, all lengths, both branches, max abs and abs/max(1,abs(ref)) <=1e-9. N5 includes original ed01 via frozen check.py. N7 cross-branch only. Fail closed, retain attempts. Do not open scientific output.",
+  "runs": "normal xeon8488c-1536-0. N5 4 cores 4GiB 10min. N7 one job 16 cores 12GiB 15min only after approval, physical lock SHA256 and N5 completion file SHA256 confirmed. Slurm ID is attempt."
+}

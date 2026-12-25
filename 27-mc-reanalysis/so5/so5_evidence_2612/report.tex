@@ -1,0 +1,71 @@
+\documentclass[UTF8,zihao=-4,fontset=fandol,a4paper]{ctexart}
+\usepackage[left=22mm,right=22mm,top=23.5mm,bottom=22mm,headheight=24pt,headsep=8mm,footskip=11.8mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,array,booktabs,tabularx,xcolor,fancyhdr}
+\usepackage[unicode,pdfencoding=auto,bookmarksopen,colorlinks]{hyperref}
+\definecolor{ink}{HTML}{142F41}
+\definecolor{teal}{HTML}{006E68}
+\definecolor{muted}{HTML}{465F73}
+\definecolor{rust}{HTML}{AC491C}
+\definecolor{mist}{HTML}{EAF4F2}
+\definecolor{rulegray}{HTML}{C7D6DB}
+\hypersetup{urlcolor=teal,linkcolor=teal,pdftitle={SO(5) 模糊球数据能否判定红外固定点？},pdfauthor={独立数值复核}}
+\setlength{\parindent}{0em}
+\setlength{\parskip}{4.5pt}
+\renewcommand{\small}{\fontsize{9.55pt}{14.4pt}\selectfont}
+\setlength{\abovedisplayskip}{6.5pt}
+\setlength{\belowdisplayskip}{6.5pt}
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .45pt\hfill}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}\bfseries SO(5) \enspace / \enspace 模糊球与重整化群}
+\fancyhead[R]{\sffamily\small\color{muted}有限尺寸数据复核 \enspace 2026.12}
+\fancyfoot[L]{\sffamily\small\color{muted}arXiv 2612.27410v1 \enspace $\cdot$ \enspace 2611.20214v1}
+\fancyfoot[R]{\sffamily\small\color{teal}\bfseries \thepage\quad\color{muted}/\quad\pageref*{lastpage}}
+\renewcommand{\strong}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\warn}[1]{{\sffamily\bfseries\color{rust}#1}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{ink}\fontsize{13.3}{17}\selectfont #1}\par\nobreak\vspace{-2pt}}
+\newcommand{\pg}[3]{\clearpage\pdfbookmark[1]{#1\space #3}{pg#1}%
+{\sffamily\bfseries\color{teal}#1\quad / \quad #2}\par
+{\sffamily\bfseries\fontsize{20}{27}\selectfont #3\par}\vspace{3pt}}
+\newcommand{\panel}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{4pt}\color{ink}#1\end{minipage}}\endgroup\par\vspace{2pt}}
+\newcommand{\cpt}[1]{{\color{muted}\small #1\par}}
+\newcommand{\fig}[2]{\par\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par\vspace{-2pt}\cpt{#2}}
+\newcommand{\src}[2]{\href{https://arxiv.org/pdf/2612.27410v1\#page=#1}{[1] 第 #1 页，#2}}
+\newcommand{\li}[2]{\href{https://arxiv.org/html/2611.20214v1\##1}{[2] #2}}
+\newcommand{\txt}[1]{\texttt{\small\detokenize{#1}}}
+\newenvironment{tbl}[1]{\par\begingroup\small\setlength{\tabcolsep}{4pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\endgroup\par}
+\newcommand{\Rr}{\mathrm{R}}
+\newcommand{\Cc}{\mathrm{C}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\be}{\widehat{\beta}}
+\newcommand{\Ns}{N_{\min}}
+\newcommand{\om}{\omega}
+\newcommand{\pth}[1]{\hfill{\small\color{muted}第 #1 页}}
+\raggedbottom
+\linespread{1.21}
+\setlength{\headheight}{26pt}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\color{ink}
+\fontsize{10.8pt}{16.5pt}\selectfont
+\pdfbookmark[1]{研究结论}{summary}
+{\sffamily\bfseries\color{teal}独立研究报告 \enspace / \enspace 2026 年 12 月 19 日\par}
+\vspace{2mm}
+{\sffamily\bfseries\fontsize{25}{33}\selectfont SO(5) 模糊球数据能否判定\\红外固定点？\par}
+{\sffamily\color{muted}\fontsize{13.1}{19}\selectfont 从混合蒙特卡洛的观测量到实根与复共轭根的定量比较\par}
+\vspace{2mm}
+\panel{\strong{结论}\quad 现有数据清楚显示有限尺寸下的漂移。只凭公开的主图数据，在允许有限尺寸修正时，无法稳健排除指定的 SO(5) 实多临界候选点，也无法确认它。两个实根碰撞后延拓为复共轭根的图景能解释慢流，现有实轴数据尚未唯一选出这一机制。}
+\fig{opening}{\strong{图 1}\quad 左图为 Stocker 等图 2(a) 的最大裸角，黑点和误差棒来自原图。两条线来自八个角共 48 点的联合拟合。右图为同一组解扣除修正后的流函数，实根模型 R 穿零，慢流模型 C 全程为负。横轴 $x$ 为模型推断量。}
+\sub{最能区分论断强弱的三个结果}
+\strong{看得到漂移。} 96 个差分中 94 个为负。16 个角的 $q=1-Q$ 从 25 到 193 轨道的端点变化全部为负。原文的负流速信号可以从图示数据定量复原。
+
+\strong{流的终点仍有歧义。} 固定共形自举给出的 $(\Delta_\phi,\Delta_s)=(0.614,2.258)$，只让修正指数及其他非普适参数自由变化。高角区（第 9–16 角）两族的 $\chi^2/$自由度分别为 $28.18/30$ 和 $25.40/28$。实根模型同样产生八个负的拟合流速。同样从 25 起算，扩大到全角后两族都失配。
+
+\strong{同样的标准适用于能谱。} 独立拟合 Li 与 Shen 表 6 的最低单态序列，最后四点容许外推到三维边缘值 3 的两侧。能谱下降本身也无法决定红外命运。
+\vfill
+\cpt{材料范围 \quad 两篇论文的 v1、可复核的矢量图数据、已保存的拟合与独立审查记录。本报告未取得作者的逐构型数据或联合协方差，未重新运行大规模蒙特卡洛或精确对角化。}
+\input{physics}
+\input{inference}
+\input{tests}
+\input{conclusions}
+\end{document}

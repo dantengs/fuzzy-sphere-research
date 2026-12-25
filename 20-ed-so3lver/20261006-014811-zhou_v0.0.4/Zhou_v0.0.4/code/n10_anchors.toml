@@ -1,0 +1,9 @@
+N = 10
+g = 0.9437
+basis_sha256 = "9b7b4b991619f800011743b60053e22bac11deea28df424e0c5bf875dba10728"
+run_sha256 = "8d77e522c3838607fde87cafc5cdd6d5487e0e133695c99c0369bb0515016fba"
+ground_energy = 13.317396353877919
+current_energy = 16.56531037979855
+stress_energy = 18.189263577010149
+F_reference = -0.000002349661158973504
+provenance = "Frozen N10 g0.9437 k32 raw_spectrum_h.tsv, lowest C2=0 (0,0,L0), C2=3 (0,1,L1), C2=0 (0,0,L2); /nfs/work/researcher/Zhou_v0.0.3_n10_epyc64_20260924/checkpoints/n10_g0p9437_k32"

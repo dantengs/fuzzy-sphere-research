@@ -1,0 +1,20 @@
+{
+  "schema": "tower-jobs/1",
+  "stages": {
+    "ds3": {
+      "label": "ds3probe",
+      "source": "fs_check3",
+      "mem_gib": 2
+    },
+    "dm1": {
+      "label": "dm1probe",
+      "source": "fm_check1",
+      "mem_gib": 4
+    },
+    "dl1": {
+      "label": "dl1probe",
+      "source": "fl_check1",
+      "mem_gib": 10
+    }
+  }
+}

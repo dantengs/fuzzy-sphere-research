@@ -1,0 +1,15 @@
+N = 6
+g = 0.9
+out = "E:/CodeXFiles/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/results/N6_orbital_seed"
+targets = ["vacuum"]
+initial_state = "orbital_singlet"
+bond_dimensions = [128, 256]
+sweeps_per_dimension = 10
+lambda_L = 5.0
+lambda_C = 5.0
+projector_weight = 100.0
+seed = 6001
+cutoff = 1e-11
+ed_oracle = false
+blas_threads = 1
+resume = false

@@ -1,0 +1,13 @@
+2026-12-21T09:13:58+00:00
+Ising L=0 X=+1 fixed N=3 transfer3-20261221 v1, git tree 59f30cda528a99ce78951c0e4f108280bd32a7ff
+2a09ee2401ae1760503d47b7bbe737050570557b9513ab4ce51b778ce6be0d93  locks/v1.sha
+229bc93fb699df02d36c93d88a112b2c8753d4c0d3a597f98566fd8df733db7f  src/v1/mc/plan.json
+88a9b8a5789278fcb59085568696012bcb5a1aa7d98333189b20e869db674ac7  jobs/build1/seal
+db28f5fb2f253b675ca311eedc50e32f43434e379363e2f2d318f1ab50d43e58  jobs/edcheck/seal
+e9040763716413bc9a26392fd4160030fcb42619b119a2f13ec0cf95dd7f92a2  jobs/cppcheck/seal
+e01b79e43358361b7d36301fb27e948c72a24c5650b3d6127e9804bba770d123  src/v1/ops/compare.py
+sample1 v1 mc build1
+solve1 v1 reduce build1 sample1
+ed1 v1 ed edcheck solve1
+reveal1 v1 compare solve1 ed1
+Check state and seals only, independent review before comparison. No sample extension.

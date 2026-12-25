@@ -1,0 +1,81 @@
+# Output directories of the production data (cluster paths), input of tools/data_inventory.jl.
+# Jobs: ledger E:/CodeXFiles/fuzzy sphere计算事务/DQCP_ledger and pure_blind_plan_20261102/provenance/RESULT_PROVENANCE.md.
+
+[[N]]
+N = 5
+jobs = "main+ope3+parity 4148; fullQ 4212; stageB half/11 4219; rawtarget 5279"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v027_20261016/N5"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261016/N5"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261016/N5"
+fullq = "/nfs/work/researcher/Tcc_XY_Missing_20261017/fullQ/N5"
+stageb = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/half/N5", "/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/11/N5"]
+rawtarget = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/rawtarget_20261022/half/N5"]
+
+[[N]]
+N = 6
+jobs = "main+ope3+parity 4149; fullQ 4213; stageB half 4220, (1,1) 4222; rawtarget 5279"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v027_20261016/N6"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261016/N6"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261016/N6"
+fullq = "/nfs/work/researcher/Tcc_XY_Missing_20261017/fullQ/N6"
+stageb = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/half/N6", "/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/11/N6"]
+rawtarget = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/rawtarget_20261022/half/N6"]
+
+[[N]]
+N = 7
+jobs = "main+ope3+parity 4150; fullQ 4213; stageB half 4220, (1,1) 4222; rawtarget 5279"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v027_20261016/N7"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261016/N7"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261016/N7"
+fullq = "/nfs/work/researcher/Tcc_XY_Missing_20261017/fullQ/N7"
+stageb = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/half/N7", "/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/11/N7"]
+rawtarget = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/rawtarget_20261022/half/N7"]
+
+[[N]]
+N = 8
+jobs = "main+ope3+parity 4151; fullQ 4213; stageB half 4220; rawtarget 5279"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v027_20261016/N8"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261016/N8"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261016/N8"
+fullq = "/nfs/work/researcher/Tcc_XY_Missing_20261017/fullQ/N8"
+stageb = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/half/N8"]
+rawtarget = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/rawtarget_20261022/half/N8"]
+
+[[N]]
+N = 9
+jobs = "main+ope3+parity 4152; fullQ 4213; stageB half 4220; rawtarget 5279"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v027_20261016/N9"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261016/N9"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261016/N9"
+fullq = "/nfs/work/researcher/Tcc_XY_Missing_20261017/fullQ/N9"
+stageb = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/half/N9"]
+rawtarget = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/rawtarget_20261022/half/N9"]
+
+[[N]]
+N = 10
+jobs = "main 4145; ope3 4146; parity 4147; fullQ 4214; stageB half 4221_10; rawtarget 5279"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v027_20261016/N10"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261016/N10_L4"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261016/N10_L4"
+fullq = "/nfs/work/researcher/Tcc_XY_Missing_20261017/fullQ/N10"
+stageb = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/stageB/half/N10"]
+rawtarget = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/rawtarget_20261022/half/N10"]
+
+[[N]]
+N = 11
+jobs = "main 3825 -> 3923 -> 3984/4027/4028 (L5 targets) -> 4029; ope3 3698 (half) -> 3926; parity 3925; fullQ 4214; stageB half 4221_11 -> 4887 (KK L<=3); rawtarget 5327"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v0116_20261012/N11"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261012/N11"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261013/N11"
+fullq = "/nfs/work/researcher/Tcc_XY_Missing_20261017/fullQ/N11"
+stageb = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/resource_changes/N11_L4raw_KK3_256c_20261020/output"]
+rawtarget = ["/nfs/work/researcher/Tcc_XY_Missing_20261017/rawtarget_20261022/half/N11"]
+
+[[N]]
+N = 12
+jobs = "main 3888 -> 3889; ope3 3698 (half L0-2) -> 5425 -> 3663; parity 3675; fullQ 5813; stageB half 5821 (L0-1), 5824 (L2, running)"
+run = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/supp_v0116_20261012/N12"
+ope3 = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261012/N12"
+parity = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261013/N12"
+fullq = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/fullQ_mainchain_20261028/N12"
+stageb = ["/nfs/work/researcher/Tcc_XY_Lean_20261028/stageB/half/N12"]

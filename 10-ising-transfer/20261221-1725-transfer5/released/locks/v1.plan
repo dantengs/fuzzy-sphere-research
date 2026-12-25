@@ -1,0 +1,15 @@
+2026-12-21T09:32:01,302300181+00:00
+N=5 L=0 X=+1 transfer5 git tree 55d034edfaa3f8d2197c0e2fb2cc654d1fe0f4d5. Projection-only C(t) PQMC + GEVP.
+7a260161534dd57da446165dca85d7c0a5a75d54ba170441b12473b966e60fc9  locks/v1.sha
+bbb5890c6030e7faf76fa1c36b1e940e053d77c2c335ca620f4cb76e6fe550a2  src/v1/mc/plan.json
+ea6b1660dbd1103a748172e5fd3192ce5fe9d46ebdffb35f299e93f22c7d0ff7  jobs/build1/seal
+aa2de0b09cb175a23a410ae7bccbdf34da398c4386fe80f45e586ed138768e9a  jobs/edcheck1/seal
+04fb987f8435b6fe9c2d4180018c88f87b604fe4514d6a026a0e379c14a8ce9b  src/v1/ops/compare.py
+sample1 v1 mc build1
+solve1 v1 reduce build1 sample1
+ed1 v1 ed edcheck1 solve1
+reveal1 v1 compare solve1 ed1
+MC and all statistics sealed before submission of reference. Independent blinded audit before release.
+Only raw status and accounting until then. No physical replay, tuning, block deletion or sample extension.
+Post-release baseline only: sealed r5 G/K end-to-end, f5 same-path offline replay only if verified.
+Compare equal-time noiseless spectra and condition numbers separately from empirical runs.

@@ -1,0 +1,531 @@
+{
+  "schema": "so3-paired-plan/1",
+  "modules": {
+    "sample": [
+      "experiments/so3_deep/paired/paired_worker.py",
+      "so3_deep/capped/orbit.cpp",
+      "so3_deep/capped/spectrum.py",
+      "so3_deep/paired/paired.cpp",
+      "so3_deep/paired/measure.py",
+      "so3_deep/paired/joint.py",
+      "so3_deep/paired/solve.py",
+      "experiments/so3_deep/paired/verify_ritz.py",
+      "experiments/so3_deep/paired/check_joint.py"
+    ],
+    "reverse": [
+      "experiments/so3_deep/paired/paired_worker.py",
+      "so3_deep/capped/orbit.cpp",
+      "so3_deep/capped/spectrum.py",
+      "so3_deep/paired/paired.cpp",
+      "so3_deep/paired/measure.py"
+    ],
+    "explicit": [
+      "experiments/so3_deep/paired/paired_worker.py",
+      "experiments/so3_deep/paired/exact_pattern.py",
+      "experiments/so3_deep/capped/explicit.py",
+      "experiments/so3_deep/capped/charges.py",
+      "so3_deep/validation/neutral.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/paired/paired_audit.py",
+      "experiments/so3_deep/paired/check_draw.py",
+      "experiments/so3_deep/paired/check_joint.py",
+      "experiments/so3_deep/paired/check_diagnostics.py",
+      "experiments/so3_deep/paired/verify_ritz.py",
+      "experiments/so3_deep/paired/decision.py"
+    ]
+  },
+  "stages": {
+    "qc3": {
+      "jobs": {
+        "qca3": {
+          "entry": "paired_worker",
+          "minutes": 60,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "kind": "sample"
+          }
+        },
+        "qcr3": {
+          "entry": "paired_worker",
+          "minutes": 60,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "kind": "reverse"
+          }
+        },
+        "qce3": {
+          "entry": "paired_worker",
+          "minutes": 75,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "qc_check3": {
+      "source": "qc3",
+      "jobs": {
+        "qcverify": {
+          "entry": "paired_audit",
+          "minutes": 75,
+          "mem_gib": 8,
+          "inputs": [
+            "qca3",
+            "qcr3",
+            "qce3"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "checks": [
+              "source-binding",
+              "occupation-histogram",
+              "integer-sampling",
+              "stratum-matrices",
+              "reverse-orientation",
+              "deterministic-total",
+              "independent-spectrum",
+              "all-deletions",
+              "full-covariance",
+              "uncertainty-flags",
+              "replicates",
+              "explicit"
+            ],
+            "inputs": {
+              "qca3": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "kind": "sample"
+              },
+              "qcr3": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "kind": "reverse"
+              },
+              "qce3": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "kind": "explicit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "qd1": {
+      "gate": "qc_check3",
+      "jobs": {
+        "qda5": {
+          "entry": "paired_worker",
+          "minutes": 60,
+          "mem_gib": 6,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "kind": "sample"
+          }
+        },
+        "qdr5": {
+          "entry": "paired_worker",
+          "minutes": 60,
+          "mem_gib": 6,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "kind": "reverse"
+          }
+        },
+        "qde5": {
+          "entry": "paired_worker",
+          "minutes": 75,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "qd_check1": {
+      "source": "qd1",
+      "jobs": {
+        "qdverify": {
+          "entry": "paired_audit",
+          "minutes": 75,
+          "mem_gib": 8,
+          "inputs": [
+            "qda5",
+            "qdr5",
+            "qde5"
+          ],
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "checks": [
+              "source-binding",
+              "occupation-histogram",
+              "integer-sampling",
+              "stratum-matrices",
+              "reverse-orientation",
+              "deterministic-total",
+              "independent-spectrum",
+              "all-deletions",
+              "full-covariance",
+              "uncertainty-flags",
+              "replicates",
+              "explicit"
+            ],
+            "inputs": {
+              "qda5": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "kind": "sample"
+              },
+              "qdr5": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "kind": "reverse"
+              },
+              "qde5": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "kind": "explicit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "qe1": {
+      "gate": "qd_check1",
+      "jobs": {
+        "qea7": {
+          "entry": "paired_worker",
+          "minutes": 80,
+          "mem_gib": 7,
+          "cases": {
+            "sizes": [
+              7
+            ],
+            "kind": "sample"
+          }
+        },
+        "qer7": {
+          "entry": "paired_worker",
+          "minutes": 80,
+          "mem_gib": 7,
+          "cases": {
+            "sizes": [
+              7
+            ],
+            "kind": "reverse"
+          }
+        },
+        "qea8": {
+          "entry": "paired_worker",
+          "minutes": 110,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              8
+            ],
+            "kind": "sample"
+          }
+        },
+        "qer8": {
+          "entry": "paired_worker",
+          "minutes": 110,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              8
+            ],
+            "kind": "reverse"
+          }
+        }
+      }
+    },
+    "qe_check1": {
+      "source": "qe1",
+      "jobs": {
+        "qeverify": {
+          "entry": "paired_audit",
+          "minutes": 100,
+          "mem_gib": 12,
+          "inputs": [
+            "qea7",
+            "qer7",
+            "qea8",
+            "qer8"
+          ],
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "checks": [
+              "source-binding",
+              "occupation-histogram",
+              "integer-sampling",
+              "stratum-matrices",
+              "reverse-orientation",
+              "deterministic-total",
+              "independent-spectrum",
+              "all-deletions",
+              "full-covariance",
+              "uncertainty-flags",
+              "replicates"
+            ],
+            "inputs": {
+              "qea7": {
+                "sizes": [
+                  7
+                ],
+                "kind": "sample"
+              },
+              "qer7": {
+                "sizes": [
+                  7
+                ],
+                "kind": "reverse"
+              },
+              "qea8": {
+                "sizes": [
+                  8
+                ],
+                "kind": "sample"
+              },
+              "qer8": {
+                "sizes": [
+                  8
+                ],
+                "kind": "reverse"
+              }
+            }
+          }
+        }
+      }
+    },
+    "qf1": {
+      "gate": "qe_check1",
+      "jobs": {
+        "qfa9": {
+          "entry": "paired_worker",
+          "minutes": 155,
+          "mem_gib": 11,
+          "cases": {
+            "sizes": [
+              9
+            ],
+            "kind": "sample"
+          }
+        },
+        "qfr9": {
+          "entry": "paired_worker",
+          "minutes": 155,
+          "mem_gib": 11,
+          "cases": {
+            "sizes": [
+              9
+            ],
+            "kind": "reverse"
+          }
+        },
+        "qfa10": {
+          "entry": "paired_worker",
+          "minutes": 225,
+          "mem_gib": 16,
+          "cases": {
+            "sizes": [
+              10
+            ],
+            "kind": "sample"
+          }
+        },
+        "qfr10": {
+          "entry": "paired_worker",
+          "minutes": 225,
+          "mem_gib": 16,
+          "cases": {
+            "sizes": [
+              10
+            ],
+            "kind": "reverse"
+          }
+        },
+        "qfa11": {
+          "entry": "paired_worker",
+          "minutes": 310,
+          "mem_gib": 24,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "kind": "sample"
+          }
+        },
+        "qfr11": {
+          "entry": "paired_worker",
+          "minutes": 310,
+          "mem_gib": 24,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "kind": "reverse"
+          }
+        },
+        "qfa12": {
+          "entry": "paired_worker",
+          "minutes": 450,
+          "mem_gib": 40,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "kind": "sample"
+          }
+        },
+        "qfr12": {
+          "entry": "paired_worker",
+          "minutes": 450,
+          "mem_gib": 40,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "kind": "reverse"
+          }
+        }
+      }
+    },
+    "qf_check1": {
+      "source": "qf1",
+      "jobs": {
+        "qfverify": {
+          "entry": "paired_audit",
+          "minutes": 225,
+          "mem_gib": 24,
+          "inputs": [
+            "qfa9",
+            "qfr9",
+            "qfa10",
+            "qfr10",
+            "qfa11",
+            "qfr11",
+            "qfa12",
+            "qfr12"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "checks": [
+              "source-binding",
+              "occupation-histogram",
+              "integer-sampling",
+              "stratum-matrices",
+              "reverse-orientation",
+              "deterministic-total",
+              "independent-spectrum",
+              "all-deletions",
+              "full-covariance",
+              "uncertainty-flags",
+              "replicates"
+            ],
+            "inputs": {
+              "qfa9": {
+                "sizes": [
+                  9
+                ],
+                "kind": "sample"
+              },
+              "qfr9": {
+                "sizes": [
+                  9
+                ],
+                "kind": "reverse"
+              },
+              "qfa10": {
+                "sizes": [
+                  10
+                ],
+                "kind": "sample"
+              },
+              "qfr10": {
+                "sizes": [
+                  10
+                ],
+                "kind": "reverse"
+              },
+              "qfa11": {
+                "sizes": [
+                  11
+                ],
+                "kind": "sample"
+              },
+              "qfr11": {
+                "sizes": [
+                  11
+                ],
+                "kind": "reverse"
+              },
+              "qfa12": {
+                "sizes": [
+                  12
+                ],
+                "kind": "sample"
+              },
+              "qfr12": {
+                "sizes": [
+                  12
+                ],
+                "kind": "reverse"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

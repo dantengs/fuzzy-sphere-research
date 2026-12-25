@@ -1,0 +1,9 @@
+{
+  "id": "pqmeasure-overlap-fixed-v1",
+  "inputs": "score/fresh01 chain 0 sweeps 1..3 and 1025..1028; the two sweeps ending at the frozen 43214 target. Original nodes only. Reconstitute prefixes from archived decisions and verify RNG and field digests, no fresh statistics.",
+  "physics": "Original N5 g=1 dt=.04, 200 slices, bridge and all guards unchanged. No ED data.",
+  "build": "GCC 11.5 -std=c++17 -O3 -Wall -Wextra -ffp-contract=off -march=znver3, same production BLAS. Mode 0 unchanged source, mode 1 candidate, mode 2 shadow SVD and LU after each certificate.",
+  "numerical": "Pass only if byte-identical all local decisions, selected targets, weights and near flags, collective decisions, adapted parameters, RNG, committed fields, layer arrays and replay counts. Compare every archived trace field available. Zero shadow gate or logdet mismatches. Require singular, near-singular, nonfinite, pivoting, ill-scaled, custom floor/limit, corrupted LU and permutation tests in N5.",
+  "speed": "After validation, 7 alternated paired repeats on a single bound physical core. Compare medians of total sweep and local (exclusive of backward history) times for each input group. No benefit if either shrinks by less than 5% on ordinary input; report tail separately.",
+  "failure": "Stop, retain original attempt and all logs, diagnose before correction. No new targets or threshold changes."
+}

@@ -1,0 +1,15 @@
+{
+ "id": "so5_mirror_5g1_routeB_orbit_v1",
+ "scope": "Paired diagnostics only. No energy fit, truth, stored observables, new chains or cases.",
+ "parent_plan_sha256": "885732346f0e00ddb01b6cef9f0173e43717227dc1b4b31676e35d1a72312600",
+ "inputs_sha256": "16103e245748c58cfb9ccb693714396f511844328e87a30b1c465b65f7a5002d",
+ "chain_ids": [0,63], "measurement_zero_based":144, "pilot_ids":[0,4],
+ "source": "PQ01 masks and RNG controls authenticated with input and state manifests",
+ "N":5, "g":1, "length":200, "dt":0.04, "pairs":"(100-j,100+j) j=0...11", "relative_modes":[0,2,4],
+ "estimators":"point at original orientation with unblocked propagation vs 200 complete time-slice shifts, outer stride 6 only. Each orbit supplies a single numerator sum(w0*X)/sum(W) and denominator sum(w0)/sum(W).",
+ "checks": {"pilot":"all 200 shifts compared with offset 17, stride 1 and independent QR weights", "all":"point vs shift zero, conditional law and total weights, unique stream and field checks", "scaled_error":2e-8, "conditional_error":2e-10, "log_weight_abs":2e-8},
+ "inference":"64 paired chains. Full ratio of sums and exact delete-one recomputation of both endpoint means and connected covariance. Real symmetric V2,V4 block summed over five cuts. Frobenius norm divided by root sum of entry variances. Report diagonal SE and paired change. Descriptive only.",
+ "windows":{"early":[2,6],"main":[4,8],"late":[6,10]},
+ "cost":"Wall and process CPU per paired measurement including process startup + layer construction. Exclude deterministic mask replay and validation from measurement cost. Report peak RSS and observed proxy cost ratio at equal jackknife variance.",
+ "order":"Lock scripts, geometry and input hashes. Pilot 0..4 only, retain pilot. Proceed to 5..63 only after pilot passes. Stop on any failure. Seal pooled estimates and tables before review; release only on approval."
+}

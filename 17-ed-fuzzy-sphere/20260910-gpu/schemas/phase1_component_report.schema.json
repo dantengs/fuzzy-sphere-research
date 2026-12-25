@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1 O(5) component report",
+  "type": "object",
+  "required": ["schema_version", "status", "batch", "started_utc", "command", "environment", "metrics", "failures"],
+  "properties": {
+    "schema_version": {"const": "phase1-component-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "batch": {"enum": ["N4", "N6", "N7"]},
+    "started_utc": {"type": "string"}, "command": {"type": "string"},
+    "environment": {"type": "object"}, "metrics": {"type": "object"}, "failures": {"type": "array"}
+  }
+}

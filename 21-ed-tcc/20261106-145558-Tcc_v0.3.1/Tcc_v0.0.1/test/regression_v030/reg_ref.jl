@@ -1,0 +1,23 @@
+# Reference chain with the production code: Tcc v0.2.7 drivers + the original per-N scripts.
+#   julia reg_ref.jl N
+include(joinpath(@__DIR__, "common.jl"))
+N = parse(Int, ARGS[1]); R = joinpath(@__DIR__, get(ENV, "REG_CHAIN", "ref"), "N$N"); mkpath(R)
+run_ = joinpath(R, "run"); cfg = joinpath(R, "run.toml")
+write(cfg, run_toml(N, run_, joinpath(@__DIR__, "kk_cache_" * get(ENV, "REG_CHAIN", "ref"))))
+opts = joinpath(R, "ope3_opts.toml")
+write(opts, "src_dmax = 5.0\npair_dmax = 6.5\nint_ranks = [1, 2, 3, 4]\nhalf_lmax = 3\nhalf_nev = 24\nthreshold = 0.25\nimage_bytes = 1.6e10\n")
+cov = joinpath(run_, "coverage_run.toml")
+has(p) = ispath(p)
+has(joinpath(run_, "physics_report.toml")) || jl(joinpath(OLD, "bench", "coverage_run.jl"), cfg, "6.0", "400")
+has(joinpath(R, "ope3", "ope3.toml")) || jl(joinpath(OLD, "bench", "ope3_run.jl"), cov, joinpath(R, "ope3"), opts)
+has(joinpath(R, "parity", "parity_kk.csv")) || jl(joinpath(OLD, "bench", "parity_run.jl"), cov, joinpath(R, "parity"), "targets")
+has(joinpath(R, "ope3", "ope3_phiphi_spin_parity.csv")) || run(`python $(joinpath(OLD, "tools", "ope3_parity_join.py")) $(joinpath(R, "ope3")) $(joinpath(R, "parity"))`)
+src27 = Dict("TCC_SOURCE_FILE" => joinpath(OLD, "src", "Tcc.jl"), "TCC_XY_TCC_SOURCE" => joinpath(OLD, "src", "Tcc.jl"))
+has(joinpath(R, "fullq", "N$N", "xy_blocks_raw.csv")) || jl(FULLQ, cov, joinpath(R, "fullq"), joinpath(R, "parity", "parity_kk.csv"); env=src27)
+has(joinpath(R, "stageb_half", "stageB_manifest.toml")) || jl(EXTEND, cov, joinpath(R, "stageb_half"), joinpath(R, "ope3"), "half"; env=src27)
+N <= 7 && (has(joinpath(R, "stageb_11", "stageB_manifest.toml")) || jl(EXTEND, cov, joinpath(R, "stageb_11"), joinpath(R, "ope3"), "11"; env=src27))
+has(joinpath(R, "rawtarget_half", "rawtarget_manifest.toml")) || jl(RAWT, cov, joinpath(R, "stageb_half"), joinpath(R, "ope3"), joinpath(R, "rawtarget_half"), "half"; env=src27)
+# N11 / N12 route: spin range 0..3 (xy_half_resume.jl = xy_half_extend.jl with XY_MAX_KK_L = 3; xy_half_lean.jl)
+has(joinpath(R, "stageb_half_L3", "stageB_manifest.toml")) ||
+    jl(LEAN, cov, joinpath(R, "stageb_half_L3"), joinpath(R, "ope3"), "half"; env=merge(src27, Dict("XY_MAX_KK_L" => "3")))
+println("REF_DONE N=$N")

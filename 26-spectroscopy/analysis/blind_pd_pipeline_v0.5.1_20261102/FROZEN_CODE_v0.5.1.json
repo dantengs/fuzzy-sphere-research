@@ -1,0 +1,19 @@
+{
+ "version": "0.5.1",
+ "frozen": "2026-11-02T14:08:37",
+ "based_on": "blind_pd_pipeline_v0.5.0_20261025 (code manifest 83e1255d...)",
+ "decided_by": "user, 2026-11-02: fix the five open-source items of rules_audit_blindpd_v050_20261102.md; rules unchanged",
+ "code_manifest_sha256": "8a148430eba4f406ec7af0940502751cad72dad63b000afd6400586aeda4d7b4",
+ "code_files": 43,
+ "rule_config": "config/descendant_span_v1.json",
+ "rule_sha256": "d544f9b939d0c2de028d58d2131d11b578c172306f296d798cb55acb7314291c",
+ "regression": {
+  "config": "DQCP_audit_Nle12_20261101/blind/config/blind_audit_v1.json",
+  "output": "DQCP_audit_Nle12_20261101/blind/results/gate090_v051",
+  "vs": "gate090 (v0.5.0)",
+  "identical_files": 44,
+  "different_files": 6,
+  "differences": "manifests, version, paths, hashes; convention_factors.csv without the 4 paper_f_* rows"
+ },
+ "docs": "docs/CHANGES_v0.5.1.md"
+}

@@ -1,0 +1,15 @@
+{
+  "id":"evenfield-v1",
+  "parent_sha256":"6b0e70f8555d087f334d96d9e1f42e398e6be68b830129f9e71150edda24f710",
+  "reference_sha256":"c143da0d879f8957e2776be5f3155c23a9eb643db95997597d6544d5e57c7c5c",
+  "scalar_pairs_sha256":"f71664a650c11fec549f4ddaf1c447e886bd4fd80e9cb4a2402117d0c0c387b7",
+  "admission":"N5 initially. N7 and N8 each require a separate explicit release. No spectral, prediction or chain input.",
+  "inputs":"Use p03/plan.json mc, override n, every allowed even relative, root_seed/task_id/chain_id from even_plan.field_check, and init_mode zeros or gaussian. The preassigned initial PCG64 stream has no n argument. Do not advance any sampler.",
+  "binding":"Rebuild the original and combined programs, require binary identity to their locked production executables, and relink the same object files with a fixed-initialization-only main. Check SIMD dispatch on the optimized path.",
+  "bitwise":"Both backends must agree on all input arrays, field and RNG, layers, log-target, reweight, packed Green functions, midpoint, diagnostics, refinement flags and every raw channel including spin components, V matrices and energy.",
+  "independent":"Recreate PCG64 initialization in NumPy, check layer ordering with the independent dense-generator construction, and use separate QR subspaces and interval matrices to reconstruct densities and unequal-time lines. Compare each J component and its mean, the full ordered V basis, endpoint means, D number and row/column identities, D0-gV0 and energy at all applicable pairs. Use scalar_pairs on the original packed Green functions. Check layer pseudo-unitarity, original QR and projector gates. No single-field symmetrization.",
+  "n5_only":"For N=5 only, physical offsets 0,5,11 use ladder CG and explicit exterior powers for all V/D endpoint, ordered two-body, energy and J insertions. No many-body reference at any larger size.",
+  "cutoff":2e-8,
+  "metric":"max abs(candidate-reference)/max(1,abs(reference)) elementwise, strictly below cutoff. Exact byte comparison for backend regression. Original numerical guards unchanged.",
+  "failure":"Retain all output. Stop on failure. No new input or adjustment after a physical failure. Diagnose and document technical faults before a targeted fix."
+}

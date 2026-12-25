@@ -1,0 +1,12 @@
+{
+  "id": "all-even-physical-discrete-n8-v1",
+  "protocol": "6b0e70f8555d087f334d96d9e1f42e398e6be68b830129f9e71150edda24f710",
+  "kernel": "e1/src unmodified N5-validated libtg.so, discrete.py, lattice.py",
+  "geometry": {"n":8,"g":1,"dt":0.04,"slices":200,"mid":100,"j":[0,1,2,3,4,5,6,7,8,9,10,11]},
+  "insertions": {"relative":[0,2,4,6],"J_M":[-1,0,1],"J_average":"equal","ordering":"late,early"},
+  "scale": "The same exp(-2*(2*n-1)*dt) per slice in both spin sectors; all arms normalized by the physical projected midpoint norm.",
+  "groups": [[11,2,0],[10,3],[9,4],[8,5],[7,6,1]],
+  "restart": "Committed vacuum generations 10:10:80 and 89..100. Each completed cut is immutable. No automatic retries; preserve incomplete attempts.",
+  "checks": "Original 1e-10 Gram subtraction and PSD tolerances. 1e-9 on imaginary energy and connected fit input. All fields finite with fixed shapes, ordered V0..6, three J_M, their mean and total energy.",
+  "boundary": "No label, estimator or production Monte Carlo input. Release and compare in a separate process."
+}

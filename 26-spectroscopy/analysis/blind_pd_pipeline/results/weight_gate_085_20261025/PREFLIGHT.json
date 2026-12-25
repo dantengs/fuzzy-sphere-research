@@ -1,0 +1,30 @@
+{
+  "code": {
+    "checked": 20,
+    "mismatches": []
+  },
+  "original_outputs": {
+    "checked": 20,
+    "mismatches": []
+  },
+  "inputs": {
+    "checked": 1382,
+    "mismatches": []
+  },
+  "config_changes": {
+    "run_id": [
+      "blind_v5",
+      "blind_v5_weight085_20261025"
+    ],
+    "raw_class_weight": [
+      0.9,
+      0.85
+    ],
+    "raw_class_rule.gate": [
+      0.9,
+      0.85
+    ]
+  },
+  "note": "raw_class_weight is executable; raw_class_rule.gate is descriptive metadata. No other rule changes.",
+  "original_manifest_sha256": "66269c767b547391e02c235484f1719a7f3e67990bfe778f8accb9be91fcc9bb"
+}

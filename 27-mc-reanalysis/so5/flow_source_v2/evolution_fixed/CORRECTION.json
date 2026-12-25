@@ -1,0 +1,6 @@
+{
+  "UTC": "2026-12-19T14:45:51.199128+00:00",
+  "purpose": "Fix cancellation at zero evolution time, restore exact initial value. Otherwise same E1 plan, 36 groups and starts. The first run remains separately archived.",
+  "regression_test": "Every branch returned the initial values exactly including 1e-35 at t=0.",
+  "generator_sha256": "03ce4bf9710e905126bae7dc8c4781317aeb6d1b1aa968fe94c39e5328ff639a"
+}

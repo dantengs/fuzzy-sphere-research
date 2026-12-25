@@ -1,0 +1,47 @@
+"""Construct a new immutable point from the same physical channel of a verified parent."""
+from pathlib import Path
+import sys
+
+from plans import validate
+from policy import ROLES, digest, need, read, save
+
+
+def next_point(name,parent,roles,g,*,ab=None,pair=None,extra=None,dual_check=False,proof=None,ceiling=None):
+    root = Path(parent)
+    prior = validate(read(root/"plan.json"))
+    need(prior["N"] in (6,12,14) and prior["source"]==digest("inputs.sha256") and parent==root.name,
+         "wrong parent source")
+    p = dict(prior)
+    for k in ("original","original_hash","readout","readout_sha","proof","proof_sha"):
+        p.pop(k,None)
+    p.update(name=name,parent=parent,parent_hashes={},g=g,settings=dict(prior["settings"],g=g,full_fci=False),
+             generator=digest(Path(__file__)),caps=dict(prior["caps"]),dual_check=dual_check)
+    if proof:
+        p.update(proof=str(proof),proof_sha=digest(proof))
+    if ceiling:
+        p["settings"]["adaptive_ceiling"] = ceiling
+    if ab:
+        p["caps"].update(current=ab,stress=ab)
+    if pair:
+        p["caps"].update(pair=pair)
+    if extra:
+        p["extra"] = extra
+    if "pair" in roles:
+        p.update(readout="boundary",readout_sha=digest("readout.sha256"))
+    for role in roles:
+        path = root/role/"result.json"
+        data = read(path)
+        need(data["identity"]["role"]==role and data["identity"]["plan"]==digest(root/"plan.json") and
+             data["rows"][-1]["M"]<=p["caps"][role][0], "changed channel or decreasing bond dimensions")
+        p["parent_hashes"][role] = digest(path)
+    validate(p)
+    Path(name).mkdir()
+    save(Path(name)/"plan.json",p)
+    print("NEXT",name,roles,parent,g,p["caps"],digest(Path(name)/"plan.json"))
+
+
+if __name__=="__main__":
+    if sys.argv[1:]==["small"]:
+        next_point("edge6","smallq",ROLES,.862)
+    else:
+        raise ValueError("use next_point with explicit roles and provenance")

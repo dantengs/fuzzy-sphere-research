@@ -1,0 +1,11 @@
+{
+  "problem": "pairdiag/r1 scalar diagnostic only, SO(5) g=1. No J, energy, fitting, target labels, MC or additional sizes.",
+  "utc": "2026-12-21T14:13:04Z",
+  "parent": "cont_general/r1 manifest b6e0423fa5b5400047a69eeabdbebbf1f5bd76166d7373cdb8568306fb157a7a; unchanged basis.hpp and propagate.hpp; independent N5 exact/basis.py and PQMC core/frontend/operators.py pinned by hashes.",
+  "geometry": "M=0 Nup=Ndown=N, valley N,N; trial f0,3; no PH. Use R even and two pi rotations preserving the trial. Positive H as cont_general. All V_k=|P03+P12|^2 in ascending even k<N. W coefficient audit for every k and p=a+b up to one sign common to both flavours, and full symmetric projector <=1e-11 before evolution.",
+  "time": "b=.04j, tau=2b, j=0..11. L=200,300. P=.04L/2=4,6. Mirror side=exp(-(P-b)H)T. Fixed side=exp(-P H)T. Both have v=exp(-bH)side, y_k=exp(-bH)V_k side. one=v^T y/||v||^2; late=y^Tv/||v||^2; two=y^Ty/||v||^2. conn via orthogonal projection and check against two-late x one.",
+  "schema": "main,audit / mirror/curve{200,300}.npz and fixed/P{4,6}.npz only fields float64 one,late [j,k],two,conn [j,k_late,k_early]. All k even in ascending order.",
+  "controls": "Same two deterministic segmented Lanczos methods as parent. Max m 128, (11 ticks, stride 4, tol 1e-14) and (6 ticks, min 2 parts, stride 3, tol 5e-16), L2 unit state and log norms <=5e-11 between branches. Subtraction <=2e-10. No random sampling; NumPy 20261221 only for SciPy internal norm estimation.",
+  "acceptance": "Both max absolute and absolute/max(1,abs(ref)) <=1e-9 throughout: full main/audit fields, j=0 fixed vs mirror, mirror V0,2,4 vs original curves per pinned hashes, N=5 fixed vs independent unreduced expm_multiply full separation. Seal before comparisons. Only scalar fields loaded, no labels. Fail closed and preserve all attempts.",
+  "runs": "normal xeon8488c-1536-0. N5 4 cores 4GiB 10min; after pass and separate written authorization only, N8 32 cores 16GiB 30min one diagnostic. Slurm ID is attempt."
+}

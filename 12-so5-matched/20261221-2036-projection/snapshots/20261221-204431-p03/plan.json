@@ -1,0 +1,163 @@
+{
+  "experiment": "so5_mirror_5g1_v1",
+  "model": "contact=2 per pair channel, -g V0, PH relative to ground even, L2=0 C2=0 excited singlet, L2=2 C2=3 adjoint J, trial up0 down1",
+  "measurement": "V0,V2,V4 ordered late-early all entries, separate VEV at each cut, M-avg J, midpoint H",
+  "ed": {
+    "continuous_L": [
+      200,
+      300
+    ],
+    "discrete_L": 200,
+    "dt": 0.04,
+    "half_offsets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "full_spectrum_M": 0,
+    "discrete": "average production palindromic local step including all three current components"
+  },
+  "fit": {
+    "fields": [
+      "conn.real",
+      "j.real"
+    ],
+    "singlet": [
+      2,
+      4
+    ],
+    "GEVP": [
+      1,
+      3
+    ],
+    "S_starts": [
+      2,
+      4,
+      6
+    ],
+    "J_starts": [
+      3,
+      5,
+      7
+    ],
+    "points": 5,
+    "acceptance": "all reasons in blind/extract.py must be empty for S,J,ratio, no retry or dropping samples",
+    "ratio": "2S/J"
+  },
+  "exact_gate": {
+    "relative_vs_eigenvalue": 0.05,
+    "relative_depth": 0.02,
+    "relative_step": 0.05,
+    "apply": [
+      "S",
+      "J",
+      "ratio"
+    ],
+    "stop_before_mc_on_fail": true
+  },
+  "mc": {
+    "n": 5,
+    "g": 1,
+    "dt": 0.04,
+    "slices": 200,
+    "pairs": [
+      [
+        100,
+        100
+      ],
+      [
+        99,
+        101
+      ],
+      [
+        98,
+        102
+      ],
+      [
+        97,
+        103
+      ],
+      [
+        96,
+        104
+      ],
+      [
+        95,
+        105
+      ],
+      [
+        94,
+        106
+      ],
+      [
+        93,
+        107
+      ],
+      [
+        92,
+        108
+      ],
+      [
+        91,
+        109
+      ],
+      [
+        90,
+        110
+      ],
+      [
+        89,
+        111
+      ]
+    ],
+    "relatives": [
+      0,
+      2,
+      4
+    ],
+    "root_seed": 202612211309,
+    "task_id": "so5_center_v1_5g1_new",
+    "chain_id": 0,
+    "init_mode": "gaussian",
+    "step": 0.3,
+    "target": 0.45,
+    "collective_step": 0.25,
+    "bridge_weight": 0.25,
+    "bridge_theta0": 0.9,
+    "bridge_geometry": "orbital_rotating",
+    "warmup": 1024,
+    "block_length": 96,
+    "measure_every": 2,
+    "checkpoint_every": 800,
+    "trace": 1,
+    "max_condition": 10000000000,
+    "max_residual": 1e-11,
+    "dd_threshold": 400
+  },
+  "chains": 64,
+  "blocks": 3,
+  "trace2_chains": [
+    0
+  ],
+  "mc_gate": {
+    "no_thinning_after_collection": true,
+    "preserve_failed_runs": true,
+    "raw_family": "one+late+two+conn+j+energy, all real and imaginary, two-sided Student t with chains-1 df and Bonferroni, approximate diagnostic",
+    "family_alpha": 0.05,
+    "absolute_floor": 1e-9,
+    "gap_and_ratio_max_relative_error_vs_spectrum": 0.1,
+    "max_z_vs_matched_extraction": 3,
+    "max_relative_jackknife_error": 0.1,
+    "noise_gate": "blind/extract.py full GEVP, paired windows and all LOO. Raw non-rejection alone is insufficient. 3-block differences, leverage and denominator diagnostics to qualify uncertainty."
+  },
+  "expansion": "N=8 only after all gates incl independent review. No failed prediction reclassification. A correction must use a new blind lock, no fitting to energy labels."
+}

@@ -1,0 +1,162 @@
+--- verify_join.py	2026-12-23 13:19:51.397283256 +0800
++++ v2/verify_join.py	2026-12-23 13:22:37.462067279 +0800
+@@ -58,0 +59,41 @@
++def native_form(original, stats, both, single):
++    import ctypes as ct
++    from hashlib import sha256
++    import os
++    from pathlib import Path
++    import sys
++    if sys.implementation.name!="cpython" or sys.version_info[:2]!=(3,9):
++        raise RuntimeError("this experiment is pinned to research-cluster CPython 3.9")
++    path = Path(__file__).resolve().parent/"verify_native"/"join.so"
++    print("native_library",sha256(path.read_bytes()).hexdigest(),flush=True)
++    call = ct.PyDLL(str(path)).assemble
++    args = ct.c_longlong*3
++    call.argtypes = [ct.py_object,ct.py_object,ct.c_int,ct.c_int,ct.c_int,ct.POINTER(ct.c_longlong)]
++    call.restype = ct.c_int
++    threads = 1 if single else int(os.environ["SLURM_CPUS_PER_TASK"])
++
++    def form(side,offsets,h,group,width,reverse):
++        if not reverse and not both:
++            return original(side,offsets,h,group,width,reverse)
++        entries = [(R,A,weight,offsets[row].start,col.start)
++                   for key,col in group for row,R,A,weight in side[key]]
++        out = np.zeros((h,width))
++        if not entries:
++            return out
++        counters = args()
++        used = call((out,),entries,len(entries),int(reverse),threads,counters)
++        if used==-6:
++            stats["fallback"] += 1
++            return original(side,offsets,h,group,width,reverse)
++        if used<1 or used>threads:
++            raise ValueError(f"native AB assembly returned {used}")
++        name = "R" if reverse else "L"
++        stats[name+"_products"] += len(entries)
++        stats[name+"_distinct"] += counters[0]
++        stats[name+"_flops"] += counters[1]
++        stats["max_scratch"] = max(stats["max_scratch"], counters[2])
++        stats["max_threads"] = max(stats["max_threads"],used)
++        return out
++    return form
++
++
+@@ -66,0 +108,2 @@
++    elif mode in ("native","native1","right"):
++        sv._form = native_form(original,stats,mode!="right",mode=="native1")
+@@ -69 +112 @@
+-    if mode=="shared":
++    if mode in ("shared","native","native1","right"):
+--- v2/verify_join.py	2026-12-23 13:22:37.462067279 +0800
++++ v3/verify_join.py	2026-12-23 13:30:42.072109863 +0800
+@@ -78,2 +78,8 @@
+-        entries = [(R,A,weight,offsets[row].start,col.start)
+-                   for key,col in group for row,R,A,weight in side[key]]
++        entries = []
++        for key,col in group:
++            for row,R,A,weight in side[key]:
++                span = offsets[row]
++                if (R.shape[0] != span.stop-span.start or
++                        A.shape[0 if reverse else 1] != col.stop-col.start):
++                    raise ValueError("mismatched join slice")
++                entries.append((R,A,weight,span.start,col.start))
+--- verify_profile.py	2026-12-23 13:18:40.947677949 +0800
++++ v3/verify_profile.py	2026-12-23 13:30:42.051109385 +0800
+@@ -49,0 +50,2 @@
++    if N not in (6,8,10):
++        raise ValueError("released sizes only")
+@@ -58 +60,2 @@
+-    assert reference["source"] == cfg["source"]
++    if any(reference[k] != v for k,v in cfg.items()):
++        raise ValueError("reference identity mismatch")
+--- v2/perf_pair.py	2026-12-23 13:24:20.533415924 +0800
++++ v3/perf_pair.py	2026-12-23 13:30:42.037109066 +0800
+@@ -16 +16 @@
+-    if N not in (6,10) or mode not in ("base","batch"):
++    if N not in (6,10) or mode not in ("base","batch","cold"):
+@@ -23 +23,2 @@
+-            or cfg["N"]!=N or old["source"]!=cfg["source"]):
++            or cfg["N"]!=N or any(old[k]!=v for k,v in cfg.items())
++            or len(old["checks"])!=2 or len(old["caps"])!=old["sweeps"] or old["sweeps"]<2):
+@@ -30 +31 @@
+-                    initial_generation=old["sweeps"]-2)
++                    initial_generation=0 if mode=="cold" else old["sweeps"]-2)
+@@ -37,0 +39 @@
++    start = spec["initial_generation"]
+@@ -42 +44,3 @@
+-        _,state = checkpoint.restore(archive,cfg,spec["initial_generation"])
++        state = None
++        if start:
++            _,state = checkpoint.restore(archive,cfg,start)
+@@ -47 +51 @@
+-        if mode=="batch":
++        if mode!="base":
+@@ -53 +57 @@
+-        for cap in old["caps"][-2:]:
++        for cap in old["caps"][start:]:
+@@ -57 +61,3 @@
+-        original = checkpoint._manifest(archive/f"generation_{old['sweeps']:08d}",cfg)["history"][-2:]
++        original = checkpoint._manifest(archive/f"generation_{old['sweeps']:08d}",cfg)["history"][start:]
++        if len(hist) != len(original) or len(hist) != old["sweeps"]-start:
++            raise ArithmeticError("sweep count mismatch")
+@@ -60 +66 @@
+-            if (before["direction"]!=after["direction"] or
++            if (before["cap"]!=after["cap"] or before["direction"]!=after["direction"] or
+@@ -63,0 +70,3 @@
++                for values in (r["aux"],s["aux"],s["residual"]):
++                    if len(values)!=2 or not np.isfinite(values).all():
++                        raise ArithmeticError("invalid pair at cut")
+@@ -69,0 +79,2 @@
++        (path/"timing.json").write_text(json.dumps(dict(dmrg_s=init+sum(h["elapsed"] for h in hist),
++                                                        peak_kib=sweep.peak())))
+@@ -74 +85 @@
+-        hist,(rev,frames,x) = checkpoint.restore(path,spec,2)
++        hist,(rev,frames,x) = checkpoint.restore(path,spec,old["sweeps"]-start)
+@@ -76 +87 @@
+-        if mode=="batch":
++        if mode!="base":
+@@ -79,2 +90,3 @@
+-            install("native",Counter())
+-        rows = verify.verify(sites,cfg["g"],cfg["threads"],streamed=(mode=="batch" or N>=8))
++            stats = Counter()
++            install("native",stats)
++        rows = verify.verify(sites,cfg["g"],cfg["threads"],streamed=(mode!="base" or N>=8))
+@@ -84 +96,5 @@
+-        if len(rows)!=2 or rows[0]["energy"]>=rows[1]["energy"]:
++        if mode!="base":
++            report("assembly",**stats)
++            if not stats["L_products"] or not stats["R_products"]:
++                raise ArithmeticError("native code did not run")
++        if len(hist[-1]["aux"])!=2 or len(rows)!=2 or rows[0]["energy"]>=rows[1]["energy"]:
+@@ -92 +108 @@
+-                if not np.isfinite(v):
++                if not np.isfinite(v) or not np.isfinite(before[k]):
+@@ -95,0 +112,8 @@
++        if mode=="cold":
++            import runpy
++            bench = runpy.run_path("tests/baseline.py")
++            candidate = dict(N=N, g=cfg["g"], threads=cfg["threads"], sweeps=len(hist),
++                             checks=rows, energies=[r["energy"] for r in rows],
++                             **json.loads((path/"timing.json").read_bytes()))
++            result = bench["compare"](candidate, "/work/example/dqcp_dmrg/v0.4.0/verify-dev-01")
++            report("baseline", **result)
+--- v3/perf_pair.py	2026-12-23 13:30:42.037109066 +0800
++++ v4/perf_pair.py	2026-12-23 13:31:01.322548522 +0800
+@@ -77 +77,2 @@
+-               pair_s=sum(h["elapsed"] for h in hist), peak_kib=sweep.peak(),
++               pair_s=sum(h["elapsed"] for h in hist[-2:]), peak_kib=sweep.peak(),
++               sweep_body_s=sum(h["elapsed"] for h in hist),
+@@ -122 +123 @@
+-        report("passed", N=N, mode=mode)
++        report("replay_passed", N=N, mode=mode)
+--- v4/convergence.py	2026-12-23 13:32:52.652085341 +0800
++++ v5/convergence.py	2026-12-23 13:33:17.929661329 +0800
+@@ -45 +45,2 @@
+-        install("native", stats)
++        if n>=8:
++            install("native", stats)
+@@ -49 +50,2 @@
+-                or stats["L_products"]<=0 or stats["R_products"]<=0):
++                or result["verification"]["streamed"] != (n>=8)
++                or (n>=8 and min(stats["L_products"],stats["R_products"])<=0)):

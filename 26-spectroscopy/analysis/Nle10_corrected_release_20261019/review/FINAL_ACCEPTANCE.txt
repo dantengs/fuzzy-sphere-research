@@ -1,0 +1,39 @@
+LATEST FINAL ROUTE-SEMANTICS ACCEPTANCE — PASS
+The latest regenerated results/current passed the independent checker with 77,142 row/field checks, zero failures; all 14 base fixtures and 5 route-aggregation fixtures passed. These are mechanical checks, not a count of independent physical observables.
+Public route_diff is populated for 133 routes with comparable different insertions; 1,211 routes correctly keep it blank. Reverse consistency is separately populated for 72 routes, with 212 available 3j/iso/trace unit conversions verified. Pair classification was checked for every associated route. All 83 pre-existing different-insertion pairs retain exactly the same key set, common sizes and numerical comparison results within 1e-10, including S/T and phi/S cases.
+Other acceptance results remain passing: 97 historical records accounted, 1 N11-only scope exclusion, 107 independently derived signed CG factors and raw reductions, 1,362 odd-T physical blanks/2,724 diagnostics, 1,262 main fits/2,524 model fits, and 108 negative-magnitude publication blocks. Total ordinary unit checks are now 11,684 (previous 11,780); this reduction is expected because 96 previously populated public reverse-only route unit fields are now blank and reverse units are separately checked.
+The FINAL_TABLE_READING_NOTE.md scientific interpretation matches these results. One documentation filename mismatch was reported to root: its tables/unresolved_or_missing.csv must be tables/unresolved_or_missing_channels.csv. No new blocking scientific issue found. The earlier report below describes the prior complete run; this leading addendum is the final accepted state. Archive/workbook replay verification remains root-owned engineering QA.
+
+FINAL INDEPENDENT CORRECTION ACCEPTANCE — 2026-10-19
+
+结论：实际最终results/current在本审查覆盖范围内通过，未发现剩余阻断性科学数值错误。报告acceptance_current.json为最终结果；acceptance_current_r2.json及acceptance_failed_run_2.json保留早期oracle范围错误的诊断历史，不代表最终发布失败。
+
+独立工具与数值结果
+- 先行14组正反例全部通过；未导入任何生产分析函数。
+- 97历史channel key完整闭合、无重复；96条有N≤10处理去向，1条确为N11-only且数值/fitNs为空。
+- 25427条原始输入尺寸正确；其中14951条integer输入均full_saved_KK_Q且discarded_weight=0。
+- 288次S_prime/S_minus名称与实际宇称/C2核对通过。
+- 107个已认证对角tensor CG及其107个原始矩阵归约通过独立几何校验。
+- 1362条可归一化odd-T行物理值为空，2724个plus/minus原始矩阵诊断值独立重算一致；248条odd-T拟合路线的3j/iso/trace物理截距为空。
+- 1262条OPE或历史曲线的主截距/SE、2524个二次/sqrt截距独立核对通过，模型Ns与主模型相同。1245条可计算主误差通过；17条缺少窗口敏感性时保持空误差。
+- 11780次归一化单位转换一致；119对route窗口记录核对，112对达到拟合点数的route中心值和差异独立重算通过。
+- 108条负模长外推物理值被阻断。
+- 打印91条目保留论文存在性、表示歧义和unknown P/D。
+- 73489为这些行/字段级机械检查总数，不是独立物理参数数量，也不是新增CFT认证。
+
+新增高表示CG的真正独立检验
+最初验收器仅把5和14低表示视为可认证，因而对47个本轮新增证书行报错。检查发现这不是producer误标，而是oracle的允许范围尚未包含本轮新证据；没有通过直接放宽来消除错误。
+30与55：harmonic_cg_oracle.py从SO5 rank-k调和多项式构造SO4各分支，使用显式系数递推、单项式对称张量范数及Schur各分支迹求CG；不加载生产numeric basis，不调用Casimir eigensolver/tensor_sum代码。低k=1/2先与已知解析CG比对，再核对k=3/4输出。
+35prime s1_s1：weyl_cg_oracle.py显式构造满足Weyl对称性、Bianchi和Ricci零的曲率张量，利用SO4 Weyl10/mixed16/STF9分解计算归一化，得到+sqrt(2/27)=0.2721655269759087，与5个实际输出一致。
+这些独立方法逐行覆盖了本次输出所有107个normalization_ok的对角T signed-CG行。无证书/重数未解的处理仍须保留诊断和不可认证状态；本结论不为任意高表示或odd-spin tensor赋予通用认证。
+
+Verifier诊断列策略复核
+N5:integer_KK:row737为Bose规则拒绝的phi×phi→14,L3行。lambda_3j与physical_lambda_3j空而lambda_3j_diagnostic有限是正确表示；不能把物理空值当归一化失败，也不能跳过归一化。独立按me1、Zphi、CG和spin factor重算诊断值一致。允许回退的条件应限明确symmetry_gate_failed/parity_violation_requires_review、publication flag false、physical值空且诊断有限；其他无理由缺值应失败。当前根任务已按此修正独立verifier。
+
+范围与限制
+本验收覆盖数值算术、低/指定高表示CG、范围与发布闸门，不认证跨N波函数身份、完整共形生成元、真实CFT极限或统计误差覆盖率。工作簿/ZIP解压复算由根任务独立完成，本报告不预先认定其通过。所有修正及输出均限定于新冻结目录，原审计和旧输入保持只读。
+
+可复算
+显式Python 3.14运行review/output_acceptance.py，传入最终results/current路径。工具只写review/验收收据，不改生产结果。
+
+

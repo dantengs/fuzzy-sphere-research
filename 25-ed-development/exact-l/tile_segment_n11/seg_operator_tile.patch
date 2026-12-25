@@ -1,0 +1,145 @@
+--- pinned/src/so3lver/core/seg_operator.jl
++++ tiled/src/so3lver/core/seg_operator.jl
+@@ -44,7 +44,40 @@
+ 
+ * `sgop :: SegOperator{T}` is the resulting segment operator.
+ """
+-function BuildSegOperator(sgspd :: AbstractSegSpace{T}, sgspf :: AbstractSegSpace{T}, amd :: Union{AngModes, SAngModes, Symbol}, ll :: Int64, secop :: Vector{Int64} ; full_mat :: Bool = false, num_th = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64}
++# This copy of the upstream package is used only for the N11 tile experiment.
++# The two buffers below are at most (input Fock dimension + output Fock
++# dimension) * tile_width * sizeof(T).  In particular, neither the complete
++# OpMat*std product nor the complete stf'*(OpMat*std) sector block is formed.
++function _project_seg_tiles!(blocks :: Matrix{Matrix{T}}, factors :: Matrix{Float64},
++                             stf :: Matrix{T}, std :: Matrix{T}, op_mat,
++                             ptrf :: Vector{Int64}, ptrd :: Vector{Int64},
++                             tile_width :: Int, num_th :: Int) where T
++    for jl in axes(blocks, 2)
++        any(x -> !iszero(x), view(factors, :, jl)) || continue
++        first_col = ptrd[jl] + 1 - ptrd[1]
++        last_col = ptrd[jl + 1] - ptrd[1]
++        for c0 in first_col:tile_width:last_col
++            c1 = min(c0 + tile_width - 1, last_col)
++            input_tile = Matrix(view(std, :, c0:c1))
++            product_tile = op_mat isa AbstractMatrix ? op_mat * input_tile :
++                           *(op_mat, input_tile; num_th)
++            dest_cols = (c0 - first_col + 1):(c1 - first_col + 1)
++            for il in axes(blocks, 1)
++                factor = factors[il, jl]
++                iszero(factor) && continue
++                first_row = ptrf[il] + 1 - ptrf[1]
++                last_row = ptrf[il + 1] - ptrf[1]
++                dest = view(blocks[il, jl], :, dest_cols)
++                mul!(dest, adjoint(view(stf, :, first_row:last_row)), product_tile)
++                dest ./= factor
++            end
++        end
++    end
++    return blocks
++end
++
++function BuildSegOperator(sgspd :: AbstractSegSpace{T}, sgspf :: AbstractSegSpace{T}, amd :: Union{AngModes, SAngModes, Symbol}, ll :: Int64, secop :: Vector{Int64} ; full_mat :: Bool = false, num_th = FuzzifiED.NumThreads, tile_width :: Int = 32) where T <: Union{Float64, ComplexF64}
++    tile_width > 0 || throw(ArgumentError("tile_width must be positive"))
+     _SegOperator(:: SegSpace, bsd, bsf, tms) = Operator(bsd, bsf, tms)
+     _SegOperator(:: SSegSpace, bsd, bsf, tms) = SOperator(bsd, bsf, tms)
+     _SegOneAngModes(:: SegSpace) = one(AngModes)
+@@ -76,52 +109,53 @@
+             tms = GetComponent(amd, ll/2, mm/2)
+             op = _SegOperator(sgspd, sgspd.bs[j], sgspf.bs[i], tms)
+             op_mat = OpMat(op ; num_th, disp_std = false)
+-            if full_mat 
+-                hmt_block = stf' * Matrix(op_mat) * std
+-            else
+-                hmt_block = stf' * *(op_mat, std ; num_th)
+-            end
++            mat = full_mat ? Matrix(op_mat) : op_mat
+ 
+             if (md == 0 && mf == 0 && ll > 0) # when 3j could vanish
+                 tms1 = GetComponent(amd, ll/2, mm/2 - 1)
+                 op1 = _SegOperator(sgspd, sgspd.bs1[j], sgspf.bs[i], tms1)
+                 op_mat1 = OpMat(op1 ; num_th, disp_std = false)
+-                if full_mat 
+-                    hmt_block1 = stf' * Matrix(op_mat1) * std1
+-                else
+-                    hmt_block1 = stf' * *(op_mat1, std1 ; num_th)
+-                end
++                mat1 = full_mat ? Matrix(op_mat1) : op_mat1
+             end
+ 
+             hmt_mat = Matrix{Matrix{T}}(undef, length(sgspf.l_rng[i]), length(sgspd.l_rng[j]))
++            factors = zeros(Float64, size(hmt_mat))
++            factors1 = zeros(Float64, size(hmt_mat))
+ 
+             for jl in eachindex(sgspd.l_rng[j])
+                 ld = sgspd.l_rng[j][jl]
+-                rngj = (sgspd.ptr_st[j][jl] + 1 : sgspd.ptr_st[j][jl + 1]) .- sgspd.ptr_st[j][1]
++                ncol = sgspd.ptr_st[j][jl + 1] - sgspd.ptr_st[j][jl]
+                 for il in eachindex(sgspf.l_rng[i])
+                     lf = sgspf.l_rng[i][il]
+                     (ll < abs(ld - lf) || ll > ld + lf) && continue 
+-                    rngi = (sgspf.ptr_st[i][il] + 1 : sgspf.ptr_st[i][il + 1]) .- sgspf.ptr_st[i][1]
++                    nrow = sgspf.ptr_st[i][il + 1] - sgspf.ptr_st[i][il]
++                    hmt_mat[il, jl] = Matrix{T}(undef, nrow, ncol)
+                     fac3j = clebschgordan(ld/2, md/2, ll/2, mm/2, lf/2)
+                     #fac3j = clebschgordan(ld/2, md/2, ll/2, mm/2, lf/2)
+                     #((lf - mf) % 4 == 2) && (fac3j = -fac3j)
+                     if (fac3j ≠ 0) 
+-                        hmt_mat[il, jl] = hmt_block[rngi, rngj] / fac3j
++                        factors[il, jl] = fac3j
+                     else
+                         fac3j1 = clebschgordan(ld/2, md/2 + 1, ll/2, mm/2 - 1, lf/2)
+                         #fac3j1 = wigner3j(lf/2, ll/2, ld/2, -mf/2, mm/2 - 1, md/2 + 1)
+                         #((lf - mf) % 4 == 2) && (fac3j1 = -fac3j1)
+-                        hmt_mat[il, jl] = hmt_block1[rngi, rngj] / √(ld/2 * (ld/2 + 1)) / fac3j1
++                        factors1[il, jl] = √(ld/2 * (ld/2 + 1)) * fac3j1
+                     end
+                 end
+             end
++            _project_seg_tiles!(hmt_mat, factors, stf, std, mat,
++                                sgspf.ptr_st[i], sgspd.ptr_st[j], tile_width, num_th)
++            if md == 0 && mf == 0 && ll > 0
++                _project_seg_tiles!(hmt_mat, factors1, stf, std1, mat1,
++                                    sgspf.ptr_st[i], sgspd.ptr_st[j], tile_width, num_th)
++            end
+             push!(elmat, hmt_mat)
+         end
+         colptr[j + 1] = index + 1
+     end
+     return SegOperator{T}(colptr, rowid, elmat)
+ end
+-BuildSegOperator(sgspd :: AbstractSegSpace, amd :: Union{AngModes, SAngModes, Symbol}, ll :: Int64, secop :: Vector{Int64} ; full_mat :: Bool = false, num_th = FuzzifiED.NumThreads) = BuildSegOperator(sgspd, sgspd, amd, ll, secop ; full_mat, num_th)
++BuildSegOperator(sgspd :: AbstractSegSpace, amd :: Union{AngModes, SAngModes, Symbol}, ll :: Int64, secop :: Vector{Int64} ; full_mat :: Bool = false, num_th = FuzzifiED.NumThreads, tile_width :: Int = 32) = BuildSegOperator(sgspd, sgspd, amd, ll, secop ; full_mat, num_th, tile_width)
+ 
+ 
+ """
+@@ -144,7 +178,7 @@
+ 
+ * `sgop :: Matrix{SegOperator}` is a matrix of segment operators of size ``N_p×N_d``, where ``N_p`` is the number of parts and ``N_d`` the total number of channels of `cpd`. It is passed together with the same `cpd` to [BuildCompOperator](@ref BuildCompOperator).
+ """
+-function BuildSegOperators(sgspd :: Vector{<:AbstractSegSpace{T}}, sgspf :: Vector{<:AbstractSegSpace{T}}, cpd :: CoupleDecomps ; p_rng :: Vector{Int64} = collect(eachindex(sgspd)), ident_seg :: Vector{Int64} = Int64[], full_mat :: Bool = false, num_th :: Int64 = FuzzifiED.NumThreads, disp_std = !FuzzifiED.SilentStd) where T <: Union{Float64, ComplexF64}
++function BuildSegOperators(sgspd :: Vector{<:AbstractSegSpace{T}}, sgspf :: Vector{<:AbstractSegSpace{T}}, cpd :: CoupleDecomps ; p_rng :: Vector{Int64} = collect(eachindex(sgspd)), ident_seg :: Vector{Int64} = Int64[], full_mat :: Bool = false, num_th :: Int64 = FuzzifiED.NumThreads, tile_width :: Int = 32, disp_std = !FuzzifiED.SilentStd) where T <: Union{Float64, ComplexF64}
+     nd = length(cpd)
+     np = length(p_rng)
+ 
+@@ -174,7 +208,7 @@
+         amd = cpd[d].amd[p]
+         secop = cpd[d].sec[:, p]
+         ll = cpd[d].ch[1, p]
+-        sgop[ip, d] = BuildSegOperator(sgspd[ip], sgspf[ip], amd, ll, secop ; full_mat, num_th)
++        sgop[ip, d] = BuildSegOperator(sgspd[ip], sgspf[ip], amd, ll, secop ; full_mat, num_th, tile_width)
+     end
+     for ((ip, d), (ip1, d1)) in sgop_cnx
+         sgop[ip, d] = sgop[ip1, d1]
+@@ -184,7 +218,7 @@
+     disp_std && @info info_str
+     return sgop
+ end
+-BuildSegOperators(sgspd :: Vector{<:AbstractSegSpace{T}}, cpd :: CoupleDecomps ; p_rng :: Vector{Int64} = collect(eachindex(sgspd)), ident_seg :: Vector{Int64} = collect(1 : maximum(p_rng)), full_mat :: Bool = false, num_th :: Int64 = FuzzifiED.NumThreads, disp_std = !FuzzifiED.SilentStd) where T <: Union{Float64, ComplexF64} = BuildSegOperators(sgspd, sgspd, cpd ; p_rng, ident_seg, full_mat, num_th, disp_std)
++BuildSegOperators(sgspd :: Vector{<:AbstractSegSpace{T}}, cpd :: CoupleDecomps ; p_rng :: Vector{Int64} = collect(eachindex(sgspd)), ident_seg :: Vector{Int64} = collect(1 : maximum(p_rng)), full_mat :: Bool = false, num_th :: Int64 = FuzzifiED.NumThreads, tile_width :: Int = 32, disp_std = !FuzzifiED.SilentStd) where T <: Union{Float64, ComplexF64} = BuildSegOperators(sgspd, sgspd, cpd ; p_rng, ident_seg, full_mat, num_th, tile_width, disp_std)
+ 
+ 
+ function BuildTransfSegOperator(sgspd :: AbstractSegSpace{T}, sgspf :: AbstractSegSpace{T}, qnf :: Union{QNOffd,SQNOffd}, sec_cnx :: Vector{Int64} ; full_mat :: Bool = false, num_th = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64}
+@@ -219,4 +253,4 @@
+ 
+     return SegOperator{T}(colptr, rowid, elmat)
+ end
+-BuildTransfSegOperator(sgspd :: AbstractSegSpace{T}, qnf :: Union{QNOffd}, sec_cnx :: Vector{Int64} ; num_th = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64} = BuildTransfSegOperator(sgspd, sgspd, qnf, sec_cnx ; num_th)+BuildTransfSegOperator(sgspd :: AbstractSegSpace{T}, qnf :: Union{QNOffd}, sec_cnx :: Vector{Int64} ; num_th = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64} = BuildTransfSegOperator(sgspd, sgspd, qnf, sec_cnx ; num_th)

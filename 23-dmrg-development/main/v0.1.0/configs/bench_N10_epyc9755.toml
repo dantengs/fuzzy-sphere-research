@@ -1,0 +1,11 @@
+# First cluster benchmark (vacuum only is enough): measures time/sweep, memory and the
+# truncation -> energy relation at N=10; compare with Tcc N10 (g*=0.9437) energies.
+N = 10
+g = 0.9437
+out = "/work/example/dqcp_dmrg_v010/results/N10_bench"
+scratch_root = "/tmp/fsdmrg_N10"
+n_threads = 256
+stack_mem_gb = 100
+bond_dims = [500, 1000, 2000, 3000, 4000]
+sweeps_per_stage = 10
+iprint = 1

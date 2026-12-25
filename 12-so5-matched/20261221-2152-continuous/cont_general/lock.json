@@ -1,0 +1,17 @@
+{
+  "version": "cont_general_r1",
+  "created_utc": "2026-12-21T13:56:22Z",
+  "repository_parent": "a8e11d163d48d2e220a0d58090a6b74b4ef5b6e1",
+  "sources": "SHA256-bound directory, includes exact/basis.py and cluster/env.sh unchanged",
+  "physics": "M=0, spin counts N+s,N-s, valley N,N. H=sum_m(|P03-P12|^2+2 sum_other |Pfh|^2) with k=0. V_k=sum_m |P03+P12|^2 for k=0,2,4. J0=sum sqrt(3)(j-s_orb)/(1+s_orb) c_up^dag c_down. Full filled f0,f3 trial. No PH or energy filtering.",
+  "symmetry": "M=0 orbit reflection + for trial and scalar, - for J0. Scalar also fixed under two pi rotations of (0,3),(1,2) separately, W doublets. Orbit sums normalized in determinant norm.",
+  "observable": "For L=200,300, u_b=exp[-.04(L/2-b)H] trial, b=0..11. v=u0/||u0||. y_k=exp[-.04 b H_s] O_k u_b/||u0||. one=v^T y, late=y^T v, two=y^T y, conn=y^T(I-vv^T)y, j=||y_J||^2, energy=v^T Hv. dt is an observation grid only.",
+  "rng": "none, deterministic",
+  "method": "float64 Lanczos; long double CG and positive Taylor for sign-transformed tridiagonal exponential and augmented integral; no diagonalization. Segment rescaling with log amplitude. Shared deterministic prefix between lengths, separately per branch.",
+  "primary": {"max_ticks":11,"min_parts":1,"m_stride":4,"local_relative":1e-14},
+  "audit": {"max_ticks":6,"min_parts":2,"m_stride":3,"local_relative":5e-16},
+  "checks": "max m 128, positive Taylor infinity tail <1e-27 (limit 2047 terms), projected Hermitian max abs <=1e-11. Relative truncation indicator beta_m*integral|last coefficient|/projected output norm via H>=0; exact arithmetic only. Require projected norm defect <=5e-11 and every cut and inserted unit vector L2 and log-amplitude cross-difference <=5e-11. Connected subtraction identity <=2e-10. Both max_abs and max_abs/max(1,abs(reference)) pointwise <=1e-9 for all fields, lengths, branches and references. No claim of rigorous floating point bound.",
+  "gates": "One small job, N4 V0,V2,J,energy independent full-basis expm_multiply then N5 V0,V2,V4,J,energy and sealed ed01/continuum curves per check.py hashes. Only after pass + written independent authorization may N8 submit. N8 only cross-branch comparison, no spectra. Fail closed retaining all attempts. No scientific retuning.",
+  "resources": "normal Xeon per user assignment; small 4 physical cores 4 GiB 10 min, eight proposed 32 physical cores 48 GiB 60 min. No MC.",
+  "schema": "Float64 numpy npz: one,late [12,k], two,conn [12,k,k] late x early, j [12], energy scalar. k=3 except N=4 k=2. Attempt ID=Slurm ID."
+}

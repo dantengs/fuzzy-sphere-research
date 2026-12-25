@@ -1,0 +1,22 @@
+N=12 g=1.0092383457693275
+Source run SHA: 0899a863ad8696c3144e169bdd8c6fa01abadd3b0ff28177ebf797bfcb9910b2
+Raw singlet scalars: 9 including vacuum; nonvacuum=8
+Raw tensor14 scalars: 12
+Raw ratios include descendants, zeros and unresolved states. No S-prime names are assigned.
+KK_threshold_0.05: nonvacuum low-K modes=4; nonzero at 1e-08, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.05: nonvacuum low-K modes=4; nonzero at 1e-06, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.05: nonvacuum low-K modes=4; nonzero at 0.0001, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.1: nonvacuum low-K modes=4; nonzero at 1e-08, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.1: nonvacuum low-K modes=4; nonzero at 1e-06, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.1: nonvacuum low-K modes=4; nonzero at 0.0001, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.25: nonvacuum low-K modes=4; nonzero at 1e-08, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.25: nonvacuum low-K modes=4; nonzero at 1e-06, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.25: nonvacuum low-K modes=4; nonzero at 0.0001, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.5: nonvacuum low-K modes=4; nonzero at 1e-08, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.5: nonvacuum low-K modes=4; nonzero at 1e-06, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+KK_threshold_0.5: nonvacuum low-K modes=4; nonzero at 0.0001, sigma_E<=0.05: 3 (includes leading S; not a primary certificate)
+projections/threshold_0.05/C2_0/guard.toml: {"empty_C2_target_certified_only_by_global_frontier": false, "global_target_frontier": 24.914196489060323, "lowering_energy_tolerance": 1e-08, "target_original_indices": [4, 18, 23, 25]}
+projections/threshold_0.1/C2_0/guard.toml: {"empty_C2_target_certified_only_by_global_frontier": false, "global_target_frontier": 24.914196489060323, "lowering_energy_tolerance": 1e-08, "target_original_indices": [4, 18, 23, 25]}
+projections/threshold_0.25/C2_0/guard.toml: {"empty_C2_target_certified_only_by_global_frontier": false, "global_target_frontier": 24.914196489060323, "lowering_energy_tolerance": 1e-08, "target_original_indices": [4, 18, 23, 25]}
+projections/threshold_0.5/C2_0/guard.toml: {"empty_C2_target_certified_only_by_global_frontier": false, "global_target_frontier": 24.914196489060323, "lowering_energy_tolerance": 1e-08, "target_original_indices": [4, 18, 23, 25]}
+Goal S-prime/S-double-prime/S-triple-prime means THREE excited primaries beyond S. A finite k40 window or three total nonvacuum modes does not guarantee this goal.

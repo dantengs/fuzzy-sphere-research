@@ -1,0 +1,11 @@
+include(joinpath(@__DIR__,"..","alpha_0.2.0","experiments","dqcp_sector_pipeline.jl"))
+output=abspath(ARGS[1])
+write_atomic_jls(joinpath(output,"basis.jls"),raw_basis((model="dqcp",N=6)))
+run_sector("dqcp",6,"descendant",output,-0.7;inline_analysis=false,create_basis=false,phase=:initial)
+INITIAL_BUDGET["n6"]=Dict("descendant"=>48)
+run_sector("dqcp",6,"descendant",output,-0.7;inline_analysis=false,create_basis=false,phase=:prefetch)
+a=deserialize(joinpath(output,"descendant_initial_cache.jls"))
+b=deserialize(joinpath(output,"descendant_prefetch_cache.jls"))
+@assert length(b.E)>length(a.E)
+@assert maximum(abs.(a.E-b.E[1:length(a.E)]))<1e-7
+println((initial_states=length(a.E),prefetch_states=length(b.E),energy_difference=maximum(abs.(a.E-b.E[1:length(a.E)]))))

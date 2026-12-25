@@ -1,0 +1,15 @@
+{
+  "inputs": {
+    "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\so5_corr_1224\\dimensions\\bootstrap_overlap_1224\\dmrg16_1224\\snap_2026-12-24T173227.json.gz": "3ffd81acb423229290cf198dfe8fbbcdc448209ce4c4438347371446efb34e7c",
+    "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\cpt_1224\\fixed.csv": "cd81f5132b5db3402a06bd64f9043c96b17b072f7a3c8198464cc805e76f5ace",
+    "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\cpt_1224\\matched.csv": "43dd934b28d4f0a90e536d5cebe81be3946a87dc218c00926ff0a9681cb0ac29",
+    "E:\\CodeXFiles\\DQCP_vstmixing\\dqcp-vst-mixing-data\\comparison\\fixed_coupling_singlet.csv": "07b8ba89579f181c0de4abb70a995016717a7169905d4eeaa5f87e0934ceea2a",
+    "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\cpt_1224\\responses.csv": "d4fe5b4b7ef41c85bf98f7da3883534e31808d3fa7186e6ada95e776d3bed4eb",
+    "E:\\CodeXFiles\\fuzzy sphere计算优化\\results\\local\\cal14_16_20261224\\figure\\N14_points.csv": "f27123467c3288c70546dbcf528458cc4b0f14a16883af40a27a189b7cfeba23"
+  },
+  "version": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "cluster_snapshot": "2026-12-24T17:32:27+08:00",
+  "commit": "3cd484e8d5f72cafa33f3aa1af7cf51f8709059d"
+}

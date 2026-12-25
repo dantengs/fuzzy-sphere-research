@@ -1,0 +1,102 @@
+{
+  "problem_id": "afdet-block5-Ising-even-L0-v1",
+  "run_id": "MC-paired-8192-L64-crossfit-v1",
+  "schema": 1,
+  "registration": "Lock source, build, plan and mechanical comparison hashes plus UTC before interacting draws. Coordinator assigns an attempt ID per submission, records host resources, compiler, flags, thread count and Slurm logs.",
+  "isolation": [
+    "Only this implementation, the approved result-free transfer5basis/mc source blobs and rules enter the MC design. The independent reference, historical results and any hints are excluded.",
+    "Keep all values, files and diagnostics sealed while running. Process state and completion only. Failures and retries remain archived. One machine comparison after separate locks and independent review.",
+    "Synthetic and algebraic tests precede production. No target pilot or post hoc choice of IDs, discretization, intervals or levels."
+  ],
+  "source_inputs": {
+    "inherited_paths_blob": "895ecc2283047c06a7e021318daa81fe3b2c3f60",
+    "inherited_tensors_blob": "dc83f25dcc2ffd493d74cd97cc87fb5629918e8a",
+    "production": [
+      "schema.hpp",
+      "tensors.hpp",
+      "paths.cpp",
+      "reduce.cpp"
+    ]
+  },
+  "model": {
+    "N": 5,
+    "electrons": 5,
+    "orbital_spin": 2,
+    "sector": "L=0, even under global flavor interchange",
+    "H": "-3.16 M_x + ordered up/down pair projectors 9.5 Pi(J=4)+2 Pi(J=3). No extra half, offset or orbit factor.",
+    "spin": "M_alpha=sum_i c_i^dagger sigma_alpha c_i with Pauli matrices",
+    "D": "all five x+ orbitals filled",
+    "theta": 0.01,
+    "a": 0.02,
+    "E_star": 0,
+    "psi": "exp(-theta H) D, finite one-sided projection. No ground-state convergence assumption.",
+    "operators": [
+      "I",
+      "(M_z^2 - 5 I)/(2 sqrt(10))"
+    ],
+    "reason": "O1 acting on D gives the normalized even two-flip Dicke state. Both insertions preserve the target sector. A short positive projection retains independent Krylov directions while limiting stochastic path length.",
+    "insertion": "Sum of five Slater rotations exp(i q M_z), q=0,+pi/3,-pi/3,+pi/6,-pi/6 with weights [10/3,2/3,2/3,-2sqrt(3),-2sqrt(3)]/sqrt(10). Exact identity on the odd M_z spectrum.",
+    "moments": "T=exp(-a(H-E_star)), C_k=(O psi)^dagger T^k (O psi)/<psi|psi>, k=0..4. Flatten by time then [00,01,11]. Symmetrize the two off-diagonal estimators. Normalize every entry by the same estimated C_0[00] before normalization.",
+    "finite_projection_check": "Report E01=-log(C1[00]/C0[00])/a, E12=-log(C2[00]/C1[00])/a and paired E01-E12. At fixed theta this diagnoses trial-state contamination but cannot certify convergence."
+  },
+  "field_representation": {
+    "tensors": "Tr F_lm F_l'm'=delta in a Hermitian harmonic basis. p0=9/5, p_l=p_(l-1)(5-l)/(5+l), u_l=p_l[9.5+2(7/9)(1-l(l+1)/2)], alpha=max_l |u_l|/p_l.",
+    "strengths": "b_l=(alpha p_l-u_l)/2, a_l=u_l+b_l. Charge Q uses sqrt(a_l) F_lm and spin S uses sqrt(b_l) F_lm, independent N(0,1) coefficients at l=1..4. Same-spin ordered pair kernel alpha Pi(J=4) annihilates the antisymmetric wedge.",
+    "scalar": "ec=5 a_0/2 - sum_l (2l+1)(a_l+b_l)/2 = 0 analytically. Retain exp(-ec(2 theta+ka)+ka E_star) and all unscaled 5x5 determinants.",
+    "step": "F exp(i sqrt(dt/2) Q2) exp(i sqrt(dt) S sigma_z) exp(i sqrt(dt/2) Q1) F, F=exp(h dt sigma_x/2), h=3.16. Q1,Q2,S independent. Apply right factor first. Adjoint symmetry holds in expectation by field reversal and swapping Q1,Q2.",
+    "grids_steps_per_a": [
+      64,
+      32,
+      16
+    ],
+    "primary_grid_index": 0,
+    "dt": "a/n within each grid, n/2 left and right steps each and k*n middle steps. Each grid uses powers of one averaged self-adjoint transfer, k=0 uses identity. Compare at fixed physical theta, a.",
+    "weak_error": "The Gaussian average of noncommuting channels retains all covariance terms at O(dt), but the fourth Gaussian moment need not equal the exponential of the second moment. Local error O(dt^2), generic global O(dt), despite the symmetric envelope.",
+    "exclusions": "No Hamiltonian insertion or K measurement, no many-body basis, no reference vectors or eigenvalues, no pathwise orbital projection. No overlap division, QR, clipping, filtering or importance sampling.",
+    "precision": "double single-particle matrices, 15-term Taylor exp with scaling to Frobenius norm <=0.5 and squaring. long double antithetic accumulation and reduction. Require segment metric defect <2e-9 and |imaginary| <2e-8."
+  },
+  "random": {
+    "samples": 8192,
+    "indices": "0 <= id < 8192",
+    "base_seed": "0x62c97bd43ff10000",
+    "generator": "std::mt19937_64(base_seed+id), std::normal_distribution<double>, no dependency on process/thread count. Exactly one tuple per id. No extra random draws for variance reduction or inference.",
+    "mother_streams": "Independent left[32], right[32], middle[768] in that order. Each mother slot has 24 charge-1, 24 charge-2 and 24 spin independent real coefficients. At each (grid,k) divide a stream into the required number of equal disjoint contiguous bins, sum each bin and divide by sqrt(width), then apply the physical dt factor. Different k and grids share the mother tuple.",
+    "antithetic": "Per ID average 1024 deterministic sign words on the same Gaussian tuple. Segment labels x=0..7 left, 8..23 middle in propagation order, 24..31 right. Ignore middle at k=0. Each word flips only S throughout selected segments, equivalently conjugating the segment propagator by flavor exchange.",
+    "sign_words": "x in GF(32) modulo t^5+t^2+1. Pack (x,x^3) into low then high 5 bits. For f=0..1023 sign=(-1)^popcount(f & packed). The omitted common sign is redundant by even parity. Pair sums of distinct labels are unique, so terms with two or four odd segments cancel. All sign words have weight 1/1024 and are correlated evaluations, not independent samples.",
+    "costs": "Per ID at three grids and five times, 15360 sign-time integrands, each 25 determinant phase nodes. Segment propagators and 8-segment sign tables are reused. Report kernel wall time per shard, shared fit time, each order's eigensolve time including jackknife, external process wall/RSS and resource totals separately."
+  },
+  "control_variates": {
+    "proof": "On each independent segment let U_ij denote a single-particle x-spin block. For arbitrary input orbital blocks the expected unnormalized squared Frobenius intensities evolve by a 2x2 scalar product. Spin-field reflection cancels the cross term, orbital rotation invariance and irreducibility imply E exp(2i sqrt(dt) S)=E r I. Charge factors are unitary. The transverse half-step intensity factors are exp(+-h dt). Segment sign reversal leaves every block intensity unchanged.",
+    "step_proxy": "P=diag(exp(+-h dt)) [[1+r,1-r],[1-r,1+r]] diag(exp(+-h dt))/2. For unscaled S, r={Re tr exp(2i sqrt(dt) S)+2dt(tr S^2-mu2)-(2/3)dt^2(tr S^4-mu4)}/5. mu2=sum tr(F_i^2), mu4=sum_ij [2tr(F_i^2 F_j^2)+tr(F_i F_j F_i F_j)] with F_i including sqrt(b_l). Centering is exact by Gaussian Wick pairing. Independent steps give the same mean for the ordered proxy product as for ||U_ij||_F^2/5.",
+    "features": "W_ij=||U_ij||_F^2/5 - (product P)_ij. Sum all four W_ij and both off-diagonals weighted by t and by 3t^2-1, t=2(segment+0.5)/segments-1. Pool left and right, then one group for each k=1..4 central interval. 40 zero-mean controls shared by the 15 moments per grid.",
+    "fitting": "Two folds id<4096 and id>=4096. Regress all raw unnormalized responses per grid on centered and unit-length standardized controls, ridge 1e-8 on their correlation matrix. Centered sum of squares <=1e-15 uncentered sum or zero yields zero coefficient. Apply the other fold's slopes to raw held-out controls with known zero mean. Pool corrected sums with ID weighting, then divide by common corrected denominator. Raw ratios and uncertainties retained for diagnostics.",
+    "diagnostics": "Uniform sampling weight ESS=8192. Also give signed raw-denominator diagnostic (sum_id w)^2/sum_id w^2 for the sign-averaged denominator, and ratio of raw signed to absolute denominator integrands over sign words. Neither supplies additional degrees of freedom."
+  },
+  "inference": {
+    "orders": [
+      1,
+      2
+    ],
+    "ordering": "Time index i=0..m-1 then operator b=0,1. Levels j=0..2m-1 are ordered by decreasing lambda, hence increasing E, at each recomputation.",
+    "algebra": "G_ij=C_(i+j), A_ij=C_(i+j+1), B_ij=C_(i+j+2). Symmetric whitening of G followed by Jacobi eigensolve of whitened A. Save coefficients in the original basis normalized by u^T G u=1, largest magnitude component positive. E=E_star-log(lambda)/a, gap=E_j-E_0 within each order.",
+    "residual": "Signed r2=u^T(B-2 lambda A+lambda^2 G)u/(u^T G u). Keep the signed value even when negative. Do not use the small generalized eigenproblem backward error as the transfer residual.",
+    "jackknife": "128 equal blocks id/64. Full estimator is the point. Refit all controls on both folds, renormalize all grids and resolve the full nonlinear problem after deleting each entire block. SE^2=(127/128) sum_r (x_(-r)-mean_delete)^2. Retain full 15x15 moment covariance and paired gap, projection and grid-difference errors. No omission of failed replicates or bias-corrected selection.",
+    "valid": "For each grid require finite positive denominators for full and all deletions and full denominator >3SE. Require full-rank positive G,A and whitened A, relative rank tolerance 1e-12. Require whitened metric eigenvalues within 1e-6 of one, adjacent lambda differences >1e-10 max(1,lambda_max), and normalized eigensystem backward error <1e-10. No rank repair, eigenvalue floor, principal submatrix or fallback order.",
+    "failure": "If the full solve or any single delete-block fails a gate, that grid and order are invalid. On the primary grid this makes every row of that order unscored, including point residual intervals. Keep any calculable full-sample E, gap, lambda, signed r2, u and diagnostics. Set unavailable SE and intervals to null and record reason/failure counts. Other orders remain independent. Never select another grid for primary scoring.",
+    "diagnostics": "condition_G,A,B use singular-value ratios via absolute eigenvalues. Report the whitened metric ratio, ranks, minima, elementwise errors and Frobenius SE scale. metric_resolved requires valid and min(G), min(A) each >3 paired SE. extended_psd checks the central nonduplicated Hankel Gram of order m+1 for nonnegative minimum. Neither diagnostic replaces the numerical gates or alters scoring. An unresolved metric warns of unstable statistical linearization. Indefinite extended Gram invalidates literal Hilbert-space certification. Preserve all signed residuals and describe empirical intervals only."
+  },
+  "intervals": {
+    "point": "For r2>=0 take d=sqrt(r2). For negative r2, point is null and point_valid=false. No replacement by zero or absolute value.",
+    "combined": "One prespecified family of six levels times two coordinates (lambda,r2). Approximate simultaneous rectangles +/-3 jackknife SE on 12 coordinates, normal Bonferroni lower confidence about 96.76 percent under regular asymptotic conditions. Take d=3SE(lambda)+sqrt(r2+3SE(r2)) if the radicand is nonnegative, else null. An interval based on a negative central r2 never restores point validity.",
+    "conversion": "From [lambda-d,lambda+d] map endpoints in reverse order via E_star-log(x)/a. Nonpositive lower transfer bound gives an open infinite upper energy endpoint encoded as null inside the array. Null instead of the full array means unavailable. Closed finite endpoints. Gap intervals subtract energy intervals by opposite endpoints; j=0 gap is [0,0] only when the energy interval exists.",
+    "discretization": "For each X=E,gap,lambda,r2, use paired d1=fine-mid and d2=mid-coarse. Report SE of both and of d2-2d1. Estimate sensitivity max(|d1|,|d2|/2), upper sensitivity max(|d1|+3SE1,(|d2|+3SE2)/2). Require valid grids. Extrapolate 2*fine-mid and paired SE only for same-sign differences, each exceeding 2SE in magnitude and |d2-2d1|<=3SE_mismatch+0.25|d2|. Otherwise extrapolated=null. No extrapolated moment is substituted for the primary transfer.",
+    "combined_disc": "Add upper sensitivity of lambda and r2 to their respective statistical rectangle half-widths before the same conversion. Empirical sensitivity only. Unavailable grids give null. Always include keys point,combined,combined_disc and their gap counterparts.",
+    "scope": "For exact moments, a transfer residual only estimates distance to some eigenvalue. It neither establishes indexing nor bounds the full error to an ordered continuous-time level for noisy moments. Score predetermined rows by ordered direct inclusion and any-spectrum inclusion separately. Unavailable intervals remain unresolved in the fixed denominator, unbounded results are identified separately. No post-hoc nearest-level relabeling. No hypothesis-test claim or guaranteed finite-sample coverage."
+  },
+  "preflight": {
+    "paths": "--test checks the full ordered two-body decomposition, harmonic and Wick invariants, spin reversal, exact insertion polynomial, generic deterministic matrices by independent permutation determinants, orthogonal-array identities and zero-interaction production propagation for all layers, masks and C entries against analytic free-field moments.",
+    "reduce": "--test checks a manufactured six-line measure with analytic Ritz roots and residuals, failure modes, unbounded intervals, jackknife and control coefficients. Writes synthetic.estimate.json, synthetic.invalid.json and synthetic.negative.json with the production schema.",
+    "gates": "Both test executables must return zero and the independent interface validator must pass before interacting sampling. No interacting pilot. Require IDs 0..8191 exactly once, finite exact-width rows, continuous increasing IDs within each shard and invariant checks. Missing or malformed data are execution failures. Give no partial estimates.",
+    "output": "paths lo hi cores output writes [lo,hi) TSV rows and output.time in seconds. reduce part.*.tsv writes estimate.json and jackknife.tsv. Scientific failures are sealed with exit 0, technical failures use nonzero. For a recoverable infrastructure interruption keep all evidence and recompute only the affected logical IDs under the identical locked inputs and seed mapping with unique accounting. No substitution of IDs, extension of sample count or retry of scientific failure."
+  }
+}

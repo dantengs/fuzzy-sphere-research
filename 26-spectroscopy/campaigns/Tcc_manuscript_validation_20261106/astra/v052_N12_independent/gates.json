@@ -1,0 +1,275 @@
+{
+  "max_sector_leak": 5.1695763326867095e-17,
+  "windows": [
+    {
+      "N": 12,
+      "key": "s0_s0_L0",
+      "extended": false,
+      "complete_to_Delta": 7.513307275594841,
+      "status": "block_window"
+    },
+    {
+      "N": 12,
+      "key": "s0_s0_L1",
+      "extended": true,
+      "complete_to_Delta": 7.418417465992982,
+      "status": "fixed_by_conjugacy",
+      "partners": [
+        0,
+        2
+      ],
+      "conjugacy_checks": 376,
+      "max_magnitude_mismatch": 8.583578292586935e-12,
+      "unresolved": 0
+    },
+    {
+      "N": 12,
+      "key": "s0_s0_L2",
+      "extended": false,
+      "complete_to_Delta": 6.359763704487345,
+      "status": "block_window"
+    },
+    {
+      "N": 12,
+      "key": "s0_s0_L3",
+      "extended": true,
+      "complete_to_Delta": 7.065779473799349,
+      "status": "fixed_by_conjugacy",
+      "partners": [
+        2
+      ],
+      "conjugacy_checks": 192,
+      "max_magnitude_mismatch": 4.918287999089443e-13,
+      "unresolved": 0
+    },
+    {
+      "N": 12,
+      "key": "s0_s1_L0",
+      "extended": true,
+      "complete_to_Delta": 7.250979044719594,
+      "status": "fixed_by_conjugacy",
+      "partners": [
+        1
+      ],
+      "conjugacy_checks": 96,
+      "max_magnitude_mismatch": 5.071498776487715e-13,
+      "unresolved": 0
+    },
+    {
+      "N": 12,
+      "key": "s0_s1_L1",
+      "extended": false,
+      "complete_to_Delta": 6.404526189400556,
+      "status": "block_window"
+    },
+    {
+      "N": 12,
+      "key": "s0_s1_L2",
+      "extended": true,
+      "complete_to_Delta": 6.938310618528238,
+      "status": "fixed_by_conjugacy",
+      "partners": [
+        1,
+        3
+      ],
+      "conjugacy_checks": 348,
+      "max_magnitude_mismatch": 2.1841417563450705e-12,
+      "unresolved": 0
+    },
+    {
+      "N": 12,
+      "key": "s0_s1_L3",
+      "extended": false,
+      "complete_to_Delta": 6.37882890435806,
+      "status": "block_window"
+    },
+    {
+      "N": 12,
+      "key": "s0_s2_L0",
+      "extended": false,
+      "complete_to_Delta": 8.639112228488203,
+      "status": "block_window"
+    },
+    {
+      "N": 12,
+      "key": "s0_s2_L1",
+      "extended": false,
+      "complete_to_Delta": 8.044733100150749,
+      "status": "block_window"
+    },
+    {
+      "N": 12,
+      "key": "s0_s2_L2",
+      "extended": false,
+      "complete_to_Delta": 7.687242104113332,
+      "status": "block_window"
+    },
+    {
+      "N": 12,
+      "key": "s0_s2_L3",
+      "extended": false,
+      "complete_to_Delta": 7.80499453003041,
+      "status": "block_window"
+    }
+  ],
+  "ds_conflicts": [
+    {
+      "conflict_id": "N12|s0_s0|L2|C2|X-1|P-1|0",
+      "N": 12,
+      "block": "s0_s0",
+      "L": 2,
+      "C2": 2,
+      "rep": "5",
+      "X": -1,
+      "P": -1,
+      "cos2": 0.9999999999999987,
+      "sector_dim": 11,
+      "sector_overcomplete": true,
+      "d_guarded_weight": 0.9999999999999994,
+      "K2_d": 0.049072796420657504,
+      "parent_pid": 38,
+      "parent_level": 1,
+      "parent_family_weight": 0.42930214523034244,
+      "parent_Delta": 5.391117262239081,
+      "parent_L": 3,
+      "lambda_pred": 2.782234524478161,
+      "evidence_b": "supports_P"
+    },
+    {
+      "conflict_id": "N12|s0_s1|L1|C6|X+0|P-1|0",
+      "N": 12,
+      "block": "s0_s1",
+      "L": 1,
+      "C2": 6,
+      "rep": "35",
+      "X": 0,
+      "P": -1,
+      "cos2": 0.9999999999999984,
+      "sector_dim": 9,
+      "sector_overcomplete": true,
+      "d_guarded_weight": 0.9999999999999989,
+      "K2_d": 0.26340060764838047,
+      "parent_pid": 64,
+      "parent_level": 3,
+      "parent_family_weight": 0.4606162504404767,
+      "parent_Delta": 3.5708400000047607,
+      "parent_L": 2,
+      "lambda_pred": 17.425040000028567,
+      "evidence_b": "supports_P"
+    }
+  ],
+  "ds_dropped": [
+    {
+      "N": 12,
+      "block": "s0_s0",
+      "L": 2,
+      "C2": 2,
+      "X": -1,
+      "P": 1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 0.028120660987303873,
+      "parent_pid": 39,
+      "level": 1,
+      "loadings": "pid39/n1:0.468;pid22/n2:0.349;pid37/n2:0.167",
+      "sector_overcomplete": true
+    },
+    {
+      "N": 12,
+      "block": "s0_s0",
+      "L": 2,
+      "C2": 5,
+      "X": 1,
+      "P": -1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 0.0005253420285921693,
+      "parent_pid": 34,
+      "level": 1,
+      "loadings": "pid34/n1:0.495;pid32/n3:0.381;pid33/n1:0.124",
+      "sector_overcomplete": true
+    },
+    {
+      "N": 12,
+      "block": "s0_s0",
+      "L": 2,
+      "C2": 9,
+      "X": -1,
+      "P": -1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 5.8284613955235135e-05,
+      "parent_pid": 16,
+      "level": 4,
+      "loadings": "pid16/n4:0.502;pid35/n2:0.478;pid42/n1:0.020",
+      "sector_overcomplete": false
+    },
+    {
+      "N": 12,
+      "block": "s0_s0",
+      "L": 2,
+      "C2": 2,
+      "X": -1,
+      "P": 1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 5.410155568965803e-08,
+      "parent_pid": 28,
+      "level": 1,
+      "loadings": "pid28/n1:0.470;pid37/n2:0.361;pid22/n2:0.094",
+      "sector_overcomplete": true
+    },
+    {
+      "N": 12,
+      "block": "s0_s0",
+      "L": 2,
+      "C2": 2,
+      "X": -1,
+      "P": -1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 1.3615624529053664e-11,
+      "parent_pid": 5,
+      "level": 6,
+      "loadings": "pid5/n6:0.489;pid6/n2:0.438;pid30/n1:0.069",
+      "sector_overcomplete": true
+    },
+    {
+      "N": 12,
+      "block": "s0_s1",
+      "L": 1,
+      "C2": 3,
+      "X": 0,
+      "P": 1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 0.0787474124197582,
+      "parent_pid": 48,
+      "level": 2,
+      "loadings": "pid48/n2:0.439;pid74/n2:0.422;pid44/n1:0.095",
+      "sector_overcomplete": true
+    },
+    {
+      "N": 12,
+      "block": "s0_s1",
+      "L": 1,
+      "C2": 3,
+      "X": 0,
+      "P": -1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 0.024638187773607864,
+      "parent_pid": 71,
+      "level": 2,
+      "loadings": "pid71/n2:0.495;pid62/n1:0.475;pid47/n3:0.029",
+      "sector_overcomplete": true
+    },
+    {
+      "N": 12,
+      "block": "s0_s1",
+      "L": 1,
+      "C2": 6,
+      "X": 0,
+      "P": -1,
+      "rule": "S1_svd",
+      "s2_or_residual2": 6.241868152765283e-05,
+      "parent_pid": 52,
+      "level": 2,
+      "loadings": "pid52/n2:0.448;pid64/n3:0.377;pid65/n1:0.090",
+      "sector_overcomplete": true
+    }
+  ]
+}

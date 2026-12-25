@@ -1,0 +1,306 @@
+{
+  "schema": "so3-control-plan/1",
+  "modules": {
+    "trial": [
+      "experiments/so3_deep/control/control_worker.py",
+      "so3_deep/validation/neutral.py",
+      "experiments/so3_deep/filtered/ladder.py",
+      "experiments/so3_deep/filtered/filters.py"
+    ],
+    "reference": [
+      "experiments/so3_deep/control/control_worker.py",
+      "so3_deep/validation/independent.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/control/control_audit.py",
+      "so3_deep/validation/independent.py",
+      "so3_deep/validation/assess.py",
+      "so3_deep/validation/neutral.py",
+      "experiments/so3_deep/filtered/control_replay.py",
+      "experiments/so3_deep/filtered/ladder.py",
+      "experiments/so3_deep/filtered/filters.py"
+    ]
+  },
+  "stages": {
+    "fs3": {
+      "jobs": {
+        "fst3": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 3,
+            "kind": "trial"
+          }
+        },
+        "fsr3": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 3,
+            "kind": "reference",
+            "seed": 2026121603
+          }
+        },
+        "fst4": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 4,
+            "kind": "trial"
+          }
+        },
+        "fsr4": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 4,
+            "kind": "reference",
+            "seed": 2026121604
+          }
+        }
+      }
+    },
+    "fs_check3": {
+      "source": "fs3",
+      "jobs": {
+        "fsverify": {
+          "entry": "control_audit",
+          "minutes": 60,
+          "mem_gib": 4,
+          "inputs": [
+            "fst3",
+            "fsr3",
+            "fst4",
+            "fsr4"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "inputs": {
+              "fst3": {
+                "n": 3,
+                "kind": "trial"
+              },
+              "fsr3": {
+                "n": 3,
+                "kind": "reference",
+                "seed": 2026121603
+              },
+              "fst4": {
+                "n": 4,
+                "kind": "trial"
+              },
+              "fsr4": {
+                "n": 4,
+                "kind": "reference",
+                "seed": 2026121604
+              }
+            },
+            "checks": [
+              "basis",
+              "clusters",
+              "connected",
+              "dipole",
+              "full_residual",
+              "labels",
+              "nested",
+              "neutral",
+              "quadrupoles",
+              "ratio",
+              "replay",
+              "replica",
+              "termination"
+            ],
+            "second_seeds": {
+              "3": 2026121703,
+              "4": 2026121704
+            }
+          }
+        }
+      }
+    },
+    "fm1": {
+      "jobs": {
+        "fmt5": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 5,
+            "kind": "trial"
+          }
+        },
+        "fmr5": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 5,
+            "kind": "reference",
+            "seed": 2026121605
+          }
+        },
+        "fmt6": {
+          "entry": "control_worker",
+          "minutes": 60,
+          "mem_gib": 4,
+          "cases": {
+            "n": 6,
+            "kind": "trial"
+          }
+        },
+        "fmr6": {
+          "entry": "control_worker",
+          "minutes": 25,
+          "mem_gib": 4,
+          "cases": {
+            "n": 6,
+            "kind": "reference",
+            "seed": 2026121606
+          }
+        }
+      },
+      "gate": "fs_check3"
+    },
+    "fm_check1": {
+      "source": "fm1",
+      "jobs": {
+        "fmverify": {
+          "entry": "control_audit",
+          "minutes": 60,
+          "mem_gib": 4,
+          "inputs": [
+            "fmt5",
+            "fmr5",
+            "fmt6",
+            "fmr6"
+          ],
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "inputs": {
+              "fmt5": {
+                "n": 5,
+                "kind": "trial"
+              },
+              "fmr5": {
+                "n": 5,
+                "kind": "reference",
+                "seed": 2026121605
+              },
+              "fmt6": {
+                "n": 6,
+                "kind": "trial"
+              },
+              "fmr6": {
+                "n": 6,
+                "kind": "reference",
+                "seed": 2026121606
+              }
+            },
+            "checks": [
+              "basis",
+              "clusters",
+              "connected",
+              "dipole",
+              "full_residual",
+              "labels",
+              "nested",
+              "neutral",
+              "quadrupoles",
+              "ratio",
+              "replay",
+              "replica",
+              "termination"
+            ],
+            "second_seeds": {
+              "5": 2026121705,
+              "6": 2026121706
+            }
+          }
+        }
+      }
+    },
+    "fl1": {
+      "jobs": {
+        "flt7": {
+          "entry": "control_worker",
+          "minutes": 60,
+          "mem_gib": 10,
+          "cases": {
+            "n": 7,
+            "kind": "trial"
+          }
+        },
+        "flr7": {
+          "entry": "control_worker",
+          "minutes": 60,
+          "mem_gib": 10,
+          "cases": {
+            "n": 7,
+            "kind": "reference",
+            "seed": 2026121607
+          }
+        }
+      },
+      "gate": "fm_check1"
+    },
+    "fl_check1": {
+      "source": "fl1",
+      "jobs": {
+        "flverify": {
+          "entry": "control_audit",
+          "minutes": 60,
+          "mem_gib": 10,
+          "inputs": [
+            "flt7",
+            "flr7"
+          ],
+          "cases": {
+            "sizes": [
+              7
+            ],
+            "inputs": {
+              "flt7": {
+                "n": 7,
+                "kind": "trial"
+              },
+              "flr7": {
+                "n": 7,
+                "kind": "reference",
+                "seed": 2026121607
+              }
+            },
+            "checks": [
+              "basis",
+              "clusters",
+              "connected",
+              "dipole",
+              "full_residual",
+              "labels",
+              "nested",
+              "neutral",
+              "quadrupoles",
+              "ratio",
+              "replay",
+              "replica",
+              "termination"
+            ],
+            "second_seeds": {
+              "7": 2026121707
+            }
+          }
+        }
+      }
+    }
+  },
+  "trial_node": "example-node-384-3"
+}

@@ -1,0 +1,45 @@
+# v0.0.2 example only. NOT launched. Running it requires new user authorization
+# (v0.0.1 cancellation of 2026-10-16 12:48 stays in force).
+# Set combine_contract / mpo_splitblocks / threads from bench_matrix results first.
+N = 8
+g = 0.9
+out = "C:/projects/fuzzy sphere计算优化/dqcp_dmrg/v0.0.2/results/N8_vacuum_efficient"
+grow_start_dir = "C:/projects/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/seeds/N6_vacuum_chi1536"
+initial_state = "orbital_singlet"
+targets = ["vacuum"]
+bond_dimensions = [1024, 2048, 3072, 4096, 6144]
+sweeps_per_dimension = 20
+# Intermediate chi: move on after 2 sweeps once a sweep gains < 2e-5 (aux energy).
+stage_advance_tolerance = 2e-5
+stage_minimum_sweeps = 2
+stage_required_flat = 1
+# Final chi keeps the strict v0.0.1 plateau rule.
+sweep_energy_tolerance = 1e-10
+minimum_sweeps = 6
+# Noise only in the first chi stage (v0.0.1 restarted 1e-6 at every stage).
+noise_stages = 1
+noise_schedule = [1e-6, 1e-7, 1e-8]
+lambda_L = 5.0
+lambda_C = 5.0
+projector_weight = 100.0
+seed = 8002
+cutoff = 1e-12
+eigsolve_tol = 1e-12
+eigsolve_krylovdim = 8
+ed_oracle = false
+blas_threads = 1
+resume = true
+measure_h_variance = false
+combine_contract = false   # set true if bench_matrix B/D beat A
+mpo_splitblocks = true
+
+# vacuum, V and T14 are the lowest states of their exact (Ne,2Lz,Q13,Q24) sectors.
+[penalty_by_target.vacuum]
+lambda_L = 0.0
+lambda_C = 0.0
+[penalty_by_target.V]
+lambda_L = 0.0
+lambda_C = 0.0
+[penalty_by_target.T14]
+lambda_L = 0.0
+lambda_C = 0.0

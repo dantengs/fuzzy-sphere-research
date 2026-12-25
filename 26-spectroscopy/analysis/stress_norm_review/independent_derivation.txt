@@ -1,0 +1,41 @@
+Independent stress-tensor normalization audit, 2026-10-12
+
+Inputs: amp=-0.024570191191724062, a_phi=0.24645740871547242.
+
+Let I_mu,nu(x)=delta_mu,nu-2 x_mu x_nu/x^2 and
+I_mu,nu;rho,sigma=1/2(I_mu,rho I_nu,sigma+I_mu,sigma I_nu,rho)-delta_mu,nu delta_rho,sigma/3.
+For a standard unit-two-point tensor T^I with <T^I T^I>=I_tensor/x^(2Delta), its m=0 unit state is created by Q_mu,nu T^I_mu,nu(0), Q=diag(-1,-1,2)/sqrt(6).
+The scalar-scalar-tensor three-point coefficient lambda_I multiplies the traceless structure n_mu n_nu-delta_mu,nu/3.
+Consequently the cylinder matrix element is lambda_I*(3 cos(theta)^2-1)/sqrt(6), up to R^(-Delta_phi).
+With ordinary unit-normalized Y20=sqrt(5/(16pi))*(3 cos(theta)^2-1), Y00=1/sqrt(4pi), the matrix-element ratio r=M20/M00 is sqrt(2/15)*lambda_I.
+Thus lambda_I=sqrt(15/2)*r.
+
+Original SO(5) paper arXiv:2306.16435 Appendix C:
+C1,C4 use H=(1/2) x^2 (z1.I.z2), <T_hat T_hat>=H^2/x^(2(Delta+2)).
+This is a coefficient 1/4 in front of the standard I_tensor, not coefficient 1.
+C2 uses f_H times V^2. Thus T^I=2 T^H and lambda_I=2 f_H.
+C17 has M(theta)=f_H*(1+3 cos(2theta))/sqrt(6), which agrees with the above.
+C21 has f_H=sqrt(15/8)*r. This is already the original Appendix convention.
+C15 alpha=sqrt(8/27) is compatible with unnormalized Thomas derivatives: D_mu D_nu acting on a spin-2 polynomial gives 3/2 times the symmetric-traceless tensor. The recovered two-point coefficient is (3/2)^2/4=9/16, giving norm 6*9/16=27/8 for n=diag(-1,-1,2). The extra 3/2 in the three-point components cancels in normalized states. It is not another correction factor to C21.
+
+Ising arXiv:2303.08844 S11-S17 independently confirms r=sqrt(2/15)*lambda=sqrt(8/15)*f. Eq11 extracts f, not lambda_I. Its alpha=sqrt(2/27) is the corresponding raw-Thomas normalization for a unit index-free two-point polynomial.
+
+Code amplitude convention:
+FuzzifiED AngModes(obs::SphereObs) forwards obs.get_comp directly (couple_decomp.jl:245-246), with no l-dependent scaling.
+BuildSegOperator divides the physical mode matrix element by Clebsch-Gordan (seg_operator.jl:105-109).
+C(0,0;2,0|2,0)=1, so the stored L0->L2 forward amplitude is the physical m0 component.
+C(2,0;2,0|0,0)=1/sqrt(5), so the reverse reduced amplitude must be divided by sqrt(5), as the N12 rank2 script already does.
+SO(5) vector component against a singlet uses delta_ii=1; it adds no sqrt(5). A different singlet CG convention delta_ij/sqrt(5) would instead redefine the coefficient, not change a fixed-component matrix element.
+
+Numbers:
+r=0.09969345746099928
+f_H=0.13651088871767753 (original Appendix C convention)
+lambda_I=0.27302177743535505 (standard I_tensor, multiplication by 2)
+sqrt(2)*f_H=0.1930555502361439 (no independently derived reason to choose this as the Appendix conversion).
+
+Ward consistency:
+In units where CT_free=3/2, standard Ward lambda_I=3 Delta_phi/(2 sqrt(CT)); equivalently f_H=3 Delta_phi/(4 sqrt(CT)), agreeing with the printed main-text formula.
+The original Table III f_H=0.121 and Delta_phi~0.584 imply CT=13.1032, not CT=6.561. CT=6.561 instead requires f_H~0.170997 or lambda_I~0.341994.
+The printed main Eq32 uses sqrt(3/2) for the current ratio but Appendix C21 uses sqrt(3), another sqrt(2) discrepancy.
+These are internal inconsistencies in the paper. Multiplying Table III 0.121 by sqrt(2) approximately repairs the CT number, but cannot establish a missing factor for N12 without author clarification or original numerical extraction records.
+No square-root-of-OPE heuristic was used. No input result or production script was modified.

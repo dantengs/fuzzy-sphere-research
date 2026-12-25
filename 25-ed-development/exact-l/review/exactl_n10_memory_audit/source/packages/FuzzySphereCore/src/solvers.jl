@@ -1,0 +1,276 @@
+"""Converged physical eigenpairs; info states how window completeness was assessed."""
+struct StateSet{T,I}
+    E::Vector{Float64}
+    V::Matrix{T}
+    residuals::Vector{Float64}
+    info::I
+end
+StateSet(E,V,residuals; info=(method=:unspecified,),copy_vectors=true) =
+    StateSet(Float64.(E),copy_vectors ? Matrix(V) : convert(Matrix{eltype(V)},V),Float64.(residuals),info)
+
+function _residuals(H,E,V)
+    W=Matrix{promote_type(eltype(H),eltype(V))}(undef,size(H,1),1)
+    w=view(W,:,1);absolute=zeros(length(E));relative=similar(absolute)
+    for i in eachindex(E)
+        apply!(W,H,view(V,:,i:i));scale=max(norm(w),abs(E[i]),1)
+        v=view(V,:,i);w .-= E[i].*v
+        absolute[i]=norm(w);relative[i]=absolute[i]/scale
+    end
+    relative,absolute
+end
+
+# Twice modified Gram-Schmidt: preserve new directions after restart/deflation.
+function _append_orthogonal!(Q,W,k,X; threshold=1e-12)
+    for j in axes(X,2)
+        k == size(Q,2) && break
+        copyto!(W,view(X,:,j))
+        for _ in 1:2, i in 1:k
+            axpy!(-dot(view(Q,:,i),W),view(Q,:,i),W)
+        end
+        scale = norm(W)
+        scale <= threshold && continue
+        k += 1
+        @views Q[:,k] .= W ./ scale
+    end
+    k
+end
+
+# BLAS3 CGS2 removes the old space before a thin SVD reveals independent block
+# directions. Check their actual old-space overlap after normalization, since a
+# small singular direction can amplify projection roundoff. Only when needed,
+# normalized CGS2 and Householder QR correct that overlap.
+function _append_block_orthogonal!(Q,W,C,k,X; threshold=1e-12)
+    for first in 1:size(W,2):size(X,2)
+        k==size(Q,2) && break
+        last=min(size(X,2),first+size(W,2)-1)
+        m=last-first+1
+        B=view(W,:,1:m)
+        copyto!(B,view(X,:,first:last))
+        if k>0
+            old=view(Q,:,1:k); coefficients=view(C,1:k,1:m)
+            for _ in 1:2
+                mul!(coefficients,old',B)
+                mul!(B,old,coefficients,-one(eltype(B)),one(eltype(B)))
+            end
+        end
+        F=svd!(B;full=false)
+        accepted=min(count(>(threshold),F.S),size(Q,2)-k)
+        accepted==0 && continue
+        next=view(Q,:,k+1:k+accepted)
+        corrected=false
+        if k>0
+            overlap=view(C,1:k,1:accepted)
+            mul!(overlap,view(Q,:,1:k)',view(F.U,:,1:accepted))
+            corrected=norm(overlap)>32eps(real(eltype(Q)))*sqrt(k*accepted)
+        end
+        if !corrected
+            copyto!(next,view(F.U,:,1:accepted))
+            k+=accepted
+            continue
+        end
+        B=view(W,:,1:accepted)
+        copyto!(B,view(F.U,:,1:accepted))
+        if k>0
+            old=view(Q,:,1:k); coefficients=view(C,1:k,1:accepted)
+            for _ in 1:2
+                mul!(coefficients,old',B)
+                mul!(B,old,coefficients,-one(eltype(B)),one(eltype(B)))
+            end
+        end
+        factor=qr!(B)
+        fill!(next,zero(eltype(next)))
+        for j in 1:accepted
+            next[j,j]=one(eltype(next))
+        end
+        lmul!(factor.Q,next)
+        k+=accepted
+    end
+    k
+end
+
+"""Lowest Hermitian eigenstates using dense oracle or restarted block Rayleigh–Ritz.
+
+The iterative route never constructs H. Several independent starting directions
+allow degenerate eigenspaces to be represented. Residual convergence alone is
+not a proof that no lower/missing direction exists; info records this distinction.
+tol is a normalized residual tolerance; atol optionally also bounds the absolute
+residual. For excitation energies on top of a large identity offset, center H
+before solving and set atol to the physical energy error budget.
+seed vectors are optional hints. orthogonalization=:mgs retains the original
+two-pass modified Gram-Schmidt route; :block uses CGS2, thin SVD and QR to reduce
+passes over the old basis. BLAS thread settings remain under caller control.
+info.phase_seconds reports action, orthogonalization and Rayleigh–Ritz time;
+these are single-solve timings, including any compilation on first invocation.
+"""
+function lowest_states(H; nev=6,tol=1e-9,atol=Inf,method=:auto,dense_threshold=256,
+                       blocksize=max(nev+2,4),maxspace=max(8nev+24,64),
+                       maxiter=500,seed=nothing,rng=MersenneTwister(42),
+                       orthogonalization=:mgs)
+    n = size(H,1)
+    size(H,2)==n || throw(DimensionMismatch("Hamiltonian must be square"))
+    1<=nev<=n || throw(ArgumentError("nev must lie in 1:dimension"))
+    tol>0 || throw(ArgumentError("tol must be positive"))
+    atol>0 || throw(ArgumentError("atol must be positive"))
+    method in (:auto,:dense,:iterative) || throw(ArgumentError("unknown solver method"))
+    orthogonalization in (:mgs,:block) || throw(ArgumentError("unknown orthogonalization"))
+    matvec_seconds=0.0; orthogonal_seconds=0.0; ritz_seconds=0.0
+    dense = method==:dense || (method==:auto && n<=dense_threshold)
+    if dense
+        started=time_ns()
+        M = apply(H,Matrix{eltype(H)}(I,n,n))
+        matvec_seconds+=(time_ns()-started)*1e-9
+        defect = norm(M-M')/max(norm(M),1)
+        defect <= 1e-10 || error("Hamiltonian is not Hermitian: defect=$defect")
+        started=time_ns()
+        F = eigen(Hermitian(M))
+        E,V = F.values[1:nev],F.vectors[:,1:nev]
+        ritz_seconds+=(time_ns()-started)*1e-9
+        started=time_ns()
+        residuals,absolute = _residuals(H,E,V)
+        matvec_seconds+=(time_ns()-started)*1e-9
+        all(isfinite,residuals) && maximum(residuals)<=tol && maximum(absolute)<=atol ||
+            error("dense eigenpair residual exceeds tol=$tol or atol=$atol")
+        return StateSet(E,V,residuals; copy_vectors=false,info=(method=:dense,complete=nev==n,
+            multiplicity_evidence=:full_dense,iterations=1,matvecs=n+nev,
+            absolute_residuals=absolute,orthogonalization=:none,
+            phase_seconds=(matvec=matvec_seconds,orthogonal=orthogonal_seconds,
+                           rayleigh_ritz=ritz_seconds)))
+    end
+    T = promote_type(eltype(H),Float64)
+    width = min(n,max(blocksize,nev+2))
+    capacity = min(n,max(maxspace,2width))
+    Q = zeros(T,n,capacity)
+    AQ = similar(Q)
+    scratch = zeros(T,n)
+    block_scratch=orthogonalization==:block ? Matrix{T}(undef,n,width) : nothing
+    coefficients=orthogonalization==:block ? Matrix{T}(undef,capacity,width) : nothing
+    Vwork=Matrix{T}(undef,n,width); AVwork=similar(Vwork); Rwork=similar(Vwork)
+    projected=Matrix{T}(undef,capacity,capacity)
+    append!(basis,k,X)=orthogonalization==:block ?
+        _append_block_orthogonal!(basis,block_scratch,coefficients,k,X) :
+        _append_orthogonal!(basis,scratch,k,X)
+    k = 0
+    started=time_ns()
+    if !isnothing(seed)
+        seeds = seed isa StateSet ? seed.V : seed isa AbstractVector ? reshape(seed,:,1) : seed
+        if T<:Real && eltype(seeds)<:Complex
+            # Global phases carry no physical information for a real H.
+            seeds=hcat(real.(seeds),imag.(seeds))
+        end
+        # Reserve unseeded directions: an exact excited-state hint must not
+        # satisfy the stopping condition before the lower spectrum is explored.
+        k = append!(view(Q,:,1:nev),k,seeds)
+    end
+    k = append!(Q,k,randn(rng,T,n,width))
+    orthogonal_seconds+=(time_ns()-started)*1e-9
+    acted = 0
+    matvecs = 0
+    lastres = Inf
+    restarts=0
+    for iteration in 1:maxiter
+        started=time_ns()
+        if acted<k
+            apply!(view(AQ,:,acted+1:k),H,view(Q,:,acted+1:k))
+            matvecs+=k-acted
+        end
+        matvec_seconds+=(time_ns()-started)*1e-9
+        acted = k
+        started=time_ns()
+        q,aq = view(Q,:,1:k),view(AQ,:,1:k)
+        small=view(projected,1:k,1:k)
+        mul!(small,q',aq)
+        F = eigen(Hermitian(small))
+        b = min(width,k)
+        Z = view(F.vectors,:,1:b)
+        V=view(Vwork,:,1:b);AV=view(AVwork,:,1:b);R=view(Rwork,:,1:b)
+        mul!(V,q,Z)
+        mul!(AV,aq,Z)
+        E = F.values[1:b]
+        for j in 1:b
+            @views @. R[:,j]=AV[:,j]-E[j]*V[:,j]
+        end
+        relative = [norm(view(R,:,j))/max(norm(view(AV,:,j)),abs(E[j]),1) for j in 1:b]
+        lastres = maximum(relative)
+        ritz_seconds+=(time_ns()-started)*1e-9
+        if all(isfinite,relative) && lastres<=tol && maximum(norm(view(R,:,j)) for j in 1:b)<=atol
+            values,vectors = E[1:nev],V[:,1:nev]
+            started=time_ns()
+            residuals,absolute = _residuals(H,values,vectors)
+            matvecs+=nev
+            matvec_seconds+=(time_ns()-started)*1e-9
+            if all(isfinite,residuals) && maximum(residuals)<=tol && maximum(absolute)<=atol
+                return StateSet(values,vectors,residuals; copy_vectors=false,info=(method=:block_ritz,
+                    complete=k==n && nev==n,
+                    multiplicity_evidence=k==n ? :full_space : :block_residual_only,
+                    iterations=iteration,matvecs=matvecs,absolute_residuals=absolute,
+                    orthogonalization,restarts,
+                    phase_seconds=(matvec=matvec_seconds,orthogonal=orthogonal_seconds,
+                                   rayleigh_ritz=ritz_seconds)))
+            end
+        end
+        if k+b>capacity
+            # Restart with the low Ritz block and its already computed images.
+            Q[:,1:b] .= V
+            AQ[:,1:b] .= AV
+            k=acted=b
+            restarts+=1
+        end
+        oldk=k
+        started=time_ns()
+        k=append!(Q,k,R)
+        if k==oldk
+            k=append!(Q,k,randn(rng,T,n,width))
+        end
+        orthogonal_seconds+=(time_ns()-started)*1e-9
+    end
+    error("block eigensolver did not converge after $maxiter iterations; residual=$lastres")
+end
+
+"""Grow only this sector until the energy cutoff and its boundary cluster have guards.
+
+Reuse of prior eigenvectors is a warm start, not completeness certification.
+cutoff is in raw Hamiltonian energy units; the model/experiment supplies any CFT scale.
+"""
+function spectral_window(H; cutoff,initial_nev=8,guard=2,cluster_tol=1e-8,
+                         maxstates=size(H,1),tol=1e-9,kwargs...)
+    n=size(H,1)
+    requested=min(initial_nev,maxstates,n)
+    seed=nothing
+    while true
+        s=lowest_states(H;nev=requested,tol,seed,kwargs...)
+        stop=searchsortedlast(s.E,cutoff)
+        while 0<stop<length(s.E) && abs(s.E[stop+1]-s.E[stop])<=cluster_tol
+            stop+=1
+        end
+        if (length(s.E)-stop>=guard) || requested==n
+            info=merge(s.info,(window_cutoff=Float64(cutoff),guard_states=length(s.E)-stop,
+                solved_states=length(s.E),window_closed=true,
+                absolute_residuals=s.info.absolute_residuals[1:stop]))
+            return StateSet(s.E[1:stop],s.V[:,1:stop],s.residuals[1:stop];info,copy_vectors=false)
+        end
+        requested==maxstates && error("energy window has insufficient guards at maxstates=$maxstates")
+        seed=s
+        requested=min(n,maxstates,max(requested+guard,2requested))
+    end
+end
+
+"""One cache belongs to one fixed basis and affine family. Numerical arrays only.
+
+It is deliberately task-owned. Share completed StateSets read-only between
+contractions; prepare independent actions when solving parameter points in parallel.
+"""
+mutable struct SpectrumCache{F}
+    family::F
+    states::Dict{Any,Any}
+end
+SpectrumCache(family)=SpectrumCache(family,Dict{Any,Any}())
+function cached_lowest!(cache::SpectrumCache,theta;nev=6,tol=1e-9,atol=Inf,kwargs...)
+    old=get(cache.states,theta,nothing)
+    if old!==nothing && length(old.E)>=nev && maximum(old.residuals[1:nev])<=tol &&
+        maximum(old.info.absolute_residuals[1:nev])<=atol
+        return old
+    end
+    s=lowest_states(at(cache.family,theta);nev,tol,atol,seed=old,kwargs...)
+    cache.states[theta]=s
+    s
+end

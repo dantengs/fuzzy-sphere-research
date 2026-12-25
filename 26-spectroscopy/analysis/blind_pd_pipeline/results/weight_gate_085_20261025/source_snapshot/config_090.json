@@ -1,0 +1,133 @@
+{
+  "run_id": "blind_v5",
+  "sizes": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "main_fit_sizes": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "window_fit_sizes": [
+    [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    [
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  ],
+  "Delta_max": 6.25,
+  "L_max": 4,
+  "kk_export": "inputs/kk_export_20261021/export",
+  "physics": "inputs/physics_Nle11_20261023",
+  "ope_per_N_rows": "../Nle10_corrected_release_20261019/results/current/ope/per_N_rows.csv",
+  "kappa_rule": {
+    "pool_sizes": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "search_range": [
+      0.001,
+      0.31622776601683794
+    ],
+    "bin_width_log10": 0.25,
+    "definition": "lowest-count bin of log10(kappa) histogram, kappa=K2/(2 Delta), Delta<=Delta_max, zero-K2 modes excluded"
+  },
+  "raw_class_weight": 0.9,
+  "family_max_level": 7,
+  "family_Delta_margin": 0.5,
+  "blind": true,
+  "tracking_rule": {
+    "max_jump": 0.3,
+    "ambiguity_margin": 0.05
+  },
+  "family_rule": {
+    "null_singular_value": 0.3,
+    "multiplicity": "3d generic-Delta P^n spin content",
+    "identity_has_no_family": true
+  },
+  "copy_match_tol": 0.02,
+  "ope_export": "inputs/ope_export_20261021/export",
+  "raw_class_rule": {
+    "gate": 0.9,
+    "no_family_coverage_max_descendant_weight": 0.3,
+    "classes": [
+      "primary",
+      "descendant",
+      "nonprimary_partial_family_coverage",
+      "nonprimary_no_family_coverage",
+      "mixed_primary_descendant",
+      "unclassifiable_unguarded",
+      "unclassifiable_not_KK_source"
+    ]
+  },
+  "ope_rule": {
+    "integer": "exact recontraction with blind primary vectors (fullQ edges)",
+    "half": "production vectors, identity by (N,C2,L,P,Delta) match",
+    "exact_tol": 1e-06,
+    "approx_tol": 0.002
+  },
+  "stageB": [
+    {
+      "sector": "half",
+      "sizes": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "export": "inputs/stageB_export_20261021/exportB/half",
+      "cg_sector": "half",
+      "production_rows": "inputs/stageB_production_rows_20261023/half/N{N}/xy_blocks_raw.csv",
+      "rawtarget": "inputs/stageB_rawtarget_20261023/half/N{N}/export",
+      "rawtarget_sizes": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "sector": "11ext",
+      "sizes": [
+        5,
+        6,
+        7
+      ],
+      "export": "inputs/stageB_export_20261021/exportB/11",
+      "cg_sector": "s1_s1",
+      "production_rows": "../xy_missing_submit_20261017/results_snapshot_1736/stageB/11/N{N}/xy_blocks_raw.csv"
+    }
+  ],
+  "stageB_parity_rule": "P = pseg * (-1)^(N+L), verified against every integer copy",
+  "ope_fullq_rows_extra": {
+    "11": "inputs/ope_export_20261021/export/N11/xy_blocks_raw.csv"
+  },
+  "window_policy_N11": "global Delta_max unchanged (6.25); N11 coverage reaches Delta~6.0, levels above are guarded by the KK frontier rule (no N-specific tuning)"
+}

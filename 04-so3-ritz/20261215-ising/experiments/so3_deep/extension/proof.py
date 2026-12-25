@@ -1,0 +1,219 @@
+"""Verify Git snapshots, ciphertext receipts and authenticated review evidence."""
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tarfile
+
+if not (__debug__ and sys.flags.isolated and sys.dont_write_bytecode):
+    raise RuntimeError("use python -I -B")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from campaign import (HERE, PREFIX, ROOT, RUNNER, PARENT, SCRATCH, d, digest, git,
+                      require, snapshot, BASE, validate_order)
+
+from large import command as slurm_reader
+
+REMOTE = r"""
+import io, json, sys, zipfile
+from pathlib import Path
+from hashlib import sha256
+
+def sha(data):
+    return sha256(data).hexdigest()
+
+def read_job(record, label):
+    base = Path(record["directory"])
+    assert base.resolve() == base and base.name == record["stage"]
+    manifest = (base/"manifest.json").read_bytes()
+    assert sha(manifest) == record["manifest"]
+    doc = json.loads(manifest)
+    assert doc["commit"] == record["commit"] and doc["stage"] == record["stage"]
+    for p, h in doc["supervisor"].items():
+        assert sha((base/p).read_bytes()) == h
+    job = doc["jobs"][label]
+    rec = record["jobs"][label]
+    assert job["reference"] is (job["entry"]=="control_audit" or label[2]=="r")
+    if job.get("nodes") is not None:
+        assert rec["node"].split(".")[0]==job["nodes"]
+    assert rec["state"]=="COMPLETED" and rec["exit_code"]=="0:0"
+    folder = base/"scratch"/"so3_blind"/label
+    assert engine.freeze(doc, record["manifest"], label) == (folder/"freeze.json").read_bytes()
+    assert not list(folder.glob(".private-*"))
+    encrypted = engine.payload(folder, rec["receipt"], rec["freeze"])
+    with zipfile.ZipFile(io.BytesIO(encrypted)) as z:
+        engine.validate_outputs(z, job["expect"], str(rec["id"]), rec["node"], rec["freeze"],
+                                sha(engine.task_bytes(label,job)))
+        rt = z.read("runtime.json")
+        metrics = json.loads(rt)["metrics"]
+        assert metrics["numba_threads"] is None
+        assert all(lib.get("num_threads")==1 for lib in metrics["blas"] if lib["user_api"]=="blas")
+        assert 0 < metrics["peak_kib"] <= job["mem_gib"] * 1024**2
+        assert not z.read("worker.log")
+        target = job["expect"][0]
+        raw = z.read("data/"+target)
+        if target=="result.json":
+            assert job["expect"]==["result.json","states.npz"]
+            assert sha(z.read("data/states.npz"))==json.loads(raw)["vector_hash"]
+        else:
+            assert job["expect"]==["audit.json"]
+    return raw, dict(sha256=sha(raw), receipt=rec["receipt"], runtime=sha(rt),
+                     peak_kib=metrics["peak_kib"], cpu_seconds=metrics["user_seconds"]+metrics["system_seconds"])
+
+assert __debug__ and sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode
+import os
+assert os.environ["SLURM_CPUS_PER_TASK"]=="1"
+base = Path.cwd()
+assert base.resolve() == Path(review["directory"])
+manifest = (base/"manifest.json").read_bytes()
+assert sha(manifest) == review["manifest"]
+doc = json.loads(manifest)
+for p, pin in doc["supervisor"].items():
+    assert sha((base/p).read_bytes()) == pin
+sys.path.insert(0, str(base/"experiments"/"so3_mc"/"n12"))
+import engine
+assert engine.meta(review["manifest"]) == doc
+
+raw, evidence = {}, {}
+for label in primary["jobs"]:
+    raw[label], evidence[label] = read_job(primary,label)
+check_label, = review["jobs"]
+data, evidence[check_label] = read_job(review,check_label)
+audit = json.loads(data)
+assert audit["schema"] == "so3-control-audit/1" and audit["verified"] is True
+assert audit["inputs"] == {**{k:sha(b) for k,b in raw.items()},**legacy}
+assert audit["sizes"] == cases["sizes"] and audit["checks"] == checks
+assert set(audit) == {"schema","verified","inputs","sizes","checks","calibration","assessments"}
+converted = json.dumps(audit["assessments"],allow_nan=False,sort_keys=True,separators=(",",":")).encode("ascii")
+assert sha(converted)==audit["calibration"]
+report = dict(jobs=evidence,verified=True,calibration=audit["calibration"])
+raw[check_label] = data
+if publish:
+    assert all(evidence[k]["sha256"] == wanted[k] for k in wanted)
+    report["data"] = {k:raw[k].decode("ascii") for k in wanted}
+print(json.dumps(report, sort_keys=True))
+"""
+
+
+def offline(step):
+    record_file = HERE / "records" / (step+".json")
+    rec = d.read(record_file)
+    require(rec["stage"] == step and rec["directory"] == PARENT+"/"+step)
+    require(rec["cluster"] == "ResearchCluster")
+    files, fixed = snapshot(step, rec["commit"])
+    folder = SCRATCH / step
+    path = folder / "input.tar"
+    require(digest(path.read_bytes()) == rec["source_tar"])
+    raw = (folder / "manifest.json").read_bytes()
+    require(raw == files["manifest.json"] and digest(raw) == rec["manifest"])
+    manifest = json.loads(raw)
+    require(set(manifest["jobs"]) == set(rec["jobs"]))
+    with tarfile.open(path, "r:") as ar:
+        require(sorted(ar.getnames()) == sorted(files))
+        for obj in ar.getmembers():
+            require(obj.isfile() and obj.mode == 0o600)
+            with ar.extractfile(obj) as f:
+                require(f.read() == files[obj.name])
+    d.check_tar(folder / "sealed.tar", rec, manifest)
+    node = d.read(HERE/"plan.json")["trial_node"]
+    for label, job in rec["jobs"].items():
+        task = manifest["jobs"][label]
+        if task["entry"]=="control_audit" or not task["reference"]:
+            require(task["nodes"]==node==job["node"].split(".")[0])
+        else:
+            require(task["nodes"] is None)
+        require(job["state"] == "COMPLETED" and job["exit_code"] == "0:0")
+        require(job["partition"] == "normal" and job["cpus_per_task"] == "1")
+    return rec, fixed
+
+
+def verify(stage, publish=False):
+    spec = d.read(HERE / "plan.json")
+    settings = spec["stages"][stage]
+    primary, locked = offline(settings["source"])
+    review, fixed = offline(stage)
+    require(locked == fixed and len(settings["jobs"]) == 1)
+    job, = settings["jobs"].values()
+    ids = [job["id"] for rec in (primary, review) for job in rec["jobs"].values()]
+    require(len(ids) == len(set(ids)))
+    legacy = {}
+    proof_path = HERE / "proofs" / (stage+".json")
+    wanted = {}
+    if publish:
+        # Release only the requested new deterministic observables, after
+        # every pre-registered batch has separate approval and a current proof.
+        for tag,group in spec["stages"].items():
+            if "source" not in group:
+                continue
+            audit = HERE/"proofs"/(tag+".json")
+            done = HERE/"reviews"/(tag+".json")
+            notes = done.with_suffix(".md")
+            ordered = HERE/"proofs"/("ordered_"+tag+".json")
+            for path in (audit,done,notes,ordered,HERE/"check_order.py"):
+                require(path.read_bytes()==git("cat-file","blob","HEAD:"+path.relative_to(ROOT).as_posix()))
+            accepted = d.read(done)
+            validate_order(d.read(ordered),tag,spec,digest(audit.read_bytes()),digest((HERE/"check_order.py").read_bytes()))
+            require(accepted["ordered"]==digest(ordered.read_bytes()))
+            require(accepted["stage"]==tag and accepted["cleared"] is True and
+                    accepted["proof"]==digest(audit.read_bytes()) and
+                    accepted["review_sha256"]==digest(notes.read_bytes()) and
+                    d.read(audit)["verified"] is True)
+            if tag!=stage:
+                verify(tag)
+        require(proof_path.read_bytes() == git("cat-file","blob","HEAD:"+PREFIX+"proofs/"+stage+".json"))
+        prior = d.read(proof_path)
+        gate = HERE/"reviews"/(stage+".json")
+        review_text = gate.with_suffix(".md")
+        for path in (gate,review_text):
+            require(path.read_bytes() == git("cat-file","blob","HEAD:"+path.relative_to(ROOT).as_posix()))
+        approval = d.read(gate)
+        require(approval["stage"]==stage and approval["cleared"] is True and
+                approval["proof"]==digest(proof_path.read_bytes()) and
+                approval["review_sha256"]==digest(review_text.read_bytes()))
+        key, = settings["jobs"]
+        wanted[key] = prior["jobs"][key]["sha256"]
+        require(wanted)
+    args = dict(primary=primary, review=review, legacy=legacy, cases=job["cases"],
+                checks=job["cases"]["checks"], publish=publish, wanted=wanted)
+    command = slurm_reader(PARENT+"/"+stage)
+    source = "".join(k+"="+repr(v)+"\n" for k,v in args.items())+REMOTE
+    r = subprocess.run(["ssh", *d.SSH, d.TARGET, command], cwd=ROOT, input=source.encode(),
+                       capture_output=True, check=True)
+    report = json.loads(r.stdout)
+    data = report.pop("data", {})
+    require(set(report) == {"verified","jobs","calibration"} and report["verified"] is True)
+    require(re.fullmatch(d.HEX,report["calibration"]))
+    require(set(report["jobs"]) == set(primary["jobs"]) | set(review["jobs"]))
+    for name, record in {**primary["jobs"], **review["jobs"]}.items():
+        proof = report["jobs"][name]
+        require(set(proof) == {"sha256","receipt","runtime","peak_kib","cpu_seconds"})
+        require(all(re.fullmatch(d.HEX, proof[t]) for t in ("sha256","receipt","runtime")))
+        require(proof["receipt"] == record["receipt"] and 0 < proof["peak_kib"] <= 52*1024**2)
+        require(0 <= proof["cpu_seconds"] < 21660)
+    report.update(stage=stage, sources=fixed, records={
+        rec["stage"]:digest((HERE/"records"/(rec["stage"]+".json")).read_bytes())
+        for rec in (primary, review)})
+    if proof_path.exists():
+        require(d.read(proof_path) == report)
+    else:
+        require(not publish)
+        proof_path.parent.mkdir(exist_ok=True)
+        d.write(proof_path, report)
+    require(set(data) == set(wanted))
+    for k, s in data.items():
+        require(digest(s.encode("ascii")) == wanted[k])
+    return data
+
+
+if __name__ == "__main__":
+    try:
+        action, step = sys.argv[1:]
+        require(re.fullmatch("[a-z][a-z0-9_]{0,30}", step))
+        if action == "live":
+            verify(step)
+        else:
+            require(action == "offline")
+            offline(step)
+        print("VERIFIED", step)
+    except BaseException:
+        sys.exit("SO3-EXTENSION REVIEW BLOCKED")

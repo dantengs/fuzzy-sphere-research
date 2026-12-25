@@ -1,0 +1,645 @@
+{
+  "schema": "so3-norm-plan/1",
+  "modules": {
+    "stream": [
+      "experiments/so3_deep/residual/norm_worker.py",
+      "experiments/so3_deep/residual/scalar_norm.cpp"
+    ],
+    "exact": [
+      "experiments/so3_deep/residual/norm_worker.py",
+      "experiments/so3_deep/residual/explicit_k.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/residual/norm_audit.py"
+    ]
+  },
+  "stages": {
+    "rs3": {
+      "jobs": {
+        "rsl0n3": {
+          "entry": "norm_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "leg": 0
+          }
+        },
+        "rsl1n3": {
+          "entry": "norm_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "leg": 1
+          }
+        },
+        "rse": {
+          "entry": "norm_worker",
+          "minutes": 45,
+          "mem_gib": 5,
+          "cases": {
+            "kind": "exact",
+            "sizes": [
+              3,
+              4,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "rs_matrix3": {
+      "matrix_source": "rs3",
+      "jobs": {
+        "rsmat": {
+          "entry": "norm_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "rsl0n3",
+            "rsl1n3",
+            "rse"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "inputs": {
+              "rsl0n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 0
+              },
+              "rsl1n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 1
+              },
+              "rse": {
+                "kind": "exact",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            "extra": {},
+            "checks": [
+              "closure",
+              "coefficients",
+              "full_action",
+              "hermitian",
+              "independent_small",
+              "joint_gram",
+              "rotations",
+              "sensitivity",
+              "v2_pencil"
+            ]
+          }
+        }
+      }
+    },
+    "rs_check3": {
+      "source": "rs3",
+      "jobs": {
+        "rsverify": {
+          "entry": "norm_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "rsl0n3",
+            "rsl1n3",
+            "rse"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "inputs": {
+              "rsl0n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 0
+              },
+              "rsl1n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 1
+              },
+              "rse": {
+                "kind": "exact",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            "extra": {
+              "bsp": {
+                "group": "bs4",
+                "proof": "bs_check4",
+                "sizes": [
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            "checks": [
+              "closure",
+              "coefficients",
+              "full_action",
+              "hermitian",
+              "independent_small",
+              "joint_gram",
+              "rotations",
+              "sensitivity",
+              "v2_pencil"
+            ]
+          }
+        }
+      },
+      "matrix_gate": "rs_matrix3"
+    },
+    "rm1": {
+      "jobs": {
+        "rme": {
+          "entry": "norm_worker",
+          "minutes": 45,
+          "mem_gib": 5,
+          "cases": {
+            "kind": "exact",
+            "sizes": [
+              6
+            ]
+          }
+        },
+        "rml0n6": {
+          "entry": "norm_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "leg": 0
+          }
+        },
+        "rml1n6": {
+          "entry": "norm_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "leg": 1
+          }
+        }
+      },
+      "gate": "rs_check3"
+    },
+    "rm_matrix1": {
+      "matrix_source": "rm1",
+      "jobs": {
+        "rmmat": {
+          "entry": "norm_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "rme",
+            "rml0n6",
+            "rml1n6"
+          ],
+          "cases": {
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "inputs": {
+              "rme": {
+                "kind": "exact",
+                "sizes": [
+                  6
+                ]
+              },
+              "rml0n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 0
+              },
+              "rml1n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {},
+            "checks": [
+              "closure",
+              "coefficients",
+              "full_action",
+              "hermitian",
+              "independent_small",
+              "joint_gram",
+              "rotations",
+              "sensitivity",
+              "v2_pencil"
+            ]
+          }
+        }
+      }
+    },
+    "rm_check1": {
+      "source": "rm1",
+      "jobs": {
+        "rmverify": {
+          "entry": "norm_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "rme",
+            "rml0n6",
+            "rml1n6"
+          ],
+          "cases": {
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "inputs": {
+              "rme": {
+                "kind": "exact",
+                "sizes": [
+                  6
+                ]
+              },
+              "rml0n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 0
+              },
+              "rml1n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {
+              "bmp": {
+                "group": "bm1",
+                "proof": "bm_check1",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ]
+              }
+            },
+            "checks": [
+              "closure",
+              "coefficients",
+              "full_action",
+              "hermitian",
+              "independent_small",
+              "joint_gram",
+              "rotations",
+              "sensitivity",
+              "v2_pencil"
+            ]
+          }
+        }
+      },
+      "matrix_gate": "rm_matrix1"
+    },
+    "rl1": {
+      "jobs": {
+        "rll0n9": {
+          "entry": "norm_worker",
+          "minutes": 25,
+          "mem_gib": 6,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              9,
+              10
+            ],
+            "leg": 0
+          }
+        },
+        "rll1n9": {
+          "entry": "norm_worker",
+          "minutes": 25,
+          "mem_gib": 6,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              9,
+              10
+            ],
+            "leg": 1
+          }
+        },
+        "rll0n11": {
+          "entry": "norm_worker",
+          "minutes": 55,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              11
+            ],
+            "leg": 0
+          }
+        },
+        "rll1n11": {
+          "entry": "norm_worker",
+          "minutes": 55,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              11
+            ],
+            "leg": 1
+          }
+        },
+        "rll0n12": {
+          "entry": "norm_worker",
+          "minutes": 55,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              12
+            ],
+            "leg": 0
+          }
+        },
+        "rll1n12": {
+          "entry": "norm_worker",
+          "minutes": 55,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              12
+            ],
+            "leg": 1
+          }
+        }
+      },
+      "gate": "rm_check1"
+    },
+    "rl_matrix1": {
+      "matrix_source": "rl1",
+      "jobs": {
+        "rlmat": {
+          "entry": "norm_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "rll0n9",
+            "rll1n9",
+            "rll0n11",
+            "rll1n11",
+            "rll0n12",
+            "rll1n12"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "inputs": {
+              "rll0n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 0
+              },
+              "rll1n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 1
+              },
+              "rll0n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 0
+              },
+              "rll1n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 1
+              },
+              "rll0n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 0
+              },
+              "rll1n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {},
+            "checks": [
+              "closure",
+              "coefficients",
+              "full_action",
+              "hermitian",
+              "independent_small",
+              "joint_gram",
+              "rotations",
+              "sensitivity",
+              "v2_pencil"
+            ]
+          }
+        }
+      }
+    },
+    "rl_check1": {
+      "source": "rl1",
+      "jobs": {
+        "rlverify": {
+          "entry": "norm_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "rll0n9",
+            "rll1n9",
+            "rll0n11",
+            "rll1n11",
+            "rll0n12",
+            "rll1n12"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "inputs": {
+              "rll0n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 0
+              },
+              "rll1n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 1
+              },
+              "rll0n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 0
+              },
+              "rll1n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 1
+              },
+              "rll0n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 0
+              },
+              "rll1n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {
+              "blp9": {
+                "group": "bl1",
+                "proof": "bl_check1",
+                "sizes": [
+                  9,
+                  10
+                ]
+              },
+              "blp11": {
+                "group": "bl1",
+                "proof": "bl_check1",
+                "sizes": [
+                  11
+                ]
+              },
+              "blp12": {
+                "group": "bl1",
+                "proof": "bl_check1",
+                "sizes": [
+                  12
+                ]
+              }
+            },
+            "checks": [
+              "closure",
+              "coefficients",
+              "full_action",
+              "hermitian",
+              "independent_small",
+              "joint_gram",
+              "rotations",
+              "sensitivity",
+              "v2_pencil"
+            ]
+          }
+        }
+      },
+      "matrix_gate": "rl_matrix1"
+    }
+  }
+}

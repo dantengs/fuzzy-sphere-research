@@ -1,0 +1,146 @@
+profile = "N11_C15_C20_targeted_KK_v1_review"
+N = 11
+g = 0.9753477137817606
+raw_dmax = 6.8
+report_delta_max = 6.25
+source_Lmax = 3
+target_Lmax = 4
+source_casimirs = [15, 20]
+source_count = 7
+workers = 256
+chunk = 1
+slurm_memory_mib = 307200
+soft_memory_fraction = 0.85
+scientific_code_tree_sha = "5da4202f25c0137fc4a98d9849ed3560fc7f104823c5c5f037b59a4a0d675dd6"
+calibration_sha = "8b3c7bf36717300700cf460efe902f10ec7f5ab79a1e26c4f68a1aeec083148d"
+segment_sha = "b28668249abbcbb408db20057ff09d64bf7df532babc4579abf01dabb33c5154"
+E0 = 13.907015245143057
+alpha = 0.6274643111551582
+generator_coefficients = [-755.743301528131, 742.0870816175672]
+
+[[windows]]
+L = 0
+dim = 3274744
+states = 54
+sha256 = "874344f4abd31c1de5b64d189328cceb91be3a2ec15b4d10ae90862892d80a29"
+frontier = 25.30219971038194
+payload_bytes = 1414697602
+vector_bytes = 1414689408
+raw_dmax = 6.8
+
+[[windows]]
+L = 1
+dim = 9750284
+states = 122
+sha256 = "ca86bc00654ca6d5df26fb72ca091d11f5ee0de8a1dd82240dd5d4ad9033b9da"
+frontier = 25.08392193223107
+payload_bytes = 9516292654
+vector_bytes = 9516277184
+raw_dmax = 6.8
+
+[[windows]]
+L = 2
+dim = 16011464
+states = 183
+sha256 = "ea8db56d8195eee84ab26a59ceae41fb3ebb422ba0672274a9137e5abcaa78b5"
+frontier = 25.335435787877817
+payload_bytes = 23440805293
+vector_bytes = 23440783296
+raw_dmax = 6.8
+
+[[windows]]
+L = 3
+dim = 21921309
+states = 183
+sha256 = "1ee7d865e04a2f6ece59791850b6485b5863c19d8c322b4ac35334dad573ff0b"
+frontier = 25.272659765483198
+payload_bytes = 32092818373
+vector_bytes = 32092796376
+raw_dmax = 6.8
+
+[[windows]]
+L = 4
+dim = 27358911
+states = 122
+sha256 = "3cdbf20fa98780f7c077e1134287a7310eb7807128761437ba8545e3c0c9807a"
+frontier = 24.940209951748734
+payload_bytes = 26702312606
+vector_bytes = 26702297136
+raw_dmax = 6.8
+
+[[sources]]
+L = 0
+index = 13
+C2 = 20
+pseg = 1
+P = -1
+energy = 22.554531627078102
+Delta = 5.426007909793819
+dim = 3274744
+window_sha256 = "874344f4abd31c1de5b64d189328cceb91be3a2ec15b4d10ae90862892d80a29"
+
+[[sources]]
+L = 1
+index = 40
+C2 = 15
+pseg = -1
+P = -1
+energy = 23.110406660610007
+Delta = 5.774799654797266
+dim = 9750284
+window_sha256 = "ca86bc00654ca6d5df26fb72ca091d11f5ee0de8a1dd82240dd5d4ad9033b9da"
+
+[[sources]]
+L = 1
+index = 68
+C2 = 20
+pseg = -1
+P = -1
+energy = 24.098618020649976
+Delta = 6.394867015100448
+dim = 9750284
+window_sha256 = "ca86bc00654ca6d5df26fb72ca091d11f5ee0de8a1dd82240dd5d4ad9033b9da"
+
+[[sources]]
+L = 1
+index = 98
+C2 = 15
+pseg = 1
+P = 1
+energy = 24.72353804797576
+Delta = 6.786982029573484
+dim = 9750284
+window_sha256 = "ca86bc00654ca6d5df26fb72ca091d11f5ee0de8a1dd82240dd5d4ad9033b9da"
+
+[[sources]]
+L = 2
+index = 72
+C2 = 15
+pseg = 1
+P = -1
+energy = 23.85166753079536
+Delta = 6.239914396094392
+dim = 16011464
+window_sha256 = "ea8db56d8195eee84ab26a59ceae41fb3ebb422ba0672274a9137e5abcaa78b5"
+
+[[sources]]
+L = 2
+index = 113
+C2 = 15
+pseg = 1
+P = -1
+energy = 24.49669031441254
+Delta = 6.644643172696128
+dim = 16011464
+window_sha256 = "ea8db56d8195eee84ab26a59ceae41fb3ebb422ba0672274a9137e5abcaa78b5"
+
+[[sources]]
+L = 3
+index = 109
+C2 = 15
+pseg = -1
+P = -1
+energy = 24.476812841268455
+Delta = 6.63217076770227
+dim = 21921309
+window_sha256 = "1ee7d865e04a2f6ece59791850b6485b5863c19d8c322b4ac35334dad573ff0b"

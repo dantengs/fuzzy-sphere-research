@@ -1,0 +1,17 @@
+{
+  "version": "fresh01-targeted-replay-v1",
+  "scope": "Diagnostic on two fixed criteria only. No new draws, model comparisons, gate changes or reselection.",
+  "source": "score/fresh01",
+  "aggregate_seal_sha256": "462259c192060a67aeb112678b346353457242904379672657722aa91a99b5ad",
+  "raw_seal_sha256": "ab203cf564626f4ee13650e999fa38f1ba94f2dfe6cdd16f14adcfa8924f563d",
+  "S_summary_sha256": "66cc3f4bc8e29d34819e4bdc0f7364c348edea188cd46bae4f37060068a463ca",
+  "C22_peak_reference": 0.9092915587447896,
+  "selection": ["real connected V2,V2 i=5", "signed fixed-v S_main d=2 after the four-term moment sums"],
+  "selection_rule": "Maximum h^2 over all 64x288 rows. Exact ties use first chain-major then measurement index. Merge identical (chain,t). Verify both shares against supplied blind summaries.",
+  "schedule": "One selector. Replay once per distinct original node, sequentially within a node, single-threaded. Verify source receipts, input, solver, BLAS, audit_fields, exact chain and host.",
+  "checks": "p07 frozen audit_fields and sampler.verify plus fixed.insert for all 12 positions. Reuse p07 error definition. No diagonalization or lookup of spectral references.",
+  "error_limit_strict": 2e-8,
+  "first_measurement": "At t=0 retain field and insertion checks but set two-sweep status and overall coverage to null. Never choose another peak.",
+  "failure": "Retain all attempts and failures. No substitutions or statistical retries. Only administrative errors may be retried after approval, in fresh job directories.",
+  "exposure": "Public scientific output only errors, conditions and coverage/status. Dispatch metadata and SHA digests are administrative. Store selected IDs in sealed files only."
+}

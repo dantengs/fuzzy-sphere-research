@@ -1,0 +1,15 @@
+# two-condition calibration (calib.jl): valley h1*(U1) = argmin Q, root of alpha*(E_stress-E0) - 3 on the valley
+n = 8
+threads = 16
+assembly_guard_gib = 52.0
+bracket = [0.22, 0.25]
+estimate = 0.2429                       # linear interpolation of the alpha-scaled Delta_T = 3 in table 4 (v0.0.12 lines)
+estimates_from_parent = { first_message = 0.243 }
+h_guess = [-0.12065, 0.25, -0.381]           # h1 guess = href + slope*(U1 - 0.25), from the v0.0.12 line minima
+valley_tol = 1e-8
+ftol = 1e-6
+xtol = 1e-6
+path_step = 0.005
+derivative_step = 1e-3
+line_h1 = [-0.25, 0.05, 0.001]
+g3_check = true

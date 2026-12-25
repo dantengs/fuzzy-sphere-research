@@ -1,0 +1,72 @@
+Stage B submission design review, 2026-10-17
+
+Runnable isolated driver:
+  ../../xy_missing_submit_20261017/code/xy_half_extend.jl
+Frozen SHA256:
+  3a97f871ad39f4e715fa7d7c2e8e0362f5d6479582e8d3b6b80589eec2b9582c
+
+Confirmed against the actual frozen source under
+  .agent-worktrees/Tcc_v021/Tcc_v0.0.1/src/
+Actual KK implementation is kkstage.jl, not kk.jl.
+
+Coverage:
+Of 271 candidate/size records with no shared saved component, 265 have a
+nonzero half-sector isoscalar factor. Six involve 35p and cannot be solved
+in the half sector: five N6 targets and one N7 target. Their shared usable
+component is (1,1). The driver therefore supports half and integer11 modes.
+Exact classification is in stageB_candidate_component_classification.csv.
+
+The driver builds guarded lowest windows L0..5, reuses valid original
+windows as read-only priors, and extends adaptively. L5 is required by the
+li=4 -> lf=5 term of kk_classify. A fixed-nev finished eigensolve alone is
+not accepted as a complete target window. H/C2/orthogonality, an energy
+frontier beyond all retained source energies, and an independent complement
+margin must pass. Terminal degeneracies trigger growth, not false completion.
+The default cap is 384 and a conservative vector/Krylov memory guard is
+checked before each eigensolve; hitting either bound fails explicitly.
+
+KK action uses the actual frozen functions edge_arrays and kk_classify,
+with half composite charges [2N,0,2] or integer11 [2N,0,0]. Calling the
+unmodified run_kk_stage/kk_edge! for half would be wrong, because those
+frontends hardcode integer charges and integer checkpoint paths.
+The calibration coefficients, alpha and E0 are read from the matching
+integer-run kk/calibration.ckpt. ope3 beta is never substituted for the
+lowering-generator calibration. Raw states are PH-resolved, and KK source
+subspaces are split by PH parity before classification.
+
+Projected physical vectors use every coefficient of their saved Q column.
+Final mode selection is Delta(source)<=5 and Delta(target)<=6.6, spin<=4.
+The default underlying raw KK basis cutoff is explicitly a new Delta6.8
+profile. It must not be silently combined with an older window profile.
+Output state IDs are exact local projected IDs, not nearest-energy labels
+borrowed from integer or old raw-half catalogues.
+
+The independent raw phi->J overlap regression compares the new half basis
+against the accepted old half edge, using magnitudes to remove eigenvector
+phase choice. It is required for every half job. Additional known half
+dimension and physical PJ=+1/DeltaJ=2 checks can be made by the submitting
+task's smoke-job validator; they were not added after the frozen hash.
+
+All generated terms/checkpoints are placed under the isolated output tree.
+Canonical containment guards reject overlap with accepted input trees.
+Input binding includes script, config, calibration, normalization, source
+tree, basis, cuts, cap and memory limit; changed bindings reject reuse.
+Raw S parts and the explicit S-even projection factor are preserved.
+
+Stage A full-Q review:
+  S_phys=V_source Q_source_full, T_phys=V_target Q_target_full;
+  M=T_phys^dagger O S_phys.
+This is exact within the saved windows and removes the previous source
+tail discard. Raw energies of individual expansion coefficients must not
+be cut at Delta5; only the projected source energy chooses the mode.
+Image Gram matrices must be recomputed from actions on S_phys, since old
+per-raw-column image norms do not contain the cross terms needed by Q.
+
+Submission limitations:
+The reviewer has no local Julia executable; remote parse, pure-helper
+selftest and frozen API smoke test are required before submission.
+No cluster jobs were submitted or monitored by this reviewer. Completion
+of these future jobs is not asserted. Cross-sector multiplet transport,
+unresolved invariant multiplicities and primary certification remain
+separate questions; a new local KK mode is not an automatic identity proof
+for an old mixed candidate in another SO(4) component.

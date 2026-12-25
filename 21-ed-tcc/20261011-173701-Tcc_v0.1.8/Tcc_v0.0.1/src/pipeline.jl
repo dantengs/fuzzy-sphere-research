@@ -1,0 +1,164 @@
+# Unified entry (v0.1.7): one TOML file, one command, every stage resumable.
+#
+#   julia --project=<env> --threads=T Tcc_v0.0.1/bin/tcc.jl run.toml [stage ...]
+#
+# Stages (in order): basis -> spectrum -> targets -> kk -> ope -> summary.
+# Each stage writes atomic checkpoints under run.out and is skipped when it completed
+# with the same configuration; out/manifest.toml records version, configuration digest,
+# stage status, wall time and peak RSS.  Physics keys (N, g, blocks, nev, exchange,
+# parity, segment basis) are frozen for an output directory: a changed value is refused.
+#
+# [run]      N, g, out, stages (default all)
+# [basis]    segment_checkpoint ("" = build into out/segment_spaces.ckpt)
+# [spectrum] lmax (2), blocks ("all" or [[sA,sB,L],...]), nev (12), exchange (true),
+#            parity ("both"), parity_nev, block_nev, residency ("auto"), concurrency (1),
+#            tol (1e-10), post_bytes, async_io
+# [threads]  native (8), action (nthreads), workers (nthreads), tile (64), build_blas (16),
+#            solver_blas (16)
+# [targets]  initial_nev (12), max_nev (100), guard (1e-5), independent_check (true)
+# [kk]       thresholds, cache (kk_terms disk cache directory), legacy_calibration
+# [ope]      edges = [[rank, li, lf], ...] Gamma^2 insertions on (0,0)
+
+const STAGES = ["basis", "spectrum", "targets", "kk", "ope", "summary"]
+const PHYSICS_KEYS = ["N", "g", "blocks", "nev", "exchange", "parity", "parity_nev", "block_nev", "lmax"]
+
+"""Flatten a pipeline TOML (Dict) into the cfg dictionary used by the stage functions."""
+function pipeline_config(t::AbstractDict)
+    run = t["run"]; c = Dict{String,Any}()
+    c["N"] = Int(run["N"]); c["g"] = Float64(run["g"]); c["out"] = abspath(run["out"])
+    c["stages"] = get(run, "stages", STAGES)
+    for sec in ("basis", "spectrum", "threads", "targets")
+        for (k, v) in get(t, sec, Dict()); c[k] = v; end
+    end
+    c["kk"] = get(t, "kk", Dict()); c["ope"] = get(t, "ope", Dict())
+    haskey(c["kk"], "cache") && (c["kk_cache"] = c["kk"]["cache"])
+    c["lmax"] = Int(get(c, "lmax", 2)); c["nev"] = Int(get(c, "nev", 12))
+    blocks = get(c, "blocks", "all")
+    c["blocks"] = blocks == "all" ? [[a, b, L] for a in 0:2 for b in a:2 for L in 0:c["lmax"]] : [Int.(x) for x in blocks]
+    get(c, "residency", "auto") == "auto" && (c["residency"] = residency_default(c["N"]))
+    c["action"] = get(c, "action", Threads.nthreads()); c["workers"] = get(c, "workers", Threads.nthreads())
+    c["segment_checkpoint"] = get(c, "segment_checkpoint", "")
+    c
+end
+
+_physics(c) = Dict(k => c[k] for k in PHYSICS_KEYS if haskey(c, k))
+_digest(x) = bytes2hex(sha256(sprint(show, sort(collect(x); by=first))))
+
+function _manifest_update!(path, f)
+    m = isfile(path) ? TOML.parsefile(path) : Dict{String,Any}()
+    f(m)
+    tmp = path * ".tmp"; open(io -> TOML.print(io, m), tmp, "w"); mv(tmp, path; force=true)
+    m
+end
+
+"""Spectrum rows of a finished run (all blocks)."""
+function run_rows(out)
+    rows = NamedTuple[]
+    for d in readdir(joinpath(out, "blocks"))
+        p = joinpath(out, "blocks", d, "result.ckpt"); isdir(p) && append!(rows, _checked_load(p).rows)
+    end
+    sort!(rows; by=r -> r.energy)
+end
+
+"""Tuning functional F(g) = 2(E_T - E0)/(E_J - E0) - 3 from ground (0,0,L0,C2=0), current (0,1,L1,C2=3), stress (0,0,L2,C2=0)."""
+function tuning_F(rows)
+    pick(a, b, L, c) = (x = [r for r in rows if (r.sa, r.sb, r.L) == (a, b, L) && abs(r.c2 - c) < 1e-5];
+                        isempty(x) ? nothing : x[argmin([r.energy for r in x])])
+    g0 = pick(0, 0, 0, 0.0); j = pick(0, 1, 1, 3.0); t = pick(0, 0, 2, 0.0)
+    any(isnothing, (g0, j, t)) && return nothing
+    (F=2 * (t.energy - g0.energy) / (j.energy - g0.energy) - 3, E0=g0.energy, EJ=j.energy, ET=t.energy)
+end
+
+"""
+    run_pipeline(config; stages=nothing, force=String[])
+
+`config` is a TOML path or a parsed Dict.  Returns the manifest.
+"""
+function run_pipeline(config; stages=nothing, force=String[])
+    t = config isa AbstractString ? TOML.parsefile(config) : config
+    c = pipeline_config(t); out = c["out"]; mkpath(out)
+    man = joinpath(out, "manifest.toml")
+    phys = _digest(_physics(c)); full = _digest(c)
+    _manifest_update!(man, m -> begin
+        if haskey(m, "physics_digest") && m["physics_digest"] != phys
+            error("$(out) belongs to a different physical configuration (N, g, blocks, nev, exchange, parity, lmax)")
+        end
+        m["physics_digest"] = phys; m["config_digest"] = full
+        m["tcc_version"] = string(TCC_VERSION); m["julia"] = string(VERSION)
+        m["code_tree"] = tree_digest(dirname(@__DIR__))
+        m["git_commit"] = get(ENV, "TCC_GIT_COMMIT", git_commit(@__DIR__))
+        m["physics"] = Dict(k => string(v) for (k, v) in _physics(c))
+        haskey(m, "stages") || (m["stages"] = Dict{String,Any}())
+    end)
+    todo = stages === nothing ? [s for s in STAGES if s in c["stages"]] : collect(stages)
+    spaces_ref = Ref{Any}(nothing); sha_ref = Ref{String}("")
+    function spaces!()
+        spaces_ref[] === nothing || return spaces_ref[]
+        seg = c["segment_checkpoint"]
+        if isempty(seg)
+            own = joinpath(out, "segment_spaces.ckpt")
+            spaces_ref[] = _checked_load(own).spaces; sha_ref[] = _ckpt_sha(own)
+        else
+            s = load_segment_spaces(seg); spaces_ref[] = s.spaces; sha_ref[] = s.sha
+        end
+        spaces_ref[]
+    end
+    for s in todo
+        s in STAGES || error("unknown stage $s")
+        m = TOML.parsefile(man)
+        st = get(m["stages"], s, Dict())
+        if get(st, "status", "") == "done" && get(st, "config_digest", "") == full && !(s in force)
+            println("STAGE_SKIP $s (done)"); continue
+        end
+        println("STAGE_BEGIN $s"); flush(stdout)
+        t0 = time(); info = Dict{String,Any}()
+        if s == "basis"
+            if isempty(c["segment_checkpoint"])
+                own = joinpath(out, "segment_spaces.ckpt")
+                isdir(own) || _atomic_save(own, (meta=(N=c["N"], tcc=string(TCC_VERSION)), spaces=build_segment_spaces(c["N"])))
+                info["segment_checkpoint"] = own; info["sha256"] = _ckpt_sha(own)
+            else
+                info["segment_checkpoint"] = c["segment_checkpoint"]
+                info["sha256"] = strip(read(joinpath(c["segment_checkpoint"], "sha256.txt"), String))
+            end
+        elseif s == "spectrum"
+            cfg = copy(c)
+            isempty(cfg["segment_checkpoint"]) && (cfg["segment_checkpoint"] = joinpath(out, "segment_spaces.ckpt"))
+            r = run_spectrum(cfg)
+            info["states"] = length(r.rows); info["residency"] = r.residency; info["concurrency"] = r.concurrency
+            info["max_H_residual"] = maximum((x.rh for x in r.rows); init=0.0)
+            info["max_C2_residual"] = maximum((x.rc for x in r.rows); init=0.0)
+        elseif s == "targets"
+            cfg = copy(c)
+            isempty(cfg["segment_checkpoint"]) && (cfg["segment_checkpoint"] = joinpath(out, "segment_spaces.ckpt"))
+            st2 = extend_targets(cfg)
+            info["targets"] = length(st2); info["solved"] = count(v -> startswith(string(v), "solved"), values(st2))
+        elseif s == "kk"
+            r = run_kk_stage(c, spaces!(), sha_ref[])
+            info["alpha"] = r.calibration.alpha; info["coefficients"] = r.calibration.coefficients
+            info["projected_states"] = r.nstates
+        elseif s == "ope"
+            info["edges"] = run_ope_stage(c, spaces!(), sha_ref[])
+        elseif s == "summary"
+            rows = run_rows(out); F = tuning_F(rows)
+            F === nothing || (info["F"] = F.F; info["E0"] = F.E0; info["EJ"] = F.EJ; info["ET"] = F.ET)
+            open(joinpath(out, "summary.tsv"), "w") do io
+                println(io, "sA\tsB\tL\tX\tindex\tenergy\tdelta\tC2\tH_res\tC2_res")
+                sc = F === nothing ? NaN : 2 / (F.EJ - F.E0)
+                for (a, b, L) in unique([(r.sa, r.sb, r.L) for r in rows])
+                    blk = sort([r for r in rows if (r.sa, r.sb, r.L) == (a, b, L)]; by=r -> r.energy)
+                    for (i, r) in enumerate(blk)
+                        println(io, join((a, b, L, r.x, i, r.energy, F === nothing ? NaN : sc * (r.energy - F.E0), r.c2, r.rh, r.rc), "\t"))
+                    end
+                end
+            end
+            info["summary"] = joinpath(out, "summary.tsv")
+        end
+        wall = time() - t0
+        _manifest_update!(man, m -> (m["stages"][s] = merge(Dict{String,Any}(info), Dict{String,Any}(
+            "status" => "done", "config_digest" => full, "wall_s" => wall, "peak_rss_gib" => Sys.maxrss() / 2^30,
+            "finished" => string(round(Int, time()))))))
+        println("STAGE_DONE $s wall=$(round(wall; digits=2))"); flush(stdout)
+    end
+    TOML.parsefile(man)
+end

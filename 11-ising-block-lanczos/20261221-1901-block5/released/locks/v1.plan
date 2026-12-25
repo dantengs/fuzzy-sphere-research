@@ -1,0 +1,26 @@
+2026-12-21T11:20:37,709337406+00:00
+N=5 L=0 X=+1 block5 git tree cc716d383c251723542a5193513d7106a5f020b0. Two-operator projector QMC and block Lanczos.
+034610709084c9b38ff07d67d158e3757a7776d230b36e211e32752701f0b2d0  locks/v1.sha
+aaaf64c37c3e2492c8ddfc85825c950e930cb584234591903a971e61ee443a6d  locks/m1.sha
+d07fc945c4a1078e27422fd339fa0fe3ba76d355fb817283979ee9d9674df151  locks/e1.sha
+d9dbcfdf8fa3ffb8e5a8ea5bc84647e594d9dd97a0733cf74defbc377d1ab016  src/v1/mc/plan.json
+e2d242142515378b79f7ab0d46a49f8c8e470ebad158cc15cc3655c9364959b9  jobs/build1/seal
+314e0297eee7fd3bcebc45a1d65e20ecce97792b6dcf6be97ec656c55e90191e  jobs/edcheck1/seal
+7fe06e4c1597a93e5889a60d0de78caacccf63049e44f14eccde236c60f55762  src/v1/ops/compare.py
+61b0f6223212a5c9e2256be1387ab4528ee721d9af1102606f19ac308f7bf361  jobs/build1/scheduler.receipt
+92c8ce16f1304e91e699aa365e7562884bda54e155413474699377c3ca5ff63b  jobs/build1/bind
+70e27173f1befb8077a946e3e6839818d63451174e0caab204e4584665fe7099  jobs/edcheck1/scheduler.receipt
+a7afeba4b1e44a99dd31bb3394f0dfaa999ff33137e9c947d9f4ebebaf76031e  jobs/edcheck1/bind
+ed38e00ae3213ca9a408233d4a62d52fa2693f51490980df57df4bba7f2b025b  locks/v1.preflight
+7fbe5b7a48ac2741fdf60608e92bf57b9061468295bbce10b15c91eb6715bde2  opscheck/runtime.sha
+sample1 v1 mc build1
+solve1 v1 reduce build1 sample1
+ed1 v1 ed edcheck1 solve1
+reveal1 v1 compare solve1 ed1
+MC and all statistics sealed before submission of reference. Independent blinded audit before release.
+Only raw status and accounting until then. No physical replay, tuning, block deletion or sample extension.
+One shared cohort of 8192 independent IDs. Orders m=1,2 and two operators. No prior outputs as inputs.
+Separate MC and ED source snapshots. Prior results known to coordinator. Clean solver, reference and review contexts. Same account, no OS security boundary.
+Report shared sample cost and joint reduction. wait4 maximum RSS for scientific workers and sum of per-host peaks as an upper bound. Job cgroup.peak includes auxiliary processes and cache, observed at process exit.
+All projected spectral predictions and residual intervals sealed before reference. Exact finite-subspace diagnostics and true eigenvalues are distinct targets.
+Report same-index and any-eigenvalue hits separately. Preserve failures, unresolved levels and infinite endpoints. One realization does not establish nominal coverage.

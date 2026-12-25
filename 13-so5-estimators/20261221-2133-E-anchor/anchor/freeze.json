@@ -1,0 +1,27 @@
+{
+  "utc": "2026-12-21T13:30:43.3490668Z",
+  "problem": "so5_mirror_5g1_v1",
+  "algorithm": "origin-anchored-moments-v1",
+  "referencePlanSHA256": "885732346f0e00ddb01b6cef9f0173e43717227dc1b4b31676e35d1a72312600",
+  "externalGateSHA256": "1d48b797e5a4602198ab680e964fc46dd62cc5f2a25a16ffba6e288706a632d6",
+  "plan": {
+    "relative_vs_eigenvalue": 0.05,
+    "relative_depth": 0.02,
+    "relative_step": 0.05,
+    "apply": [
+      "S",
+      "J",
+      "ratio"
+    ],
+    "stop_before_mc_on_fail": true
+  },
+  "mc": "64 existing aligned deletions, manual release after exact pass only, diagnostic, retain all prior external gates",
+  "stages": [
+    "deterministic synthetic tests",
+    "all a,b,c exact sealed",
+    "independent external gate",
+    "mc only upon explicit release"
+  ],
+  "stop": "any failed scientific gate stops progression, no tuning, no rerun",
+  "slurm": "normal epyc9755 example-node-384-3 --hint=nomultithread -n1 -c1 --mem=2G"
+}

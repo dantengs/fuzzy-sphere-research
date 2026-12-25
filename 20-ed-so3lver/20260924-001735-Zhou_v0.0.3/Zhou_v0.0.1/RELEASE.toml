@@ -1,0 +1,32 @@
+version = "Zhou_v0.0.3"
+status = "frozen_for_four_parallel_routes"
+frozen_date = "2026-09-24"
+code_commit_before_release_manifest = "e4e7ba2a55adc8117022e3e1d479cf97fd99020f"
+upstream_fuzzified_commit = "877d1403f97a7044645af48df5caa8cd0e211a8a"
+upstream_archive_sha256 = "f3f4dfcd18a10c908db02de809674707725b07ee111bb161c5ed4acac4753dd8"
+loaded_comp_operator_sha256 = "192f119b53be56e71b0e2069b149779e08f2fc70e9a00cd0373e8cbebaf9e0da"
+resume_runner_sha256 = "83f127cd2994b7520a73acecdac11b3f17cac979a48c84df9e3e57e492747aaf"
+segment_cache_sha256 = "95f6b8cfc335ea05307e73126b73d5c6476f70214369aab338b8fb3e65a206b2"
+even_n_casimir_phase_sha256 = "3a92964f877d23dce7b59d15865c969091f92e81cec0383c40dd674c887fcc75"
+g_scan_sha256 = "502f3144ae48f393e72f7afdf48a29a26433b03ebed0f6e83de26cb6e7f0f6eb"
+n10_raw_spectrum_sha256 = "0b21c86309a4f75bc5f4329fe782d8f514c86f148e637632dd4b6158916906e0"
+n10_acceptance_script_sha256 = "ec23518d1799ce439cfb50602731346084b514532ca1aff28b04380f30049c1f"
+n10_job_spot = 2860
+n10_job_full = 2861
+n10_blocks_complete = 18
+n10_states_saved = 610
+n10_g = 0.9437
+n10_max_h_residual = 8.842304334101312e-9
+n10_max_c2_residual = 2.348611865560421e-8
+n10_paper_stress_delta = 2.9999976503388326
+
+[scope]
+space = "Four-flavor half-filled SO5 DQCP, two SU2 segments, L=0:2 and sA<=sB in 0:2"
+excluded = "No KK/OPE back-end in this frozen result; N10 g scan beyond the paper point unmeasured"
+
+[validation]
+small_n_casimir = "N3,N4,N5,N6 parity and N4 full-Fock operator action"
+small_n_cache = "N3,N4 complete matrices and spectra; N4,N6 integrated runner"
+small_n_g_scan = "N4,N6 affine action, resume, cross-plan point reuse"
+n10_spectrum = "Jobs2860+2861 complete; independent review passed all 18 block counts and H/C2 residuals"
+legacy_comparison = "September 4-5 common raw low-energy spectrum candidates agree to <=3.34e-13"

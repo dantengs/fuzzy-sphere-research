@@ -1,0 +1,28 @@
+{
+    "version":  "0.5.0",
+    "frozen":  "2026-10-25T21:42:33",
+    "decided_by":  "user, 2026-10-25: official classification = v0.4.1 + descendant_span_v1 option B; gate090 (v0.3.5) reported as comparison; v1 rule kept (no v2), primary_resolved kept as a separate label",
+    "code_manifest_sha256":  "83e1255df047449cd937171d0256538d0b34c424ce89319640b91493bd3f732c",
+    "code_files":  41,
+    "rule_config":  "config/descendant_span_v1.json",
+    "rule_sha256":  "d544f9b939d0c2de028d58d2131d11b578c172306f296d798cb55acb7314291c",
+    "official_config":  "config/blind_v7.json",
+    "official_config_sha256":  "c7a9a4b75da8a5a3c120614051c7452fdf2d3aac7617e4d0c54addea23f293ce",
+    "environment":  {
+                        "python_exe":  "E:\\CodeXFiles\\fuzzy sphere计算事务\\N12_blind_dual_gate_20261025\\.venv\\Scripts\\python.exe",
+                        "python":  "3.10.12",
+                        "numpy":  "2.2.6",
+                        "pandas":  "2.3.3",
+                        "flags":  "-X utf8 -B",
+                        "cwd":  "this directory"
+                    },
+    "lineage":  [
+                    "v0.3.5 gate090 (formal baseline until now)",
+                    "v0.4.0 hardening",
+                    "v0.4.1 review fixes R1-R6",
+                    "v0.5.0-dev descendant_span_v1 + dry runs",
+                    "v0.5.0 this release"
+                ],
+    "verification":  "tests pass; blindpd.formal on blind_v7 byte-identical to the v0.5.0-dev dry run B except MANIFEST.json and harden SUMMARY version/path fields (results/verify_formal_blind_v7)",
+    "not_done":  "no formal run yet (owner session to be named by the user); N12 still the preliminary L\u003c=3 data until job 3889"
+}

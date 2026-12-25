@@ -1,0 +1,23 @@
+2026-12-21T07:34:21+00:00
+fdbbfce06fc5ccfbf33039f8f4fe4e5628088fef1c9b820c9da856e6d1bae405  locks/par03.sha
+5ff0d69802b2d4809f7e3bce3a5e1d57a26195f0f5dbbb07d440be13a7987784  locks/ed03.sha
+5428d8e421f9f396c7901c93ec9134176903894134dd6fa9fad8836ebf2a4303  jobs/b6/seal
+134d8c6fca26581ceaaa4ea312336a7b3de485e8d96ca6f5af8b5976c5a80d3e  jobs/t6/seal
+aada295f834da9bb194758a0f012985b56b5bd0aa9d23634006234a86ae22a55  jobs/es6/seal
+e2ba9993fd638cf4e81bb7245d522d3e6f5ffb28db0181e1106dfc59a086084e  jobs/t6/layout
+Pool layout example-node-384-0:256,example-node-384-1:256,example-node-384-2:256,example-node-384-3:256,example-node-384-4:256 with 8192 MiB requested per node.
+71254ab26ad76e39038586e6983f89d012902921693d9b34c5559625f6302372  locks/allow6
+93cd406548f62e972d7a3c9f85aeb613796e2196cc187087cacfed7bfa4c08b0  src/par03/mc/plan.json
+6d5971e9c8d682eaba6deb471d20c78c7549bc9034c6c1e0f462e4f0eddb8c67  src/par03/mc/compare.py
+c4704347f5658b6a5a0b291cbd36b2483da83c5c66f33e91a4f334ebbba010d0  src/ed03/ed/run.jl
+bash src/par03/ops/dispatch.sh r6mc par03 1280 mcrun 6 b6 t6
+bash src/ed03/ops/dispatch.sh r6ed ed03 1 edrun 6 es6
+bash src/par03/ops/dispatch.sh r6cmp par03 1 compare 6 r6mc r6ed
+One locked ensemble. No pooling, seed changes, or optional sampling extension.
+Finish and seal the MC estimate before submitting the independent ED reference.
+Independent review of sealed jobs before machine comparison. Preserve failures.
+Infrastructure exception only: new attempt ID, reviewed fix and exact frozen inputs.
+Wall for parallel region includes launching all workers and gathering the results.
+Use wait4 for each child process, report maximum worker RSS and sum upper bound separately.
+ED process includes cold and warm solves. Also report warm solve time separately.
+Apply same 18 checks, gap and both root budgets. Release N=6 only after N=5 passes.

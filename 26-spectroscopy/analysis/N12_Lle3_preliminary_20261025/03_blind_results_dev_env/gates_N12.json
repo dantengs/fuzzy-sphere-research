@@ -1,0 +1,135 @@
+{
+ "kappa_threshold": 0.042169650342858224,
+ "kappa_rule": {
+  "bin_left": -1.5,
+  "bin_count": 7,
+  "histogram": {
+   "-12.00": 1,
+   "-11.25": 2,
+   "-10.75": 1,
+   "-10.50": 1,
+   "-10.25": 1,
+   "-9.25": 2,
+   "-8.75": 2,
+   "-8.50": 2,
+   "-8.25": 4,
+   "-8.00": 7,
+   "-7.75": 3,
+   "-7.50": 3,
+   "-7.25": 5,
+   "-7.00": 1,
+   "-6.75": 5,
+   "-6.50": 4,
+   "-6.25": 6,
+   "-6.00": 4,
+   "-5.75": 9,
+   "-5.50": 14,
+   "-5.25": 14,
+   "-5.00": 18,
+   "-4.75": 15,
+   "-4.50": 16,
+   "-4.25": 19,
+   "-4.00": 45,
+   "-3.75": 34,
+   "-3.50": 43,
+   "-3.25": 39,
+   "-3.00": 45,
+   "-2.75": 67,
+   "-2.50": 34,
+   "-2.25": 34,
+   "-2.00": 21,
+   "-1.75": 16,
+   "-1.50": 7,
+   "-1.25": 25,
+   "-1.00": 28,
+   "-0.75": 98,
+   "-0.50": 208,
+   "-0.25": 806,
+   "0.00": 742,
+   "0.25": 122,
+   "0.50": 4
+  }
+ },
+ "max_sector_leak": 5.1637948615679383e-17,
+ "window_gauge_check": {
+  "edges_checked": 27
+ },
+ "target_source_windows": [
+  "s0_s0_L1",
+  "s0_s0_L3",
+  "s0_s1_L0",
+  "s0_s1_L2"
+ ],
+ "insertion_tracks": {
+  "phi": "5|L0|P-1|b1",
+  "T": "14|L0|P+1|b1",
+  "S": "1|L0|P+1|b2"
+ },
+ "anchors": {
+  "vacuum": {
+   "Delta": 1.1303162679748458e-15,
+   "kappa": 0.0,
+   "Pnorm_ratio": NaN
+  },
+  "J_current": {
+   "Delta": 2.0,
+   "kappa": 0.0,
+   "Pnorm_ratio": 1.0483597230408177
+  },
+  "stress": {
+   "Delta": 2.999995996941019,
+   "kappa": 0.0,
+   "Pnorm_ratio": 1.0077032116288906
+  },
+  "phi": {
+   "Delta": 0.5899109669921433,
+   "kappa": 0.0,
+   "Pnorm_ratio": 1.0583686193925688
+  },
+  "T": {
+   "Delta": 1.4694996327283432,
+   "kappa": 0.0,
+   "Pnorm_ratio": 1.0272782939156124
+  }
+ },
+ "windows": [
+  {
+   "N": 12,
+   "key": "s0_s0_L1",
+   "extended": true,
+   "complete_to_Delta": 7.418417465992982,
+   "status": "same_eigensolve_gauge",
+   "unresolved": 0
+  },
+  {
+   "N": 12,
+   "key": "s0_s0_L3",
+   "extended": true,
+   "complete_to_Delta": 7.065779473799349,
+   "status": "same_eigensolve_gauge",
+   "unresolved": 0
+  },
+  {
+   "N": 12,
+   "key": "s0_s1_L0",
+   "extended": true,
+   "complete_to_Delta": 7.250979044719594,
+   "status": "same_eigensolve_gauge",
+   "unresolved": 0
+  },
+  {
+   "N": 12,
+   "key": "s0_s1_L2",
+   "extended": true,
+   "complete_to_Delta": 6.938310618528238,
+   "status": "same_eigensolve_gauge",
+   "unresolved": 0
+  }
+ ],
+ "ope_regression_all_N": {
+  "release_rows": 18497,
+  "matched": 18497,
+  "max_abs_diff": 3.656146566055618e-14,
+  "max_rel_diff": 2.785948927572687e-11
+ }
+}

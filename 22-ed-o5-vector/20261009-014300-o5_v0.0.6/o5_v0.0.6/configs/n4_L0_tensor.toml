@@ -1,0 +1,17 @@
+n = 4
+L = 0
+q1 = 2
+q2 = 0
+p = 0
+expected_dimension = 7
+requested_states = 4
+guard_states = 2
+blocksize = 24
+ncv = 192
+tolerance = 1e-10
+maxiter = 800
+cluster_tolerance = 1e-08
+dense_limit = 1000
+seed = 20261008
+native_threads = 4
+workers = 4

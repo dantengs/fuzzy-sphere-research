@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1b full N=6 per-sector repeat aggregate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "sector", "backend_id", "namespace", "contract_sha256",
+    "phase1_o5_contract_sha256", "provenance", "input_identity", "children", "repeat_comparisons", "failures"
+  ],
+  "properties": {
+    "schema_version": {"const": "phase1b-full-n6-repeat-sector-aggregate-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "sector": {"$ref": "#/$defs/sector"},
+    "backend_id": {"$ref": "#/$defs/backend_id"},
+    "namespace": {"$ref": "#/$defs/namespace"},
+    "contract_sha256": {"$ref": "#/$defs/sha"},
+    "phase1_o5_contract_sha256": {"$ref": "#/$defs/sha"},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "input_identity": {"$ref": "#/$defs/sector_identity"},
+    "children": {"type": "array", "maxItems": 6, "items": {"$ref": "#/$defs/aggregate_child"}},
+    "repeat_comparisons": {"type": "array", "maxItems": 15, "items": {"$ref": "#/$defs/repeat_comparison"}},
+    "failures": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "children": {"minItems": 6},
+          "repeat_comparisons": {"minItems": 15},
+          "failures": {"maxItems": 0}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonempty_string": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"},
+    "sector": {"enum": ["00p", "00m", "10p", "10m", "20p", "20m", "11m"]},
+    "mode": {"enum": ["analytic", "default_like"]},
+    "repeat_index": {"type": "integer", "minimum": 1, "maximum": 3},
+    "backend_id": {"const": "fuzzified-1.3.0-cuda-cusparse-krylovkit-blocklanczos-adapter-fp64-v1"},
+    "namespace": {"const": "phase1b/o5-vector-highest-weight-v1/blocklanczos-cusparse-fp64-v1/full-n6-repeats-v1"},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_manifest_sha256", "git_head", "git_branch", "git_status"],
+      "properties": {
+        "source_manifest_sha256": {"$ref": "#/$defs/sha"},
+        "git_head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "git_branch": {"$ref": "#/$defs/nonempty_string"},
+        "git_status": {"type": "array", "maxItems": 0, "items": {"type": "string"}}
+      }
+    },
+    "process_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pid", "started_utc", "ended_utc", "invocation_uuid", "cuda_uuid"],
+      "properties": {
+        "pid": {"type": "integer", "minimum": 1},
+        "started_utc": {"$ref": "#/$defs/timestamp"},
+        "ended_utc": {"$ref": "#/$defs/timestamp"},
+        "invocation_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "cuda_uuid": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "sector_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "N", "sector", "q1", "q2", "parity", "ry", "dimension", "configuration_count",
+        "matrix_nnz", "active_basis_structure_sha256", "active_basis_full_sha256",
+        "configuration_sha256", "hamiltonian_terms_sha256", "hamiltonian_matrix_sha256",
+        "comparison_state_limit", "solve_states", "krylovdim"
+      ],
+      "properties": {
+        "N": {"const": 6},
+        "sector": {"$ref": "#/$defs/sector"},
+        "q1": {"type": "integer"},
+        "q2": {"type": "integer"},
+        "parity": {"type": "integer"},
+        "ry": {"type": "integer", "enum": [-1, 1]},
+        "dimension": {"type": "integer", "minimum": 1},
+        "configuration_count": {"type": "integer", "minimum": 1},
+        "matrix_nnz": {"type": "integer", "minimum": 1},
+        "active_basis_structure_sha256": {"$ref": "#/$defs/sha"},
+        "active_basis_full_sha256": {"$ref": "#/$defs/sha"},
+        "configuration_sha256": {"$ref": "#/$defs/sha"},
+        "hamiltonian_terms_sha256": {"$ref": "#/$defs/sha"},
+        "hamiltonian_matrix_sha256": {"$ref": "#/$defs/sha"},
+        "comparison_state_limit": {"type": "integer", "minimum": 1, "maximum": 96},
+        "solve_states": {"type": "integer", "minimum": 1, "maximum": 104},
+        "krylovdim": {"type": "integer", "minimum": 1, "maximum": 208}
+      }
+    },
+    "evidence_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu_published", "gpu_published", "cpu_raw", "gpu_raw", "cpu_oversolve", "gpu_oversolve"],
+      "properties": {
+        "cpu_published": {"$ref": "#/$defs/sha"},
+        "gpu_published": {"$ref": "#/$defs/sha"},
+        "cpu_raw": {"$ref": "#/$defs/sha"},
+        "gpu_raw": {"$ref": "#/$defs/sha"},
+        "cpu_oversolve": {"$ref": "#/$defs/sha"},
+        "gpu_oversolve": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "child_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sector", "mode", "repeat_index", "invocation_uuid", "directory_relative_path",
+        "component_relative_path", "component_sha256", "receipt_relative_path", "receipt_sha256",
+        "process_identity", "evidence_sha256", "source_manifest_sha256", "git_head", "git_branch", "git_status"
+      ],
+      "properties": {
+        "sector": {"$ref": "#/$defs/sector"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "repeat_index": {"$ref": "#/$defs/repeat_index"},
+        "invocation_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "directory_relative_path": {"$ref": "#/$defs/nonempty_string"},
+        "component_relative_path": {"$ref": "#/$defs/nonempty_string"},
+        "component_sha256": {"$ref": "#/$defs/sha"},
+        "receipt_relative_path": {"$ref": "#/$defs/nonempty_string"},
+        "receipt_sha256": {"$ref": "#/$defs/sha"},
+        "process_identity": {"$ref": "#/$defs/process_identity"},
+        "evidence_sha256": {"$ref": "#/$defs/evidence_hashes"},
+        "source_manifest_sha256": {"$ref": "#/$defs/sha"},
+        "git_head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "git_branch": {"$ref": "#/$defs/nonempty_string"},
+        "git_status": {"type": "array", "maxItems": 0, "items": {"type": "string"}}
+      }
+    },
+    "binary_replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload_kind", "file_sha256", "payload_sha256", "identity_digest", "byte_count", "count", "dimension"],
+      "properties": {
+        "payload_kind": {"enum": ["cpu_published", "gpu_published", "cpu_raw", "gpu_raw", "cpu_oversolve", "gpu_oversolve"]},
+        "file_sha256": {"$ref": "#/$defs/sha"},
+        "payload_sha256": {"$ref": "#/$defs/sha"},
+        "identity_digest": {"$ref": "#/$defs/sha"},
+        "byte_count": {"type": "integer", "minimum": 1, "maximum": 209715200},
+        "count": {"type": "integer", "minimum": 1, "maximum": 256},
+        "dimension": {"type": "integer", "minimum": 1}
+      }
+    },
+    "raw_replay_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "file_sha256", "payload_sha256", "identity_digest", "max_h_residual", "gram_operator_norm"],
+      "properties": {
+        "count": {"type": "integer", "minimum": 1, "maximum": 256},
+        "file_sha256": {"$ref": "#/$defs/sha"},
+        "payload_sha256": {"$ref": "#/$defs/sha"},
+        "identity_digest": {"$ref": "#/$defs/sha"},
+        "max_h_residual": {"type": "number", "minimum": 0},
+        "gram_operator_norm": {"type": "number", "minimum": 0}
+      }
+    },
+    "raw_replay": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cpu", "gpu"],
+      "properties": {"cpu": {"$ref": "#/$defs/raw_replay_side"}, "gpu": {"$ref": "#/$defs/raw_replay_side"}}
+    },
+    "excluded_cutoff_cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first_state", "last_state", "rank", "energy_minimum", "energy_maximum", "reason"],
+      "properties": {
+        "first_state": {"type": "integer", "minimum": 1},
+        "last_state": {"type": "integer", "minimum": 1},
+        "rank": {"type": "integer", "minimum": 1},
+        "energy_minimum": {"type": "number"},
+        "energy_maximum": {"type": "number"},
+        "reason": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "cutoff_replay_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cutoff_action", "published_state_count", "excluded_cutoff_cluster"],
+      "properties": {
+        "cutoff_action": {"enum": ["retained-closed-boundary", "excluded-straddling-cluster"]},
+        "published_state_count": {"type": "integer", "minimum": 1, "maximum": 96},
+        "excluded_cutoff_cluster": {"anyOf": [{"$ref": "#/$defs/excluded_cutoff_cluster"}, {"type": "null"}]}
+      }
+    },
+    "complete_prefix_replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu", "gpu", "agreed_cutoff_action", "agreed_published_state_count"],
+      "properties": {
+        "cpu": {"$ref": "#/$defs/cutoff_replay_side"},
+        "gpu": {"$ref": "#/$defs/cutoff_replay_side"},
+        "agreed_cutoff_action": {"enum": ["retained-closed-boundary", "excluded-straddling-cluster"]},
+        "agreed_published_state_count": {"type": "integer", "minimum": 1, "maximum": 96}
+      }
+    },
+    "refinement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clusters_resolved", "energy_cluster_tolerance", "l2_cluster_tolerance", "max_h_residual",
+        "max_l2_residual", "max_c2_residual", "gram_operator_norm", "minimum_cluster_singular"
+      ],
+      "properties": {
+        "clusters_resolved": {"type": "integer", "minimum": 0},
+        "energy_cluster_tolerance": {"const": 1e-9},
+        "l2_cluster_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "max_h_residual": {"type": "number", "minimum": 0},
+        "max_l2_residual": {"type": "number", "minimum": 0},
+        "max_c2_residual": {"type": "number", "minimum": 0},
+        "gram_operator_norm": {"type": "number", "minimum": 0},
+        "minimum_cluster_singular": {"type": "number", "minimum": 0}
+      }
+    },
+    "labelled_block": {
+      "type": "object", "additionalProperties": false,
+      "required": ["c2", "ell", "l2", "principal_sine", "rank", "union_rank"],
+      "properties": {
+        "c2": {"type": "number"},
+        "ell": {"type": "integer", "minimum": 0},
+        "l2": {"type": "number", "minimum": 0},
+        "principal_sine": {"type": "number", "minimum": 0, "maximum": 1},
+        "rank": {"type": "integer", "minimum": 1},
+        "union_rank": {"type": "integer", "minimum": 1}
+      }
+    },
+    "projector_cluster": {
+      "type": "object", "additionalProperties": false,
+      "required": ["energy_minimum", "energy_diameter", "rank", "labelled_blocks"],
+      "properties": {
+        "energy_minimum": {"type": "number"},
+        "energy_diameter": {"type": "number", "minimum": 0},
+        "rank": {"type": "integer", "minimum": 1},
+        "labelled_blocks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/labelled_block"}}
+      }
+    },
+    "projector_comparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["clusters", "energy_cluster_tolerance", "label_tolerance", "max_principal_sine"],
+      "properties": {
+        "clusters": {"type": "array", "minItems": 1, "maxItems": 96, "items": {"$ref": "#/$defs/projector_cluster"}},
+        "energy_cluster_tolerance": {"const": 1e-9},
+        "label_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "max_principal_sine": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "child_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sector", "mode", "repeat_index", "invocation_uuid"],
+      "properties": {
+        "sector": {"$ref": "#/$defs/sector"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "repeat_index": {"$ref": "#/$defs/repeat_index"},
+        "invocation_uuid": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "aggregate_child": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sector", "mode", "repeat_index", "process_identity", "child_binding", "cpu_binary",
+        "gpu_binary", "cpu_oversolve", "gpu_oversolve", "raw_replay", "complete_prefix_replay",
+        "cpu_refinement", "gpu_refinement", "direct_eigenvalue_relative_error", "direct_projector"
+      ],
+      "properties": {
+        "sector": {"$ref": "#/$defs/sector"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "repeat_index": {"$ref": "#/$defs/repeat_index"},
+        "process_identity": {"$ref": "#/$defs/process_identity"},
+        "child_binding": {"$ref": "#/$defs/child_binding"},
+        "cpu_binary": {"$ref": "#/$defs/binary_replay"},
+        "gpu_binary": {"$ref": "#/$defs/binary_replay"},
+        "cpu_oversolve": {"$ref": "#/$defs/binary_replay"},
+        "gpu_oversolve": {"$ref": "#/$defs/binary_replay"},
+        "raw_replay": {"$ref": "#/$defs/raw_replay"},
+        "complete_prefix_replay": {"$ref": "#/$defs/complete_prefix_replay"},
+        "cpu_refinement": {"$ref": "#/$defs/refinement"},
+        "gpu_refinement": {"$ref": "#/$defs/refinement"},
+        "direct_eigenvalue_relative_error": {"type": "number", "minimum": 0},
+        "direct_projector": {"$ref": "#/$defs/projector_comparison"}
+      }
+    },
+    "repeat_comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sector", "kind", "left", "right", "eigenvalue_spread", "labelled_projector"],
+      "properties": {
+        "sector": {"$ref": "#/$defs/sector"},
+        "kind": {"enum": ["within_mode", "cross_mode"]},
+        "left": {"$ref": "#/$defs/child_identity"},
+        "right": {"$ref": "#/$defs/child_identity"},
+        "eigenvalue_spread": {"type": "number", "minimum": 0},
+        "labelled_projector": {"$ref": "#/$defs/projector_comparison"}
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+Coupling trend: N12 held out of all fits
+[{"N": 6, "g": 0.8617, "stress_condition_residual": -0.00012313770143945746}, {"N": 7, "g": 0.8717, "stress_condition_residual": -4.6485354240122234e-05}, {"N": 8, "g": 0.8904, "stress_condition_residual": -1.7444276394051883e-05}, {"N": 9, "g": 0.915, "stress_condition_residual": -8.096632354348543e-06}, {"N": 10, "g": 0.9437, "stress_condition_residual": -2.349661167855288e-06}, {"N": 11, "g": 0.9753477137817606, "stress_condition_residual": 2.4146759107779303e-06}, {"N": 12, "g": 1.0092383457693275, "stress_condition_residual": -4.0030589514294945e-06, "role": "held_out", "bracket": [1.0091893457693275, 1.0092383457693275]}]
+Model | historical one-step RMSE | prediction N12 (train N6..11) | prediction - observed
+a+b/N | 0.0294014995 | 0.967139344157 | -0.0420990016
+a+b/sqrt(N) | 0.0262423206 | 0.972484033130 | -0.0367543126
+a+b/N+c/N^2 | 0.00664648488 | 0.998619271400 | -0.0106190744
+a+b*N+c*N^2 | 0.00447956034 | 1.015231570673 | +0.0059932249
+a+b*N+c/N | 3.35188416e-05 | 1.009242791831 | +4.4460619e-06
+Preferred coefficients: [0.34573867373546746, 0.04505773368475584, 1.4737357665442707]
+Preferred windows: [(6, 1.0092427918312268), (7, 1.0092664497605963), (8, 1.0092321672131155)]
+Leave-one-out prediction range: (1.0092291081557474, 1.0092664497605963)
+Old-g rounding sensitivity bound: 8.873598417101836e-05
+Conditional N5..11 fit prediction: 1.0088065046247914
+Empirical trend only; no critical coupling or statistical confidence interval inferred.

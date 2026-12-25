@@ -1,0 +1,33 @@
+{
+  "utc": "2026-12-19T14:40:44.887865+00:00",
+  "algorithm": "SHA256",
+  "id": "direct-v2",
+  "status": "sealed; self-audit and in-memory replay passed; separate review pending",
+  "isolation": "No use of external reference results. Pre-lock geometry exposure disclosed in PLAN.md and REPORT.md.",
+  "files": {
+    "CODE.lock.json": "280c427c8030623cfc1708ddae7a655f35ca88e81f7add68f69880b2e5984beb",
+    "PLAN.lock.json": "14ae427be2f028b3e1339b8fdd5390d8848af2149ea803bd3523c840a9fd90d0",
+    "PLAN.md": "e46d6ffb6d4052288c6d2ab4de68063e6b31cecfa90e7594991f502319f93d6c",
+    "REPORT.md": "b83e9dbd8edb7aeca97b5dd7a4513754308a36f9912ed96df6a1426c14fcffcf",
+    "audit.json": "e46872be0eeeb3bc2a52854b7482a3be28c686bf4d08b4f31fe637054758935d",
+    "audit.py": "94f538208da495dd6dcb1abfcbcd35b246fb013166fa1835a858cf0113d0d15e",
+    "decision.json": "9331809f2f5b543b56b64ef91ce3956418bbbc2e2e17f848346109ec9452b410",
+    "direct.py": "1805065f98935fef0e1db79e530baf4ccd8428ae7ac153c6c4b3c9659303f690",
+    "extraction.json": "6d12f69af2db67f8bda19f0e8f0afeec1470df71dc757833e6286cd5cf4d1271",
+    "fig2b_check.csv": "07b18933aaa475dbfa4c8517fe3bb4ee34ff4dca5c77b5bfd36808b211615586",
+    "first_extraction.json": "f62a75f3c52b7b8927bd0091b9336c3a9a5d7d48596c5a861e45c85c8311a5de",
+    "first_fig2b_check.csv": "07ace7396ff52abe36c3270ec26ba562abfed77ff5e9c7f2dc8a85dfd902795d",
+    "first_read_pdf.py": "4b62eecae614f736c3ed7cf76dc5b80d2a1c751bab4efe146fb64f6ee5e308c8",
+    "fits.json": "8b3e31193e08720927c2c0f66296b44c7065c2c842705f6be327d5a04e8d04fa",
+    "freeze.py": "3885b26313d7e5b3e4908c4bb1f6a4d61ea0a8eed26bf9735bd8f4b42a7cc0c7",
+    "input.csv": "e96e805ae32673bf2f0f02bfed53fd690ef2f40d996eaedb5b8bcfb90e03f61e",
+    "models.csv": "f0cdf50ffbb92afe3dfb5802430fe550684b15b6c4d2ca5e1d3e55f8ff6e526b",
+    "paper.pdf": "8dd5dedccf6f69323910fd67d9eb1e409139886810c65950a858f2fbe06077da",
+    "perturbations.csv": "73de1bdc3c360cab8a08740c3b6aa4ad13d7559f4c3b4c8b216509c8daba94a9",
+    "raw.lock.json": "c0413f71b52b9f3eeb72273a22bf9bb411e150b19a6bc45eecb3c39b0ba2cd4e",
+    "read_pdf.py": "684cd2d2b6b4706aaf71bfda77bf53eb7a5020036d5a835033cd1e34cfa2b966",
+    "replay.py": "b4bc05b94e376427928d8d938a56aaf7addfa753d978624cc4cd1a5d4bcf68b6",
+    "resamples.json": "ff9f06ceea1ce23d54c6d7d136b75cc695366b2d001fe562b6533a065be46bee",
+    "run.json": "645a73188941f1a504af7945e3cccc8a76ca4ba64aa2ba05001196ed095bf7c9"
+  }
+}

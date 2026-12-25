@@ -1,0 +1,9 @@
+N = 8
+g = 0.9
+out = "/tmp/claude-0/fsrun/N8"
+scratch_root = "/tmp/claude-0/fsrun/N8_scratch"
+n_threads = 2
+stack_mem_gb = 4
+bond_dims = [500, 1000, 2000]   # 3000 exceeds the 7 GB cloud sandbox
+sweeps_per_stage = 10
+iprint = 0

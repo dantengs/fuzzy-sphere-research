@@ -1,0 +1,303 @@
+{
+  "schema": "so3-control-plan/1",
+  "modules": {
+    "trial": [
+      "experiments/so3_deep/control/control_worker.py",
+      "so3_deep/validation/neutral.py",
+      "so3_deep/validation/ladder.py"
+    ],
+    "reference": [
+      "experiments/so3_deep/control/control_worker.py",
+      "so3_deep/validation/independent.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/control/control_audit.py",
+      "so3_deep/validation/independent.py",
+      "so3_deep/validation/assess.py",
+      "so3_deep/validation/neutral.py",
+      "experiments/so3_deep/control/control_replay.py",
+      "so3_deep/validation/ladder.py"
+    ]
+  },
+  "stages": {
+    "cs9": {
+      "jobs": {
+        "cst3": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 3,
+            "kind": "trial"
+          }
+        },
+        "csr3": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 3,
+            "kind": "reference",
+            "seed": 2026121403
+          }
+        },
+        "cst4": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 4,
+            "kind": "trial"
+          }
+        },
+        "csr4": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 4,
+            "kind": "reference",
+            "seed": 2026121404
+          }
+        }
+      }
+    },
+    "cs_check9": {
+      "source": "cs9",
+      "jobs": {
+        "csverify": {
+          "entry": "control_audit",
+          "minutes": 60,
+          "mem_gib": 4,
+          "inputs": [
+            "cst3",
+            "csr3",
+            "cst4",
+            "csr4"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "inputs": {
+              "cst3": {
+                "n": 3,
+                "kind": "trial"
+              },
+              "csr3": {
+                "n": 3,
+                "kind": "reference",
+                "seed": 2026121403
+              },
+              "cst4": {
+                "n": 4,
+                "kind": "trial"
+              },
+              "csr4": {
+                "n": 4,
+                "kind": "reference",
+                "seed": 2026121404
+              }
+            },
+            "checks": [
+              "basis",
+              "clusters",
+              "connected",
+              "dipole",
+              "full_residual",
+              "labels",
+              "nested",
+              "neutral",
+              "quadrupoles",
+              "ratio",
+              "replay",
+              "replica",
+              "termination"
+            ],
+            "second_seeds": {
+              "3": 2026121503,
+              "4": 2026121504
+            }
+          }
+        }
+      }
+    },
+    "cm1": {
+      "jobs": {
+        "cmt5": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 5,
+            "kind": "trial"
+          }
+        },
+        "cmr5": {
+          "entry": "control_worker",
+          "minutes": 12,
+          "mem_gib": 2,
+          "cases": {
+            "n": 5,
+            "kind": "reference",
+            "seed": 2026121405
+          }
+        },
+        "cmt6": {
+          "entry": "control_worker",
+          "minutes": 25,
+          "mem_gib": 4,
+          "cases": {
+            "n": 6,
+            "kind": "trial"
+          }
+        },
+        "cmr6": {
+          "entry": "control_worker",
+          "minutes": 25,
+          "mem_gib": 4,
+          "cases": {
+            "n": 6,
+            "kind": "reference",
+            "seed": 2026121406
+          }
+        }
+      },
+      "gate": "cs_check9"
+    },
+    "cm_check1": {
+      "source": "cm1",
+      "jobs": {
+        "cmverify": {
+          "entry": "control_audit",
+          "minutes": 60,
+          "mem_gib": 4,
+          "inputs": [
+            "cmt5",
+            "cmr5",
+            "cmt6",
+            "cmr6"
+          ],
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "inputs": {
+              "cmt5": {
+                "n": 5,
+                "kind": "trial"
+              },
+              "cmr5": {
+                "n": 5,
+                "kind": "reference",
+                "seed": 2026121405
+              },
+              "cmt6": {
+                "n": 6,
+                "kind": "trial"
+              },
+              "cmr6": {
+                "n": 6,
+                "kind": "reference",
+                "seed": 2026121406
+              }
+            },
+            "checks": [
+              "basis",
+              "clusters",
+              "connected",
+              "dipole",
+              "full_residual",
+              "labels",
+              "nested",
+              "neutral",
+              "quadrupoles",
+              "ratio",
+              "replay",
+              "replica",
+              "termination"
+            ],
+            "second_seeds": {
+              "5": 2026121505,
+              "6": 2026121506
+            }
+          }
+        }
+      }
+    },
+    "cl1": {
+      "jobs": {
+        "clt7": {
+          "entry": "control_worker",
+          "minutes": 60,
+          "mem_gib": 10,
+          "cases": {
+            "n": 7,
+            "kind": "trial"
+          }
+        },
+        "clr7": {
+          "entry": "control_worker",
+          "minutes": 60,
+          "mem_gib": 10,
+          "cases": {
+            "n": 7,
+            "kind": "reference",
+            "seed": 2026121407
+          }
+        }
+      },
+      "gate": "cm_check1"
+    },
+    "cl_check1": {
+      "source": "cl1",
+      "jobs": {
+        "clverify": {
+          "entry": "control_audit",
+          "minutes": 60,
+          "mem_gib": 10,
+          "inputs": [
+            "clt7",
+            "clr7"
+          ],
+          "cases": {
+            "sizes": [
+              7
+            ],
+            "inputs": {
+              "clt7": {
+                "n": 7,
+                "kind": "trial"
+              },
+              "clr7": {
+                "n": 7,
+                "kind": "reference",
+                "seed": 2026121407
+              }
+            },
+            "checks": [
+              "basis",
+              "clusters",
+              "connected",
+              "dipole",
+              "full_residual",
+              "labels",
+              "nested",
+              "neutral",
+              "quadrupoles",
+              "ratio",
+              "replay",
+              "replica",
+              "termination"
+            ],
+            "second_seeds": {
+              "7": 2026121507
+            }
+          }
+        }
+      }
+    }
+  }
+}

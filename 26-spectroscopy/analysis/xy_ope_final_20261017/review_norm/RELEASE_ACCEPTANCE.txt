@@ -1,0 +1,44 @@
+Independent release acceptance — 2026-10-17
+
+Accepted: the implemented N5–11 table construction, normalization, explicit
+S parity-even projection, evidence retention, selection-rule bookkeeping,
+and normalization-specific uncertainty columns pass this independent review.
+No outstanding must-fix issue remains from this normalization review.
+
+Reviewed output: ../tables (all seven sizes, including the completed N10
+integer and half sectors). The independent validator does not import the
+producing pipeline. Run with the bundled Python interpreter:
+  python validate_release.py ../tables --require-all-sizes
+Machine-readable report and reviewed CSV hashes: release_validation_tables.json.
+
+Results:
+  28,538 source matrix rows preserved in the table.
+  5,641 accepted normalized matrix rows independently recomputed.
+  2,737 S projection rows use explicit same-sector source labels and certified
+    parity eigenstates; all same-parity projected values are unchanged.
+  141 rows with unresolved internal invariant multiplicity remain explicit;
+    none receives an invented scalar coefficient.
+  70 named-control comparisons pass across N5–11, including both TTT
+    conventions and current conversion lambda_3j=sqrt(20)*f_phiphiJ.
+    Maximum control difference: 8.548717289613705e-14.
+  Normalization-specific error scaling maximum difference: 9.77e-15.
+  Finite-N coefficient scaling maximum difference: 2.14e-14.
+  All 243 global tensor-product statuses are reconstructed independently
+    of the available SO(4) sectors. No proven group-forbidden channel is
+    reported as a missing calculation in the release missing ledger.
+  13 nontrivial negative intercepts from magnitude-valued fits are retained
+    as fit diagnostics, explicitly marked unphysical_extrapolation, with
+    physical-coefficient columns blank. They are not signed OPE estimates.
+
+The S correction is an explicit new parity-even insertion definition;
+original me_1, me_2, unprojected matrix elements and normalized diagnostics
+are preserved. The validator confirms these data are not overwritten.
+Constructively projected zero, symmetry-forbidden numerical residual,
+numerical-near-zero and unresolved/missing remain separate categories.
+
+Acceptance is limited to numerical construction and bookkeeping. It does
+not certify every KK candidate as a CFT primary, replace wavefunction-based
+cross-size tracking, close partial spectral windows, resolve multiple
+SO(5) invariant tensors, or supply general multi-spin three-point functions.
+The 565 channel rows are therefore finite-window candidate/proxy results
+with explicit diagnostics, not 565 certified CFT OPE coefficients.

@@ -1,0 +1,102 @@
+{
+  "mc": {
+    "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-v3",
+    "commit": "REQUIRED_REVIEWED_V3_MC_COMMIT",
+    "files": [
+      "experiments/ising_af_gk/model.py",
+      "experiments/ising_af_gk/sampler.py",
+      "experiments/ising_af_gk/estimator.py",
+      "experiments/ising_af_gk/spectrum.py",
+      "experiments/ising_af_gk/transport.py",
+      "experiments/ising_af_gk/workflow.py",
+      "experiments/ising_af_gk/supervisor.py"
+    ],
+    "entry": "workflow.py"
+  },
+  "ed": {
+    "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-ed-v3",
+    "commit": "REQUIRED_REVIEWED_V3_ED_COMMIT",
+    "files": [
+      "experiments/ising_af_gk_reference/sealed.py",
+      "experiments/ising_af_gk_reference/formal.py",
+      "experiments/ising_af_gk_reference/formal.jl",
+      "experiments/ising_af_gk_reference/sector_contract.py",
+      "experiments/ising_af_gk_reference/CONTRACT.md"
+    ],
+    "entry": "sealed.py"
+  },
+  "audit": {
+    "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-v3",
+    "commit": "REQUIRED_REVIEWED_V3_MC_COMMIT",
+    "files": [
+      "experiments/ising_af_gk/model.py",
+      "experiments/ising_af_gk/spectrum.py",
+      "experiments/ising_af_gk/transport.py",
+      "experiments/ising_af_gk/supervisor.py",
+      "experiments/ising_af_gk/evidence.py",
+      "experiments/ising_af_gk/audit.py"
+    ]
+  },
+  "synthetic_tests": {
+    "mc": {
+      "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-v3",
+      "commit": "REQUIRED_REVIEWED_V3_MC_COMMIT",
+      "files": [
+        "experiments/ising_af_gk/test_synthetic.py"
+      ]
+    },
+    "ed": {
+      "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-ed-v3",
+      "commit": "REQUIRED_REVIEWED_V3_ED_COMMIT",
+      "files": [
+        "experiments/ising_af_gk_reference/test_sealed.py",
+        "experiments/ising_af_gk_reference/test_sector_contract.py"
+      ]
+    }
+  },
+  "reference": {
+    "mc_path": "experiments/ising_af_gk/REFERENCE.md",
+    "ed_expected_sha256": "REQUIRED_REVIEWED_V3_COMMON_REFERENCE_SHA256"
+  },
+  "plan_path": "experiments/ising_af_gk/PLAN.md",
+  "runtime_inventory": "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v3-20261220/runtime-inventory.json",
+  "reviews": [
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v3-20261220/source-clearance.md",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v3-20261220/ops-infrastructure-review.md",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v3-20261220/CUSTODY_SCOPE.md",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v3-20261220/INFRASTRUCTURE_SHA256SUMS",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v3-20261220/DEPLOYMENT_BUDGET.md"
+  ],
+  "deployment_resources": {
+    "mc": {
+      "partition": "REQUIRED_DECLARATION",
+      "cpus_per_task": "REQUIRED_DECLARATION",
+      "memory": "REQUIRED_DECLARATION",
+      "walltime": "REQUIRED_DECLARATION"
+    },
+    "ed": {
+      "partition": "REQUIRED_DECLARATION",
+      "cpus_per_task": "REQUIRED_DECLARATION",
+      "memory": "REQUIRED_DECLARATION",
+      "walltime": "REQUIRED_DECLARATION"
+    },
+    "audit": {
+      "partition": "REQUIRED_DECLARATION",
+      "cpus_per_task": "REQUIRED_DECLARATION",
+      "memory": "REQUIRED_DECLARATION",
+      "walltime": "REQUIRED_DECLARATION"
+    },
+    "preflight": {
+      "partition": "REQUIRED_DECLARATION",
+      "cpus_per_task": "REQUIRED_DECLARATION",
+      "memory": "REQUIRED_DECLARATION",
+      "walltime": "REQUIRED_DECLARATION"
+    }
+  },
+  "ed_backend": {
+    "kind": "REQUIRED_REVIEWED_PYTHON_SEALING_PLUS_JULIA_FUZZIFIED",
+    "runtime_inventory": "REQUIRED_PINNED_JULIA_RUNTIME_INVENTORY",
+    "source_asset_whitelist": "REQUIRED_ED_AUTHOR_INTERFACE",
+    "freeze_blocked": true
+  }
+}

@@ -1,0 +1,24 @@
+N = 8
+g = 0.9
+out = "E:/CodeXFiles/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/results/N8_converge"
+grow_start_dir = "E:/CodeXFiles/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/seeds/N6_vacuum_chi1536"
+initial_state = "orbital_singlet"
+targets = ["vacuum"]
+bond_dimensions = [1536, 2048, 3072, 4096, 6144]
+sweeps_per_dimension = 20
+sweep_energy_tolerance = 1e-10
+minimum_sweeps = 6
+lambda_L = 5.0
+lambda_C = 5.0
+projector_weight = 100.0
+seed = 8001
+cutoff = 1e-12
+ed_oracle = false
+blas_threads = 1
+resume = true
+requested_dimension_tolerance = 1e-4
+measure_h_variance = false
+
+[sweeps_by_chi]
+"2048" = 6
+

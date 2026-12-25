@@ -1,0 +1,86 @@
+config_digest = "d66ed4bd7800ca3b913d6ee48241924095473ee85c1a901fc7b3a4add24f7508"
+julia = "1.11.7"
+tcc_version = "0.1.13"
+git_commit = "84d6f82d85713441ab5cfc2969c8ae6088e1d130"
+code_tree = "f6782c6a020110ffaf0eb793b763d02fa35aaa88a653445843f21d4eae196a31"
+physics_digest = "022781e4ca894305e8d6e751289c4ae3d53681629d35b5e72c243f66ac1103de"
+
+[physics]
+exchange = "true"
+g = "0.9753477137817606"
+lmax = "0"
+tune = "Dict{String, Any}(\"start\" => 0.9437, \"bounds\" => [0.85, 1.1])"
+N = "11"
+blocks = "[[0, 0, 0], [0, 1, 1]]"
+nev = "12"
+parity_nev = "Dict{String, Any}(\"s0_s0_L0\" => [200, 8])"
+
+[stages.summary]
+summary = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/hiscalar_3334/N11/summary.tsv"
+config_digest = "d66ed4bd7800ca3b913d6ee48241924095473ee85c1a901fc7b3a4add24f7508"
+g = 0.9753477137817606
+status = "done"
+physics_report = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/hiscalar_3334/N11/physics_report.toml"
+wall_s = 1.2038090229034424
+stage_digest = "7303f9ffb1f4e01a0024c09378d29764ada548d87343f90b57b2a517dbe1803f"
+finished = "1791733955"
+peak_rss_gib = 115.81243515014648
+
+[stages.kk]
+config_digest = "d66ed4bd7800ca3b913d6ee48241924095473ee85c1a901fc7b3a4add24f7508"
+status = "done"
+alpha = 0.6274643111551527
+projected_states = 183
+wall_s = 344.8236360549927
+stage_digest = "c16f9465c4eea682c2b275a9c1e9313704560d20a21add60042107ce3e997ccb"
+finished = "1791733934"
+peak_rss_gib = 115.81243515014648
+coefficients = [-755.7433015281251, 742.0870816175617]
+
+[stages.targets]
+config_digest = "d66ed4bd7800ca3b913d6ee48241924095473ee85c1a901fc7b3a4add24f7508"
+status = "done"
+targets = 2
+wall_s = 7235.187950849533
+stage_digest = "410b79be1bdf848106399fcd81a3238aafbabf24b940e12be7ee223a30dd49a5"
+solved = 1
+finished = "1791733589"
+peak_rss_gib = 115.81243515014648
+
+[stages.basis]
+config_digest = "d66ed4bd7800ca3b913d6ee48241924095473ee85c1a901fc7b3a4add24f7508"
+sha256 = "1c502da9c71827746a4a3783976461554b0010bfabdd373b5dc812e5cecd8cb5"
+status = "done"
+segment_checkpoint = "/nfs/work/researcher/Zhou_v0.0.3_so5n11_epyc64_gstar_20260924/checkpoints/n11_gstar_k40/segment_spaces.ckpt"
+wall_s = 0.008655071258544922
+finished = "1791725320"
+peak_rss_gib = 0.6727294921875
+
+[stages.spectrum]
+max_C2_residual = 8.082070697542676e-10
+config_digest = "d66ed4bd7800ca3b913d6ee48241924095473ee85c1a901fc7b3a4add24f7508"
+states = 220
+status = "done"
+wall_s = 648.4070160388947
+finished = "1791726354"
+peak_rss_gib = 24.80377960205078
+residency = "all"
+max_H_residual = 4.457112032281361e-10
+stage_digest = "1c5c069335b9f02afde23f23f4c9566321ef92dff0491f18a027381f70ac1e48"
+concurrency = 1
+
+[stages.ope]
+config_digest = "d66ed4bd7800ca3b913d6ee48241924095473ee85c1a901fc7b3a4add24f7508"
+status = "done"
+wall_s = 20.052926063537598
+stage_digest = "7303f9ffb1f4e01a0024c09378d29764ada548d87343f90b57b2a517dbe1803f"
+finished = "1791733954"
+peak_rss_gib = 115.81243515014648
+
+    [stages.ope.edges]
+    g = 0.9753477137817606
+    density_normalization = 0.2535043845542824
+    interpretation = "raw finite-N estimates; no continuum extrapolation; not certified CFT OPE data"
+    N = 11
+    tower_rows = 325
+    radius_squared = 11

@@ -1,0 +1,24 @@
+{
+  "id": "routeA-comm8-v1",
+  "parent": "finite_block_commutator_v1",
+  "baseline_sources": {
+    "p03.sha256": "82317b4c02ff81790d26649302a619ffc230415bc814f90c6bcf1852b712ec77",
+    "p08.sha256": "eeab4c17026b40cbb7c530abe4564039b18f99a389141bc6a2a6c54f2acd504f"
+  },
+  "model": "SO5-contact-v2, half filled N=5 g=1 trial up0 down1; V0,V2,V4. dt=0.04, h=8, j=0..11.",
+  "geometry": "X_k = T^k O T^(L/2-k)|trial> / ||T^(L/2)|trial>||. R_uv = X_(j+8u)^dagger X_(j+8v), [late,early]. Each pair a=100-j-8v, b=100+j+8u for L=200. Preserve all one-point means, R00,R01,R10,R11 and ordered entries.",
+  "estimators": {
+    "F0": "R00 - late0 outer one0",
+    "D1": "R00 - (R01+R10)/2, no VEV correction",
+    "D2": "(X_j-X_(j+8))^dagger (X_j-X_(j+8)), no VEV correction. Field evaluation by R00-R01-R10+R11."
+  },
+  "stages": [
+    "N=2,3 L=40 both continuous and discrete using independent dense full Fock insertion versus split midpoint. Check all j and u,v. Require max abs error <=1e-9, no filtering.",
+    "N=5 continuum L=200,300 and discrete L=200. Full four-term and reflection identities, Hermitian/positive to 1e-9 absolute, compare F0 all twelve points to sealed c within 1e-9. Read j only from original curve files. Name a,b,c as in p03.",
+    "Submit only D2.real and j.real to p08/blind2. Seal predictions before reviewer. p03/compare/ed_gate.py unchanged. No truth or prediction values to developer.",
+    "Fixed-field replay chain=0 measurement=144 only. SHA and old central raw rows and independent exterior-power Fock insertion of all four terms. Relative envelope max(abs(x-y)/max(1,abs(x),abs(y))) < 2e-8. No new random fields or trajectories.",
+    "After reviewer releases only, reuse this row plus chains 1..63, same index, same tests against stored baseline for every row. No failure exclusions or reselection. Unshifted only."
+  ],
+  "mc_metric": "64-chain pooled bridge ratios. Recompute all ratios and connected F0 inside each leave-one-chain-out replica. Real symmetric V2,V4 block. Primary 5-point unweighted sum j=4..8, side j=2..6 and j=6..10. Frobenius signal-to-noise = norm(sum C)/sqrt(sum jackknife variances of entries); include V2,V4 diagonals and errors. Supplement with common per-replica normalization by sqrt(F0_ii(0) F0_jj(0)) if diagonal positive. Diagnostics only.",
+  "failure": "Keep failed attempts, stop expansion and diagnose; unchanged thresholds and selection."
+}

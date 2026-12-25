@@ -1,0 +1,11 @@
+{
+  "problem": "so5_mirror_5g1_v1_sparse",
+  "base_commit": "a8e11d163d48d2e220a0d58090a6b74b4ef5b6e1",
+  "allowed_n": [5],
+  "physics": "SO5-contact-v2, N=5 g=1. Same normal-ordered H as the locked reference. No shift or Casimir penalty.",
+  "solver": "FuzzifiED OpMat Float64 symmetric, KrylovKit eigsolve :SR Hermitian Lanczos, 8 lowest per sector, krylovdim <=36, residual tolerance 5e-12. One CPU thread.",
+  "sectors": "M=0, candidate singlets q=00 W1=W2=X=Ry=+, both PH signs. Lowest block must have ground and isolated first excited singlet. J checked at ground PH, Ry=-, q=00 with opposite W signs and q=11 X=+. Physical J selected at q=11.",
+  "verification": "Lift to unreduced weight basis, H residual <1e-9, L2 and C2 residuals <5e-8, PH/W/X/Ry residuals <1e-11. Three J copies agree <1e-10. No unresolved target multiplets.",
+  "seeds": "Xoshiro base 20261221 plus channel offsets 0 to 4 for cold and prewarm. Add 100 for hot validation.",
+  "blind": "Hash-lock both prediction files before comparison against full neutral 2420-level TSV, SHA256 da15cc72a04f94d9a05c5de123799b4ae8f25ed1d922eeec90a8e7786f957110. All E0 S J Delta absolute errors <1e-10, 1e-11 diagnostic only. Output flags, residuals, timing, and memory only. No manual access to energy labels. Preserve any failed attempts; repair only diagnosed issues."
+}

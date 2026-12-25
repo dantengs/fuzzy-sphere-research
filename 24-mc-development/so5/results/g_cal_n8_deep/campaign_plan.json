@@ -1,0 +1,5501 @@
+{
+  "schema": 1,
+  "suite": "ed_g_cal_n8_deep",
+  "preset": "calibration",
+  "ed_policy": "references opened only after tuning freezes",
+  "sampled_table": [
+    {
+      "task": {
+        "task_id": "N08_g078_dt04",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.78,
+        "theta": 7.68,
+        "slices": 192,
+        "dt": 0.04,
+        "min_buffer": 71,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026120410,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.6477196562015985,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 1,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "e86ca35d6cb5ed4977799eea4eb694d6bbacef81533097a9f9f2066e849e8438",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026120410
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027120413
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g078_dt02",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.78,
+        "theta": 7.68,
+        "slices": 384,
+        "dt": 0.02,
+        "min_buffer": 142,
+        "correlator_tau_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38,
+          40,
+          42
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026130417,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.7702728236820574,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 2,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "7bdd171e82a838b60d861ef334b1bf2edc9bfe22e9cfa7c60e42fa1b96d0292e",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026130417
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027130420
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g084_dt04",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.84,
+        "theta": 7.68,
+        "slices": 192,
+        "dt": 0.04,
+        "min_buffer": 71,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026140424,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.6477196562015985,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 1,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "70c881446159d47b618ded03c9d2be947ca1aa0207ddfd8076adcf53e37a11ef",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026140424
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027140427
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g084_dt02",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.84,
+        "theta": 7.68,
+        "slices": 384,
+        "dt": 0.02,
+        "min_buffer": 142,
+        "correlator_tau_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38,
+          40,
+          42
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026150431,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.7702728236820574,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 2,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "fe4ed7077dbaa20de35caeb22783f46ab00c6962eb641a173db4dc53b4c76f9f",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026150431
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027150434
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g090_dt04",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.9,
+        "theta": 7.68,
+        "slices": 192,
+        "dt": 0.04,
+        "min_buffer": 71,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026160438,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.6477196562015985,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 1,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "be5933e3de90a649ecfe1675719e71e627fcadf8d44a39e1997bee1b25834716",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026160438
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027160441
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g090_dt02",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.9,
+        "theta": 7.68,
+        "slices": 384,
+        "dt": 0.02,
+        "min_buffer": 142,
+        "correlator_tau_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38,
+          40,
+          42
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026170445,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.7702728236820574,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 2,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "9959bce67aea64b80cb100334895d8fad60c173d5664c59bf4e6e400c477c3be",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026170445
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027170448
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g096_dt04",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.96,
+        "theta": 7.68,
+        "slices": 192,
+        "dt": 0.04,
+        "min_buffer": 71,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026180452,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.6477196562015985,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 1,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "149686b0d0a4ee104be75ed51678eac756b6e74daa4f31b61c9940923028b9fa",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026180452
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027180455
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g096_dt02",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 0.96,
+        "theta": 7.68,
+        "slices": 384,
+        "dt": 0.02,
+        "min_buffer": 142,
+        "correlator_tau_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38,
+          40,
+          42
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026190459,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.7702728236820574,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 2,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "0944fa7ec5221a9215af1465ba658978e3d0f4482855985ab3a85d8a97992f24",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026190459
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027190462
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g104_dt04",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 1.04,
+        "theta": 7.68,
+        "slices": 192,
+        "dt": 0.04,
+        "min_buffer": 71,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026200466,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.6477196562015985,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 1,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "2497081dd4ed35dc0370f2b91a7ec2aa7d8b9a5d9a625e85d512faef9e3977ff",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026200466
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027200469
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    },
+    {
+      "task": {
+        "task_id": "N08_g104_dt02",
+        "suite": "ed_g_cal_n8_deep",
+        "n": 8,
+        "g": 1.04,
+        "theta": 7.68,
+        "slices": 384,
+        "dt": 0.02,
+        "min_buffer": 142,
+        "correlator_tau_steps": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34,
+          36,
+          38,
+          40,
+          42
+        ],
+        "workers": 192,
+        "chains": 1920,
+        "warmup": 250,
+        "sweeps": 1200,
+        "batch_sweeps": 300,
+        "seed": 2026210473,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "cpp",
+        "step": 0.7702728236820574,
+        "bridge_weight": 0.25,
+        "measure_every": 1,
+        "n_anchors": 8,
+        "anchor_grid_step": 2,
+        "avg_spatial": true,
+        "angular": false,
+        "multipoles": true,
+        "auto_tune_step": true,
+        "bridge_theta0": 0.9,
+        "operator_preset": "calibration",
+        "operator_additions": []
+      },
+      "operators": [
+        {
+          "type": "SpinFlip1Body",
+          "name": "phi_perp",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "phi_para",
+          "L": 0,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dphi",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "Diag1Body",
+          "name": "dphi_para",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "spin_sign": -1,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "ddphi",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "current_J",
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinFlip1Body",
+          "name": "dJ",
+          "L": 2,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "tensor_T",
+          "rank": 2,
+          "scale": 2.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dT",
+          "rank": 2,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": true
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t3",
+          "rank": 3,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt3",
+          "rank": 3,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingPure",
+          "name": "t4",
+          "rank": 4,
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "SpinRaisingInserted",
+          "name": "dt4",
+          "rank": 4,
+          "L": 1,
+          "valley": {
+            "real": [
+              [
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                -1.0
+              ]
+            ],
+            "imag": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ]
+          },
+          "scale": 1.0,
+          "component": "real",
+          "avg_spatial": null,
+          "legacy": false
+        },
+        {
+          "type": "PairSingletBlock",
+          "name": "singlet_S"
+        },
+        {
+          "type": "PairStress",
+          "name": "stress_Tmn"
+        },
+        {
+          "type": "PairStressGEVP",
+          "name": "stress_Tmn_gevp",
+          "avg_spatial": true,
+          "M": null,
+          "component": "real",
+          "convention_version": "pair-stress-cg-v1"
+        }
+      ],
+      "fingerprint": "510e510bcfe76fbb6db1faf755fdb5ab2d5be872455f33e04445bc6282451e68",
+      "sampling": [
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 0,
+          "seeds": [
+            2026210473
+          ],
+          "chains": [
+            960
+          ]
+        },
+        {
+          "mode": "shard",
+          "shard_count": 2,
+          "shard_index": 1,
+          "seeds": [
+            2027210476
+          ],
+          "chains": [
+            960
+          ]
+        }
+      ],
+      "geometry": {
+        "physical_lags": [
+          0.0,
+          0.04,
+          0.08,
+          0.12,
+          0.16,
+          0.2,
+          0.24,
+          0.28,
+          0.32,
+          0.36,
+          0.4,
+          0.44,
+          0.48,
+          0.52,
+          0.56,
+          0.6,
+          0.64,
+          0.68,
+          0.72,
+          0.76,
+          0.8,
+          0.84
+        ],
+        "pair_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "minimum_actual_exterior_tau": 3.2800000000000002
+      }
+    }
+  ],
+  "production_commands": [
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g078_dt04",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g078_dt04",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g078_dt02",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g078_dt02",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g084_dt04",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g084_dt04",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g084_dt02",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g084_dt02",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g090_dt04",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g090_dt04",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g090_dt02",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g090_dt02",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g096_dt04",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g096_dt04",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g096_dt02",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g096_dt02",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g104_dt04",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g104_dt04",
+      "--shard-index",
+      "1"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g104_dt02",
+      "--shard-index",
+      "0"
+    ],
+    [
+      "sbatch",
+      "cluster/epyc9755_g_cal.sbatch",
+      "--suite",
+      "ed_g_cal_n8_deep",
+      "--preset",
+      "calibration",
+      "--workers",
+      "192",
+      "--chains",
+      "1920",
+      "--warmup",
+      "250",
+      "--sweeps",
+      "1200",
+      "--batch-sweeps",
+      "300",
+      "--measure-every",
+      "1",
+      "--n-anchors",
+      "8",
+      "--shard-count",
+      "2",
+      "--out-dir",
+      "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+      "--only-task",
+      "N08_g104_dt02",
+      "--shard-index",
+      "1"
+    ]
+  ],
+  "merge_analysis_command": [
+    "sbatch",
+    "--dependency=afterok:<production-job-ids>",
+    "cluster/merge_g_cal.sbatch",
+    "--suite",
+    "ed_g_cal_n8_deep",
+    "--preset",
+    "calibration",
+    "--workers",
+    "192",
+    "--chains",
+    "1920",
+    "--warmup",
+    "250",
+    "--sweeps",
+    "1200",
+    "--batch-sweeps",
+    "300",
+    "--measure-every",
+    "1",
+    "--n-anchors",
+    "8",
+    "--shard-count",
+    "2",
+    "--out-dir",
+    "/scratch/researcher/DQCP_PQMC_20261203_g_cal/campaigns/g_cal_n8_deep",
+    "--ed-reference",
+    "results/tcc_reference/tcc_unified_N5_12.json",
+    "--ed-reference",
+    "results/tcc_reference/tcc_higher_order_N5_12.json"
+  ]
+}

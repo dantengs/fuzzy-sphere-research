@@ -1,0 +1,20 @@
+{
+  "task": "even_scalar_v1_N7_fuzz",
+  "source_parent_sha256": "e2b14fac042fc7ad7f1f284bf24994b52dd85eeb989d6e125288fa0b27bf8ff4",
+  "even_plan_sha256": "6b0e70f8555d087f334d96d9e1f42e398e6be68b830129f9e71150edda24f710",
+  "outputs": "even7_fuzz/r1/<SLURM_JOB_ID>/start1.sealed.json and start2.sealed.json. Use start1 as primary. Retain and verify all sealed data through sealed.sha256.",
+  "base_commit": "a8e11d163d48d2e220a0d58090a6b74b4ef5b6e1",
+  "stages": ["N=5 sparse replay against complete neutral spectrum", "N=7 g=1 spectral baseline, ONLY after N=5 pass and written coordinating reviewer release under even_plan.json"],
+  "Hamiltonian": "SO5-contact-v2, V0=1. H=2 sum_{f<h,t} A_fh^dagger A_fh - (A03+A12)^dagger (A03+A12) summed over t. Half filling, m=-s..s, ordered package flavours 0,1,3,2. No shift or penalty.",
+  "labels": {
+    "E0": "lowest total energy across the two PH signs at Lz=0, q=(0,0), W1=W2=X=Ry=+, required unique L2=0 C2=0 scalar. Ground scalar assumption in target symmetry sectors, not a global lower bound.",
+    "S": "E_S-E0, next L2=0 C2=0 singlet at M=0, PH relative to ground +",
+    "J": "E_J-E0, first L2=2 C2=3 adjoint at M=0, q=(1,1) physical spin raising component, X=+, Ry=-, PH relative to ground +",
+    "Delta": "2*S/J",
+    "PH": "same orbital m, package swap (1 3)(2 4), signs --++; no orbital rotation"
+  },
+  "algorithm": "FuzzifiED 2.0.1 Float64 triangular sparse OpMat, KrylovKit 0.10.4 BlockLanczos with Hermitian H, no dense H. Two independent initial blocks, width 4 each, Xoshiro seeds 20261221+channel and 20261321+channel; channel 0 negative scalar, 1 positive scalar, 2 raising. 8 Ritz pairs, krylovdim 64, tol 5e-12, qr_tol 1e-13.",
+  "gates": "Retain entire target energy and joint symmetry subspaces. Reject touched upper boundary, cluster width >=4, unresolved separation <=1e-7 outside 1e-9 cluster, rank ambiguity, failed convergence, nonorthogonality, cross-start energy or singular overlap defect >=1e-10. Check each selected vector in the original weight basis: H residual <1e-9, L2 C2 <5e-8, discrete symmetries <1e-11. N=5 both predictions compare each label with locked complete reference at absolute tolerance 1e-10. No tolerance tuning or dropping failed runs.",
+  "isolation": "All energies, vectors, and quantum labels sealed. No person or agent may inspect values without the coordinating reviewer's authorization. No spectrum transmission to any other solver. Only process metadata, residuals and pass flags may be inspected.",
+  "resources": "epyc7j13-256-[0-2] only, four physical cores, OMP=4, Julia and BLAS=1. Time includes new model, basis, sparse matrices, both starts and full-weight residuals. Separate process wall and RSS via timed.py."
+}

@@ -1,0 +1,28 @@
+--- original/dqcp_v2/stabilization.py
++++ checked/dqcp_v2/stabilization.py
+@@ -93,11 +93,24 @@
+ 
+ def _validate_dd_cuts(density, logs, n_occupied, max_residual, chain):
+     """Validate the actual rounded matrices used by Wick contractions."""
++    from ._dd_linalg import dd_matmul
++
+     if not np.isfinite(density).all() or not np.isfinite(logs).all():
+         raise UnresolvedNumerics(f"DD cut result nonfinite on batch chain {chain}")
+     norm = np.linalg.norm(density, axis=(-2, -1))
+     error = np.linalg.norm(density @ density - density, axis=(-2, -1))
+-    residual = float(np.max(error / np.maximum(norm, 1.0)))
++    scale = np.maximum(norm, 1.0)
++    # Oblique D can have ||D|| >> 1. Binary64 multiplication then introduces
++    # O(n eps ||D||^2) error in D^2 even when D itself is accurate. Recheck
++    # borderline cuts in DD, using exactly the rounded D and the same gate.
++    roundoff = (4 * density.shape[-1] + 2) * np.finfo(float).eps * scale
++    for cut in np.flatnonzero(error / scale + roundoff >= max_residual):
++        re = np.ascontiguousarray(density[cut].real)
++        im = np.ascontiguousarray(density[cut].imag)
++        zero = np.zeros_like(re)
++        rh, rl, ih, il = dd_matmul(re, zero, im, zero, re, zero, im, zero)
++        error[cut] = np.linalg.norm(((rh - re) + rl) + 1j * ((ih - im) + il))
++    residual = float(np.max(error / scale))
+     spread = float(np.ptp(logs))
+     if not np.isfinite(residual) or residual > max_residual:
+         raise UnresolvedNumerics(f"DD projector residual {residual:.4g} on batch chain {chain}")

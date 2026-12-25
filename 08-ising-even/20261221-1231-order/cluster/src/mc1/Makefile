@@ -1,0 +1,8 @@
+CXX ?= g++
+CXXFLAGS := -std=c++17 -O3 -fPIC -shared -fno-fast-math -ffp-contract=off
+
+.PHONY: all
+all: even.so jack.so
+
+%.so: %.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@

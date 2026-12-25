@@ -1,0 +1,432 @@
+--- a/cluster/run_cpp_bracket_spectroscopy.py
++++ b/cluster/run_cpp_bracket_spectroscopy.py
+@@ -283,12 +283,13 @@
+             results.append(r)
+         except Exception as exc:
+             failures.append({"task_id": tid, "error": str(exc), "status": hr.failure_kind(exc)})
+-        # Every production task/shard owns its own manifest; no shared writer races.
+-        tag = f"_s{a.shard_index}of{a.shard_count}" if a.shard_index is not None else ""
+-        hr.atomic_json(a.out_dir/("bracket_manifest_"+tid+tag+".json"), {
+-            "frozen_fss_source": source, "task": t, "fingerprint": hr.fingerprint(t, payloads[tid]),
+-            "completed": tid in {r["task_id"] for r in results},
+-            "failures": [f for f in failures if f["task_id"] == tid], "invocation": invocation})
++        if not (a.analyze or a.merge_shards):
++            # Every production task/shard owns its own manifest; no shared writer races.
++            tag = f"_s{a.shard_index}of{a.shard_count}" if a.shard_index is not None else ""
++            hr.atomic_json(a.out_dir/("bracket_manifest_"+tid+tag+".json"), {
++                "frozen_fss_source": source, "task": t, "fingerprint": hr.fingerprint(t, payloads[tid]),
++                "completed": tid in {r["task_id"] for r in results},
++                "failures": [f for f in failures if f["task_id"] == tid], "invocation": invocation})
+     if a.analyze and not failures:
+         from cluster.bracket_spectroscopy_analysis import analyze_spectroscopy
+         groups = {}
+@@ -298,6 +299,13 @@
+         for (prop, dt), rows in groups.items():
+             report = analyze_spectroscopy(rows, source, anisotropy_threshold=a.anisotropy_threshold)
+             hr.atomic_json(a.out_dir/f"bracket_spectroscopy_frozen_{prop}_dt{dt:.6g}.json", report)
++    for mode, enabled in (("analysis", a.analyze), ("merge", a.merge_shards)):
++        if enabled:
++            hr.atomic_json(a.out_dir/("bracket_"+mode+"_manifest.json"), {
++                "schema": 1, "frozen_fss_source": source, "invocation": invocation,
++                "tasks": [{"task_id": t["task_id"],
++                           "fingerprint": hr.fingerprint(t, payloads[t["task_id"]])} for t in tasks],
++                "completed": [r["task_id"] for r in results], "failures": failures})
+     return int(bool(failures))
+ 
+ 
+--- a/cluster/submit_bracket_spec_epyc9755.sh
++++ b/cluster/submit_bracket_spec_epyc9755.sh
+@@ -40,12 +40,16 @@
+ DRY_RUN="${DRY_RUN:-0}"
+ [[ "${DRY_RUN}" == 0 || "${DRY_RUN}" == 1 ]] || { echo 'ERROR: DRY_RUN must be 0 or 1' >&2; exit 1; }
+ mkdir -p "${OUT}/logs"
++SHARD_ARGS=(--shard-count "${PQMC_BRACKET_SHARDS:-1}")
++for arg in "$@"; do
++    case "$arg" in --shard-count|--shard-count=*) SHARD_ARGS=(); break;; esac
++done
+ COMMON=(--suite "${SUITE}" --frozen-fss "${FROZEN}" --out-dir "${OUT}"
+     --workers "${WORKERS}" --chains "${CHAINS}"
+     --warmup "${PQMC_BRACKET_WARMUP:-250}" --sweeps "${PQMC_BRACKET_SWEEPS:-800}"
+     --batch-sweeps "${PQMC_BRACKET_BATCH_SWEEPS:-50}"
+     --c-theta "${PQMC_BRACKET_C_THETA:-2.6}" --dt "${PQMC_BRACKET_DT:-0.04}"
+-    --shard-count 1 "$@")
++    "${SHARD_ARGS[@]}" "$@")
+ "${PYTHON}" cluster/run_cpp_bracket_spectroscopy.py "${COMMON[@]}" --write-plan "${OUT}/campaign_plan.json"
+ # Use the exact plan argv, including optional shard selectors. Sort longest jobs
+ # first using descending N. No shell evaluation of task IDs or generated argv.
+--- a/cluster/test_bracket_runner.py
++++ b/cluster/test_bracket_runner.py
+@@ -115,6 +115,36 @@
+             runner.load_campaign_result(cfg, payload, Path(tmp)/(cfg["task_id"]+".json"), 2)
+             with self.assertRaises(ValueError):
+                 runner.load_campaign_result(cfg, payload, Path(tmp)/(cfg["task_id"]+".json"), 1)
++
++    def test_analysis_and_merge_preserve_production_manifests(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp)
++            args = ['--suite', 'bracket_smoke', '--couplings', '.9', '1', '1.1',
++                    '--allow-manual-couplings', '--out-dir', tmp, '--only-n', '4',
++                    '--only-branch', 'center']
++            def fake(task, *unused):
++                return {'task_id': task['task_id'], 'provenance': {'task': task}}
++            with patch.object(hr, 'run_task', side_effect=fake):
++                self.assertEqual(runner.main(args), 0)
++            production = {p.name: p.read_bytes() for p in root.glob('bracket_manifest_*.json')}
++            self.assertEqual(len(production), 1)
++            for modes in (['--analyze'], ['--merge-shards'], ['--merge-shards', '--analyze']):
++                with patch.object(hr, 'merge_task', side_effect=fake), \
++                     patch.object(runner, 'load_campaign_result', side_effect=fake), \
++                     patch('cluster.bracket_spectroscopy_analysis.analyze_spectroscopy', return_value={}):
++                    self.assertEqual(runner.main(args+modes), 0)
++                self.assertEqual(production, {p.name: p.read_bytes() for p in root.glob('bracket_manifest_*.json')})
++                for flag in modes:
++                    mode = 'analysis' if flag == '--analyze' else 'merge'
++                    summary = json.loads((root/('bracket_'+mode+'_manifest.json')).read_text())
++                    self.assertEqual(len(summary['completed']), 1)
++                    self.assertEqual(summary['failures'], [])
++            with patch.object(runner, 'load_campaign_result', side_effect=FileNotFoundError('missing result')):
++                self.assertEqual(runner.main(args+['--analyze']), 1)
++            summary = json.loads((root/'bracket_analysis_manifest.json').read_text())
++            self.assertEqual(summary['completed'], [])
++            self.assertEqual(len(summary['failures']), 1)
++            self.assertEqual(production, {p.name: p.read_bytes() for p in root.glob('bracket_manifest_*.json')})
+ 
+     def test_suite_defaults_and_exact_time_pairs(self):
+         for suite, (sizes, preset) in runner.SUITES.items():
+@@ -254,6 +284,24 @@
+             self.assertEqual(receipt["analysis_job"]["dependency"], "afterok:"+":".join(j["job_id"] for j in jobs))
+             self.assertEqual(receipt["analysis_job"]["command"].count("--workers"), 1)
+             self.assertTrue((out/"submission_commands.sh").exists())
++            # Environment defaults and either explicit spelling produce exactly
++            # one shard-count argument in production and afterok analysis.
++            for index, (flags, default_shards, expected) in enumerate([
++                    ([], '2', 2), (['--shard-count', '2'], '1', 2),
++                    (['--shard-count=2'], '1', 2), (['--shard-count=1'], '2', 1)]):
++                directory = 'shard_case_'+str(index)
++                sharded_env = dict(env, PQMC_BRACKET_SHARDS=default_shards)
++                result = subprocess.run([bash_binary(), str(work/'cluster/submit_bracket_spec_epyc9755.sh'),
++                    '--sizes', '4', '5', '--out-dir', directory, '--frozen-fss', frozen.as_posix()]+flags,
++                    env=sharded_env, text=True, encoding='utf-8', errors='replace', capture_output=True)
++                self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
++                receipt = json.loads((work/directory/'submission_receipt.json').read_text())
++                self.assertEqual(len(receipt['production_jobs']), 6*expected)
++                commands = [j['command'] for j in receipt['production_jobs']]+[receipt['analysis_job']['command']]
++                for command in commands:
++                    self.assertEqual(sum(arg.split('=', 1)[0] == '--shard-count' for arg in command), 1)
++                self.assertEqual('--merge-shards' in receipt['analysis_job']['command'], expected > 1)
++
+ 
+ 
+ if __name__ == "__main__":
+--- a/cluster/test_bracket_spectroscopy.py
++++ b/cluster/test_bracket_spectroscopy.py
+@@ -18,6 +18,37 @@
+ 
+ from cpp_cpu import operators as op
+ from cluster import run_cpp_high_rank_spectrum as hr
++
++
++def assert_measured_covariances(test, result, require_gaps=False):
++    from cluster.bracket_spectroscopy_analysis import _point
++    corr = result['correlators']
++    test.assertIn('gap_covariance', corr)
++    test.assertIn('dimension_covariance', corr['self_calibrated'])
++    labels = corr['gap_covariance']['channels']
++    valid = [name for name, ch in corr['channels'].items() if ch.get('gap') is not None]
++    test.assertEqual(set(labels), set(valid))
++    if require_gaps:
++        test.assertTrue(labels)
++        test.assertTrue(corr['self_calibrated']['dimension_covariance']['channels'])
++    if labels:
++        np.testing.assert_allclose(np.diag(corr['gap_covariance']['matrix']),
++            [corr['channels'][name]['gap_se']**2 for name in labels], rtol=2e-13, atol=1e-30)
++        point = _point(result, [], {'gc_bracket': [.9, 1., 1.1]}, .01)
++        test.assertEqual(point['gap_covariance_status'], 'measured')
++    for ch in corr['channels'].values():
++        if 'eff_gap' not in ch:
++            continue
++        test.assertIn('eff_gap_covariance', ch)
++        cov = ch['eff_gap_covariance']
++        if cov['indices']:
++            np.testing.assert_allclose(np.diag(cov['matrix']),
++                [ch['eff_gap_se'][i]**2 for i in cov['indices']], rtol=2e-13, atol=1e-30)
++    dims = corr['self_calibrated']['dimensions']
++    cov = corr['self_calibrated']['dimension_covariance']
++    if cov['channels']:
++        np.testing.assert_allclose(np.diag(cov['matrix']),
++            [dims[name]['Delta_se']**2 for name in cov['channels']], rtol=2e-13, atol=1e-30)
+ 
+ 
+ class BracketIntegrationTests(unittest.TestCase):
+@@ -69,6 +100,58 @@
+         fss['fss_chain_means']['s_para'] = [[float('nan')]*4]*7
+         self.assertEqual(diag, _fss_projection_diagnostics(fss))
+ 
++    def test_measured_chain_covariances_opt_in_and_plan_renaming(self):
++        from dataclasses import replace
++        from so5_sphere_qmc.correlators import summarize_correlators
++        from cpp_cpu.wrapper import summarize_plan_correlators
++        rng = np.random.default_rng(921)
++        taus = np.arange(21)*.04
++        specs = op.onebody_tower_operators(4)
++        curves = {x.name: np.exp(-(1.+i*.2+rng.normal(0, .003, 12))[:, None]*taus)
++                  for i, x in enumerate(specs)}
++        data = dict(n=4, theta=4., dt=.04, slices=100, taus=taus,
++                    singlet_labels=[], means_2pt=curves)
++        legacy = summarize_correlators(data)
++        self.assertEqual(legacy, summarize_correlators(data, calibration_diagnostics=False))
++        self.assertNotIn('gap_covariance', legacy)
++        self.assertNotIn('dimension_covariance', legacy['self_calibrated'])
++        self.assertTrue(all('eff_gap_covariance' not in ch for ch in legacy['channels'].values()))
++        for summary in (summarize_correlators(data, calibration_diagnostics=True),
++                        summarize_plan_correlators(data, specs, calibration_diagnostics=True)):
++            assert_measured_covariances(self, dict(n=4, g=1., theta=4., dt=.04,
++                correlators=summary, fss={'so5_rel_anisotropy': 0.}), require_gaps=True)
++        # Independent weighted delete-one log fits on the exported frozen
++        # windows verify cross-channel entries as well as the marginal errors.
++        weights = np.linspace(.4, 1.7, 12)
++        weighted = summarize_correlators(dict(data, chain_weights=weights), calibration_diagnostics=True)
++        cov = weighted['gap_covariance']
++        replicates = []
++        for deleted in range(len(weights)):
++            keep = np.arange(len(weights)) != deleted
++            row = []
++            for name in cov['channels']:
++                window = weighted['channels'][name]['fit_window_taus']
++                indices = [list(taus).index(t) for t in window]
++                curve = np.average(curves[name][keep], axis=0, weights=weights[keep])
++                row.append(-np.polyfit(taus[indices], np.log(curve[indices]), 1)[0])
++            replicates.append(row)
++        replicates = np.asarray(replicates)
++        scatter = replicates-replicates.mean(axis=0)
++        np.testing.assert_allclose(cov['matrix'], (11./12.)*scatter.T@scatter, rtol=2e-8, atol=1e-17)
++        # A reserved name with different physics is internally renamed, then
++        # restored in both covariance label lists without altering matrix order.
++        renamed_specs = [replace(x, scale=2.) if x.name == 'phi_perp' else x for x in specs]
++        renamed = summarize_plan_correlators(data, renamed_specs, calibration_diagnostics=True)
++        for cov in (renamed['gap_covariance'], renamed['self_calibrated']['dimension_covariance']):
++            self.assertIn('phi_perp', cov['channels'])
++            self.assertFalse(any(name.startswith('operator:') for name in cov['channels']))
++        assert_measured_covariances(self, dict(n=4, g=1., theta=4., dt=.04,
++            correlators=renamed), require_gaps=True)
++
++    def test_block_calibration_exports_measured_covariance_without_opt_in(self):
++        from cpp_cpu.test_stress_integration import synthetic
++        assert_measured_covariances(self, synthetic(.04), require_gaps=True)
++
+     def test_python_combined_midpoint_and_unequal_time(self):
+         from so5_sphere_qmc.parallel import run_parallel
+         result = run_parallel(n=2, g=.95, theta=.32, slices=8, warmup=1, sweeps=2,
+@@ -80,6 +163,7 @@
+         self.assertIn('current_J', result['correlators']['channels'])
+         self.assertEqual(result['correlators']['n_anchors'], 2)
+         self.assertNotIn('multipoles', result)
++        assert_measured_covariances(self, result)
+ 
+ 
+ @unittest.skipUnless(sys.platform.startswith('linux'), 'native C++ ELF library requires Linux/WSL')
+@@ -100,16 +184,21 @@
+                 resumed = run_parallel(**args, sweeps=4, checkpoint_dir=root/'checkpoint',
+                                        resume=True, shard_export_path=root/'a.gz')
+                 direct = run_parallel(**args, sweeps=4)
++                for result in (resumed, direct):
++                    assert_measured_covariances(self, result)
+                 self.assertEqual(resumed['fss_chain_means'], direct['fss_chain_means'])
+                 self.assertEqual(resumed['fss'], direct['fss'])
+                 for name in (x.name for x in specs):
+                     # Block summaries may expose a GEVP suffix as well.
+                     self.assertIn(name, direct['correlators']['channels'])
+-                    np.testing.assert_array_equal(resumed['correlators']['channels'][name]['C'],
+-                                                  direct['correlators']['channels'][name]['C'])
++                    key = 'C_matrix' if 'C_matrix' in direct['correlators']['channels'][name] else 'C'
++                    np.testing.assert_array_equal(resumed['correlators']['channels'][name][key],
++                                                  direct['correlators']['channels'][name][key])
+                 other = run_parallel(**dict(args, seed=902), sweeps=4, shard_export_path=root/'b.gz')
+                 merged = merge_shard_files([root/'a.gz', root/'b.gz'], operators=specs)
+                 reversed_merge = merge_shard_files([root/'b.gz', root/'a.gz'], operators=specs)
++                for result in (merged, reversed_merge):
++                    assert_measured_covariances(self, result)
+                 self.assertEqual(merged['chains'], 4)
+                 self.assertEqual(merged['fss_lmax'], 3)
+                 self.assertEqual(merged['propagator'], 'strang4')
+@@ -119,8 +208,9 @@
+                     weights = resumed['fss_chain_means']['weights']+other['fss_chain_means']['weights']
+                     np.testing.assert_allclose(merged['fss'][field], np.average(values, axis=0, weights=weights), atol=2e-14)
+                 for name in (x.name for x in specs):
+-                    np.testing.assert_allclose(merged['correlators']['channels'][name]['C'],
+-                                              reversed_merge['correlators']['channels'][name]['C'], atol=2e-13)
++                    key = 'C_matrix' if 'C_matrix' in merged['correlators']['channels'][name] else 'C'
++                    np.testing.assert_allclose(merged['correlators']['channels'][name][key],
++                                              reversed_merge['correlators']['channels'][name][key], atol=2e-13)
+ 
+     def test_native_smoke_campaign_analyze_and_shards(self):
+         from cluster import run_cpp_bracket_spectroscopy as runner
+--- a/cpp_cpu/wrapper.py
++++ b/cpp_cpu/wrapper.py
+@@ -902,12 +902,14 @@
+     return tuple(unpack_plan(raw[..., part, :], eng.plan, part != 0) for part in range(3))
+ 
+ 
+-def summarize_plan_correlators(data, specs, *, deterministic_weights=None):
++def summarize_plan_correlators(data, specs, *, deterministic_weights=None,
++                               calibration_diagnostics=False):
+     """Summarize the complete plan once, preserving reference calibration.
+ 
+     The first pair block uses the singlet GEVP path. Generic plugin arrays are
+     raw scalar component curves; array shape never implies a GEVP or VEV
+     subtraction. Names alone never confer built-in physics or calibration.
++    ``calibration_diagnostics`` enables joint jackknife exports for scalar plans.
+     """
+     from copy import deepcopy
+     from so5_sphere_qmc.correlators import summarize_correlators
+@@ -972,7 +974,8 @@
+             renamed['singlet_S'] = first.name
+     if not prepared['means_2pt']:
+         raise ValueError('cannot summarize an empty operator plan')
+-    result = summarize_correlators(prepared, deterministic_weights=deterministic_weights)
++    result = summarize_correlators(prepared, deterministic_weights=deterministic_weights,
++                                   calibration_diagnostics=calibration_diagnostics)
+     for internal, (parent, index) in plugin_components.items():
+         channel = result['channels'][internal]
+         channel['operator_name'] = parent
+@@ -988,7 +991,8 @@
+                 alternate[group] = dict(prepared[group])
+                 if op.name in data.get(group, {}):
+                     alternate[group]['singlet_S'] = data[group][op.name]
+-            source = summarize_correlators(alternate, deterministic_weights=deterministic_weights)
++            source = summarize_correlators(alternate, deterministic_weights=deterministic_weights,
++                                           calibration_diagnostics=calibration_diagnostics)
+         result['channels'][op.name] = deepcopy(source['channels']['singlet_S'])
+         dimensions = source['self_calibrated']['dimensions']
+         if 'singlet_S' in dimensions:
+@@ -998,4 +1002,8 @@
+         original = dict(mapping)
+         mapping.clear()
+         mapping.update((renamed.get(key, key), value) for key, value in original.items())
++    for covariance in (result.get("gap_covariance"),
++                       result.get("self_calibrated", {}).get("dimension_covariance")):
++        if covariance is not None:
++            covariance["channels"] = [renamed.get(key, key) for key in covariance["channels"]]
+     return result
+--- a/scripts/verify_bracket_spectroscopy.py
++++ b/scripts/verify_bracket_spectroscopy.py
+@@ -29,13 +29,23 @@
+     for module in modules:
+         suite.addTests(loader.loadTestsFromName(module))
+     excluded = []
+-    classes = ('cpp_cpu.test_operator_dsl.OperatorDSLTests', 'cpp_cpu.test_high_rank_runner.RunnerTests') if args.suite == 'all' else ()
++    classes = ('cpp_cpu.test_operator_dsl.OperatorDSLTests', 'cpp_cpu.test_high_rank_runner.RunnerTests',
++               'cpp_cpu.test_stress_integration.StressAnalysisIntegration',
++               'cpp_cpu.test_stress_wick.TensorCoefficientTests',
++               'cpp_cpu.test_stress_wick.StressWickTests',
++               'cpp_cpu.test_stress_ed.StressInteractingEDTests',
++               'cpp_cpu.test_high_rank_framework.HighRankFramework',
++               'cpp_cpu.test_high_rank_integration.HighRankIntegration') if args.suite == 'all' else ()
+     for cls in classes:
+         tests = loader.loadTestsFromName(cls)
+         for test in tests:
+             name = test._testMethodName
+             if not sys.platform.startswith('linux') and (name.startswith('test_native_') or
+-                    name == 'test_projected_ed_and_real_richardson_energy'):
++                    name == 'test_projected_ed_and_real_richardson_energy' or
++                    cls in ('cpp_cpu.test_stress_wick.StressWickTests',
++                            'cpp_cpu.test_stress_ed.StressInteractingEDTests',
++                            'cpp_cpu.test_high_rank_framework.HighRankFramework',
++                            'cpp_cpu.test_high_rank_integration.HighRankIntegration')):
+                 excluded.append(test.id())
+             else:
+                 suite.addTest(test)
+--- a/so5_sphere_qmc/correlators.py
++++ b/so5_sphere_qmc/correlators.py
+@@ -1507,8 +1507,14 @@
+         "gap": fit_g, "gap_se": fit_g_se, "j_gaps": j_g_out,
+     }
+ 
+-def summarize_correlators(merged_chain_data, *, fit_tau_min=0.05, deterministic_weights=None):
+-    """Summarize all 9 channels, extract effective decay rates, amplitudes (A_phi), GEVP, and Delta."""
++def summarize_correlators(merged_chain_data, *, fit_tau_min=0.05, deterministic_weights=None,
++                          calibration_diagnostics=False):
++    """Summarize channels, decay rates, amplitudes, GEVP, and dimensions.
++
++    ``calibration_diagnostics`` opts scalar-only plans into the same deep-lag
++    diagnostics and joint chain-jackknife covariances as stress GEVP plans.
++    The default preserves the legacy scalar-only summary and fit windows.
++    """
+     taus = np.asarray(merged_chain_data["taus"], dtype=float)
+     if taus.ndim != 1 or len(taus) == 0 or not np.all(np.isfinite(taus)):
+         raise ValueError("taus must be a non-empty finite 1D sequence")
+@@ -1688,7 +1694,7 @@
+ 
+     blocks = {key: meta for key, meta in merged_chain_data.get("block_metadata", {}).items()
+               if meta.get("kind") == "PairStressGEVP" and key in m2 and meta.get("component") == "real"}
+-    calibration = bool(blocks)
++    calibration = bool(blocks) or bool(calibration_diagnostics)
+ 
+     def fit_gevp(t, full, loo):
+         return _run_gevp(t, full, loo, fit_tau_min=fit_tau_min, calibration=calibration)
+@@ -2126,6 +2132,10 @@
+         "legacy_anchor_avg_vev_warning": bool(legacy_vev_warning),
+         "A_phi": a_phi_val,
+         "A_phi_se": a_phi_se,
++        **({"gap_covariance": _jk_covariance(
++            {k: v[1] for k, v in gap_jackknives.items()
++             if k in channels_summary and channels_summary[k].get("gap") is not None},
++            "channels")} if calibration else {}),
+         "channels": channels_summary,
+         "self_calibrated": self_calibrated,
+     }
+--- a/so5_sphere_qmc/parallel.py
++++ b/so5_sphere_qmc/parallel.py
+@@ -1724,11 +1724,13 @@
+         }
+         weights_are_fixed = float(bridge_weight) == 0.0
+         if operator_specs is None:
+-            result["correlators"] = summarize_correlators(merged_corr, deterministic_weights=weights_are_fixed)
++            result["correlators"] = summarize_correlators(merged_corr, deterministic_weights=weights_are_fixed,
++                                                     calibration_diagnostics=(fss_lmax is not None))
+         else:
+             from cpp_cpu.wrapper import summarize_plan_correlators
+             result["correlators"] = summarize_plan_correlators(
+                 merged_corr, operator_specs, deterministic_weights=weights_are_fixed,
++                calibration_diagnostics=(fss_lmax is not None),
+             )
+ 
+     merged_timer = PhaseTimer()
+--- a/STRANG4_FSS_IMPLEMENTATION.md
++++ b/STRANG4_FSS_IMPLEMENTATION.md
+@@ -129,7 +129,7 @@
+ 
+ Frozen FSS files are validated and their path, SHA-256, summary and branch are fingerprinted in task provenance. Explicit manual brackets are restricted to smoke or a documented `--local-test-reason`; the production submitter rejects manual/ED modes. Unsharded, checkpoint/resumed and shard/merge paths reuse the existing raw-chain machinery. Per-task/per-shard manifests avoid shared-file writes. Plans pin workers even when the CLI default is used. Submission scripts use 256 cores/240G, descending-N order and one strict afterok dependency covering every production job; analysis uses four cores/32G and preserves sampling workers. Metadata goes to stderr. No jobs were submitted during implementation.
+ 
+-The analyzer reuses existing gap, tail and Theta diagnostics and requires the midpoint anisotropy gate. It reports alpha_J=E_J/2, descendant GLS alpha_eff, r=alpha_eff/alpha_J, both dimension normalizations, post-hoc stress checks, 1/sqrt(N) fits, adjacent shifts, branch flow classifications, coupling curvature and calibration uncertainty at each N and infinity. Existing alpha_qmc=2/E_J is a time scale, the inverse of the new alpha_J. Shared-parent and current-normalization covariance are included. A complete valid gap covariance matrix is used when supplied; missing/incomplete covariance falls back to a diagonal fit model with conservative gradient-based error bounds, explicitly flagged. Production correlator summaries do not currently export a complete gap covariance matrix by default. Chi-square under the fallback is a working-model diagnostic. Unresolved slopes take precedence over nominal opposite signs; convergence is not a fixed-point certificate. ED files are opened only in explicit `--ed-reference ... --frozen-spec ...` mode after strict freeze checks, with both normalization comparisons kept separate.
++The analyzer reuses existing gap, tail and Theta diagnostics and requires the midpoint anisotropy gate. It reports alpha_J=E_J/2, descendant GLS alpha_eff, r=alpha_eff/alpha_J, both dimension normalizations, post-hoc stress checks, 1/sqrt(N) fits, adjacent shifts, branch flow classifications, coupling curvature and calibration uncertainty at each N and infinity. Existing alpha_qmc=2/E_J is a time scale, the inverse of the new alpha_J. Shared-parent and current-normalization covariance are included. A complete valid gap covariance matrix is used when supplied; missing/incomplete covariance falls back to a diagonal fit model with conservative gradient-based error bounds, explicitly flagged. Combined FSS/unequal-time production summaries now enable `calibration_diagnostics` automatically and export measured delete-one-chain `gap_covariance`, per-channel `eff_gap_covariance`, and `self_calibrated.dimension_covariance`, including scalar-only tower plans and shard merges. Standalone scalar summaries retain the default `calibration_diagnostics=False`; stress GEVP block plans continue to enable calibration automatically. Covariance labels follow public operator aliases. Empty or invalid gap sets remain explicitly unavailable to the analyzer. Chi-square under the fallback is a working-model diagnostic. Unresolved slopes take precedence over nominal opposite signs; convergence is not a fixed-point certificate. ED files are opened only in explicit `--ed-reference ... --frozen-spec ...` mode after strict freeze checks, with both normalization comparisons kept separate.
+ 
+ Verification artifacts are in `results/bracket_spectroscopy/`:
+ 
+@@ -148,3 +148,26 @@
+ ```
+ 
+ The two new native tests exercise both presets with Strang/FSS/unequal-time measurements, exact checkpoint resume, pooled shard parity, smoke CLI analysis and runner shard merge. They are supplied for the requested WSL allocation-audit follow-up; native execution was not claimed on Windows. The previous 18-case MC benchmark was neither rerun nor modified.
++
++
++### Item 1b audit corrections (Turn 4)
++
++- Native checkpoint comparisons select `C_matrix` for matrix channels and `C` for scalar channels; resume remains exact, and reversed shard merges retain `atol=2e-13`.
++- Added keyword-only `calibration_diagnostics=False` to both correlator summary entrypoints. Combined FSS/unequal-time aggregation opts in for both Python and compiled plans, including checkpoint/resume and shard merges. Valid gap jackknives export a labeled measured `gap_covariance`; scalar-only towers also receive effective-gap and dimension covariance. Public alias renaming updates both channel covariance label lists. Legacy scalar summaries and fit windows remain unchanged with the default flag.
++- Analysis and merge now write `bracket_analysis_manifest.json` and `bracket_merge_manifest.json`; neither rewrites production per-task/per-shard manifests. The submitter uses `PQMC_BRACKET_SHARDS` (default 1) only when neither explicit shard-count spelling is present.
++- Tests verify covariance marginal errors, independent weighted leave-one-chain cross-channel fits, analyzer acceptance as `measured`, public aliases, legacy defaults, matrix block summaries, manifest preservation on success/failure, and dry-run shard-count precedence. Python/native combined integration tests check covariance presence and validate measured covariance whenever gaps are accepted.
++
++Turn 4 Windows verification (actual runtimes, `OPENBLAS_NUM_THREADS=1`):
++
++| Suite | Python 3.12.13 / NumPy 2.5.5 / SciPy 1.18.1 | Python 3.9.25 / NumPy 2.0.2 / SciPy 1.13.1 |
++| --- | --- | --- |
++| Focused bracket suite (39 tests) | 37 passed, 2 native skips | 37 passed, 2 native skips |
++| Broad regression suite (227 tests) | 223 passed, 4 skips | 222 passed, 4 skips, 1 existing FSS error |
++
++The four broad skips are two unavailable Torch modules and two native bracket tests. Another 23 Linux-only regression cases are explicitly excluded and named in the result JSON; this includes native stress/high-rank cases. All Windows-runnable stress, g_cal, high_rank, and bracket regressions passed on both runtimes. The existing SciPy 1.13.1 FSS `test_repeated_dataset_uncertainty_calibration` again raises `KeyError: 'gc'`; its prior seed-59 failed/boundary-fit diagnosis is documented above. Protected equal-time FSS source hashes remain unchanged. This is not a claim that the full Python 3.9 suite is green.
++
++Evidence: `results/bracket_spectroscopy/turn4_bracket_py312.json`, `turn4_bracket_py39.json`, `turn4_all_py312.json`, `turn4_all_py39.json`, and the exact incremental `turn4_changes.patch` / `turn4_changes.json`. No C++ source/ABI changes, native audit rerun, cluster submission, or slow MC benchmark rerun occurred in Turn 4. The user will run the WSL allocation audit:
++
++```bash
++OPENBLAS_NUM_THREADS=1 DQCP_AUDIT_NEW=1 python -m unittest cluster.test_bracket_spectroscopy -v
++```

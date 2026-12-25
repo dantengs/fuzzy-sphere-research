@@ -1,0 +1,36 @@
+Finite-N KK primary candidate audit
+
+Exact raw-index joins: 66596; unmatched: 0.
+Physical projected-mode parity bindings validated: 9885/9885.
+Main window: raw Delta <= 6.6, L <= 4; threshold .25.
+A finite-N candidate has guarded source coverage, no missing lowering L, lowK weight >= .9 and a dominant mode weight >= .9.
+Physical energy spread is reported separately; sigmaE > .05 does not negate primary support.
+Cross-N labels are fixed C2,L,P,raw-energy-rank hypotheses. No new CFT operator is mathematically certified.
+
+N | finite-N candidates | paper blank candidates | legacy sigmaE<=.05 subset
+5 | 57 | 8 | 23
+6 | 69 | 10 | 23
+7 | 70 | 12 | 24
+8 | 69 | 12 | 23
+9 | 71 | 13 | 24
+10 | 77 | 15 | 27
+
+Five previously stable-unassigned tracks, N10:
+operator | support Ns | raw Delta | projected Delta | sigmaDelta | lowK weight | mode weight | mode K2 | status
+81|L2|P+1|r1 | 5;6;7;8;9;10 | 4.792322698 | 4.795927918 | 0.037554312 | 0.990844228 | 0.990842565 | 2.10158814e-06 | strong_lowK_support_with_energy_mixing
+81|L2|P+1|r3 |  | 6.221935714 | 6.267263591 | 0.097663879 | 0.760469693 | 0.759888698 | 0.000534924183 | lowK_subspace_weight_below_0p9
+14|L2|P+1|r3 | 5;6;7;8;9;10 | 4.887390537 | 4.889639878 | 0.049548215 | 0.993357656 | 0.993314803 | 0.000725687717 | strong_lowK_support_with_energy_mixing
+35|L2|P-1|r3 | 5;6;7;8;9;10 | 4.787287267 | 4.792895847 | 0.064690071 | 0.990740425 | 0.990739639 | 0.00101965152 | strong_lowK_support_with_energy_mixing
+35prime|L2|P-1|r3 | 6;7;8;9;10 | 6.419681202 | 6.417926758 | 0.052548489 | 0.993613946 | 0.993582576 | 0.170314238 | strong_lowK_support_with_energy_mixing
+
+Paper blank candidates with all four thresholds supported at every N5..10:
+81|L2|P+1|r1 (TVI_c4_r26), maximum projected-Delta cutoff range 6.32946242e-07
+81|L3|P+1|r1 (TVI_c4_r27), maximum projected-Delta cutoff range 8.59123746e-05
+10|L1|P+1|r4 (TVI_c2_r25), maximum projected-Delta cutoff range 0.00398983604
+14|L2|P+1|r3 (TVI_c3_r15), maximum projected-Delta cutoff range 0.000870170356
+14|L3|P-1|r2 (TVI_c3_r18), maximum projected-Delta cutoff range 0.000302795322
+35|L2|P-1|r3 (TVI_c4_r04), maximum projected-Delta cutoff range 5.72267596e-05
+35prime|L0|P+1|r1 (TVI_c4_r12), maximum projected-Delta cutoff range 0
+
+Paper P/D labels remain unchanged. Saved paper-D conflicts are diagnostics requiring separate family checks.
+All-raw supplement files include levels beyond the main release window and must not be counted as main-window candidates.

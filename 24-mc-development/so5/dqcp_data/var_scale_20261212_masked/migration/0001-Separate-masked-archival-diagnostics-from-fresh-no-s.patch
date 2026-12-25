@@ -1,0 +1,1642 @@
+From 3ee6ea526c5a5a297bdbf0bfbe57d071fba3f9cb Mon Sep 17 00:00:00 2001
+From: dantengs <dantengs@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 20:43:41 +0800
+Subject: [PATCH] Separate masked archival diagnostics from fresh no-spectrum
+ pilot design and seal all analysis roles
+
+---
+ docs/masked.md                  |  34 ++++
+ frontend/masked.py              | 123 ++++++++++++
+ frontend/masked_design.py       |  70 +++++++
+ frontend/masked_projection.py   | 275 ++++++++++++++++++++++++++
+ frontend/masked_spectrum.py     | 333 ++++++++++++++++++++++++++++++++
+ tests/test_mask_archive.py      |  95 +++++++++
+ tests/test_masked_design.py     |  53 +++++
+ tests/test_masked_projection.py | 188 ++++++++++++++++++
+ tests/test_masked_spectrum.py   | 166 ++++++++++++++++
+ validation/mask_archive.py      | 213 ++++++++++++++++++++
+ 10 files changed, 1550 insertions(+)
+ create mode 100644 docs/masked.md
+ create mode 100644 frontend/masked.py
+ create mode 100644 frontend/masked_design.py
+ create mode 100644 frontend/masked_projection.py
+ create mode 100644 frontend/masked_spectrum.py
+ create mode 100644 tests/test_mask_archive.py
+ create mode 100644 tests/test_masked_design.py
+ create mode 100644 tests/test_masked_projection.py
+ create mode 100644 tests/test_masked_spectrum.py
+ create mode 100644 validation/mask_archive.py
+
+diff --git a/docs/masked.md b/docs/masked.md
+new file mode 100644
+index 0000000..5fba47d
+--- /dev/null
++++ b/docs/masked.md
+@@ -0,0 +1,34 @@
++# 已有样本的匿名重分析和新采样的独立设计
++
++## 适用范围
++
++旧样本此前已经参与方法探索，旧测量网格也可能采用外部先验。归档入口写死为 EXPLORATORY_REUSED_CHAINS，不读取参考谱，不参加生产验收。匿名重分析只能隔离本次拟合和判断过程，不能让原链重新成为独立测试样本。既有生产与历史复算入口保持原状。
++
++### 归档重分析
++
++保管人用归档 SHA256SUMS 的外部已存摘要核验 n8.json、n12.json、new8.npz、new12.npz。档案格式要求同一耦合、从零起连续均匀时间格、每格四锚、每链三块和同一归一化。身份映射保留在保管人一侧。新旧划分可以重叠，两个尺寸分别按 SHA256(archive-split-v1/ 加随机流标识) 排序，前一半训练，后一半留出。每个尺寸的四个通道共享划分。无种子试选，传入执行目录的是按匿名编号排列的数值与执行代码。
++
++旧档的分子在生产时已按桥权加权一次，并对锚点及磁分量平均。先合并每条链的三个块，再取矩阵的实对称部分。估计 C(t) 用组内分子总和除以权重总和。每个通道的两个算符共用训练链确定的同一二次幂尺度。盲态能量以每格为单位，CSV 除以原始步长还原为物理能量。逐矩阵元的普通均方误差乘回尺度的平方。all.json 中保留匿名阶段原始单位及映射。
++
++### 开始前固定的分析及呈现规则
++
++1. 投影始终列出原算符、三个等间隔中间方向、完整变分方向。按 C(0) 内积归一，解第一步广义本征问题。各通道使用相同规则，所有正时间起点逐窗检查。宽度、信噪、斜率、漂移及弯曲诊断以 masked_projection.py 为准。训练要求连续三个合格窗口，选择最晚一组。每个训练删组内重新选窗，留出仅可否决。局部窗口通过不等于整个投影通过。拒绝时不报告该方法的主值。即使有候选，也不据此确认证实物理能隙。
++2. 两态、三态同时拟合 00、对称 01 和 11，模型为各态实重叠向量外积乘正衰减指数的和。均使用全正时间窗，分别去第一格、末格复核。训练拟合用于预测，留出重拟合单列。训练链影响量协方差向对角阵收缩一半，预测用训练端估得的权重。三态减两态同时给出加权、对角加权、逐元普通均方误差及配对删组标准误。负值代表该指标改善。不以单一指标选择模型或选报能级。
++3. 各半分 16 组，整链删组。失败删组不丢弃，无法形成可靠误差时留空并列原因。披露两套模型各窗的拟合、预测与删组预警。数值收敛、谱可识别性和留出预测分别解释。每个尺寸和通道都出现在表中，无论拟合成败。没有跨模型加权、重选验证分组、按目标值调参或对照参考谱的入口。
++4. 只报告各通道的投影候选与拒绝原因、预测损失差、验证重拟合结果及警告。结果包不提供确认性结论。统计误差没有覆盖有限投影、热化、非零步长、态数截断及历史方法选择风险。
++
++### 复算
++
++在仓库根目录按顺序执行。先由保管人建立一个独占目录，记录打印的 ticket 摘要。将 anonymous 目录单独交给未见对照结果的执行者。执行者须先在外部验证 ticket 及所列程序和测量包的 SHA-256，并检查源码可信性，再在该目录运行第二条命令。保管人收到结果摘要后从仓库根目录执行第三条命令。
++
++~~~text
++python -B -m validation.mask_archive prepare ARCHIVE MANIFEST_SHA256 STUDY
++python -I -B masked.py TICKET_SHA256
++python -B -m validation.mask_archive restore STUDY TICKET_SHA256 ESTIMATES_SHA256 OUTPUT
++~~~
++
++运行器拒绝未登记文件、环境版本变化、上次结果或摘要不匹配。执行期间用 Python 审计钩子限制项目外读写、进程和网络请求。这种限制只适用于受信任的分析代码。普通文件哈希不能代替第三方时间戳、操作系统隔离或保密协议。矩阵长度和链数也可能透露数据身份。映射、报告代码和算法一起锁定。保留失败尝试，在新目录中复现。reanalysis 输出与原生产验收的格式不兼容。
++
++### 新采样
++
++新样本单独运行 `python -B -m frontend.masked_design request.json OUT` 生成 base.json、rules.json，再按 [生产流程](blind.md) 在采样前独立记录方案、代码及随机流摘要。允许字段见生成器和合成测试。固定无量纲间隔 1/steps_per_unit，M=points，生成居中截面对、4M/6M/8M 时间片的三档先导网格。正式阶段按既有流程检查投影深度、步长和初态。该入口没有谱、手填端点、已有链或任意 solver 模板参数。人员仍需独立制定并预先登记预算，不应从已知结果倒推网格。新生成的网格不保证物理收敛。本次归档重分析不自动提交新作业。
+diff --git a/frontend/masked.py b/frontend/masked.py
+new file mode 100644
+index 0000000..a135581
+--- /dev/null
++++ b/frontend/masked.py
+@@ -0,0 +1,123 @@
++"""Frozen, label-free reanalysis worker. Execute only from a prepared release."""
++from hashlib import sha256
++import io
++import json
++import os
++from pathlib import Path
++import platform
++import sys
++
++if __name__ == "__main__":
++    for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
++        os.environ[key] = "1"
++
++import numpy as np
++import scipy
++
++FILES = ("masked.py", "masked_projection.py", "masked_spectrum.py", "samples.npz")
++STATUS = "EXPLORATORY_REUSED_CHAINS"
++SCHEMA = "masked-v1"
++
++
++def encode(x):
++    return (json.dumps(x, allow_nan=False, sort_keys=True, separators=(",", ":"))+"\n").encode()
++
++
++def digest(data):
++    return sha256(data).hexdigest()
++
++
++def runtime():
++    return [platform.python_version(), np.__version__, scipy.__version__]
++
++
++def verify(folder, pin):
++    """The caller supplies the digest recorded independently at preparation."""
++    ticket = (folder/"ticket.json").read_bytes()
++    if digest(ticket) != pin:
++        raise ValueError("wrong ticket pin")
++    plan = json.loads(ticket)
++    if (plan["schema"] != SCHEMA or plan["status"] != STATUS or plan["runtime"] != runtime()
++            or set(plan["files"]) != set(FILES) or plan["cases"] != 8):
++        raise ValueError("unsupported study or runtime")
++    for name in FILES:
++        p = folder/name
++        if p.is_symlink() or digest(p.read_bytes()) != plan["files"][name]:
++            raise ValueError("changed file "+name)
++    return plan
++
++
++def samples(data, plan):
++    if digest(data) != plan["files"]["samples.npz"]:
++        raise ValueError("sample digest mismatch")
++    count = plan["cases"]
++    with np.load(io.BytesIO(data), allow_pickle=False) as z:
++        fields = {prefix+str(i) for prefix in ("c", "w") for i in range(count)}
++        if len(z.files) != len(fields) or set(z.files) != fields:
++            raise ValueError("only anonymous numerators and weights allowed")
++        for i in range(count):
++            c, w = z[f"c{i}"], z[f"w{i}"]
++            if (w.dtype != np.float64 or c.dtype != np.float64 or w.ndim != 1
++                    or w.size < 64 or w.size % 32 or not np.all(w > 0)
++                    or c.ndim != 4 or c.shape[0] != w.size or c.shape[1] < 8
++                    or c.shape[2:] != (2,2) or not np.array_equal(c, c.swapaxes(-1, -2))
++                    or not np.isfinite(c).all() or not np.isfinite(w).all()):
++                raise ValueError("invalid anonymous sample")
++            train = np.arange(w.size) < w.size//2
++            c.flags.writeable = w.flags.writeable = train.flags.writeable = False
++            yield str(i), c, w, train
++
++
++def restrict(folder):
++    """Best-effort Python I/O audit, not OS sandboxing. Read inputs before entering this scope."""
++    system = Path(sys.base_prefix).resolve()
++    # On Windows, Python may invoke ver once during the first NumPy/SciPy import.
++    platform.machine()
++    def audit(event, args):
++        if event in ("socket.connect", "socket.getaddrinfo", "subprocess.Popen", "os.system"):
++            raise RuntimeError("external access during fitting")
++        if event == "open" and isinstance(args[0], (str,bytes)):
++            p = Path(os.fsdecode(args[0])).resolve()
++            if p == folder/"estimates.json" and args[1] in ("x", "xb"):
++                return
++            if p.parent == folder and p.name in FILES[:3] and args[1] in ("r", "rb"):
++                return
++            if not p.is_relative_to(system) or args[1] not in ("r","rb"):
++                raise RuntimeError("unregistered file access: "+str(p))
++    sys.addaudithook(audit)
++
++
++def run(folder, pin):
++    if not (sys.flags.isolated and sys.dont_write_bytecode):
++        raise ValueError("use python -I -B")
++    if {p.name for p in folder.iterdir()} != {*FILES, "ticket.json"}:
++        raise ValueError("use a fresh sealed directory, with no previous results")
++    plan = verify(folder, pin)
++    batch = list(samples((folder/"samples.npz").read_bytes(), plan))
++    restrict(folder)
++    # Load the exact checked implementation bytes without adding a search directory.
++    methods = {}
++    for name in ("projection", "spectrum"):
++        path = folder/("masked_"+name+".py")
++        source = path.read_bytes()
++        if digest(source) != plan["files"][path.name]:
++            raise ValueError("changed implementation")
++        import types
++        module = types.ModuleType(path.stem)
++        sys.modules[path.stem] = module
++        exec(compile(source, str(path), "exec"), module.__dict__)
++        methods[name] = module.analyze
++    results = {}
++    for tag, c, w, train in batch:
++        results[tag] = {k:fn(c,w,train) for k,fn in methods.items()}
++        print("Completed anonymous case", tag, flush=True)
++    raw = encode(dict(status=STATUS, ticket=pin, cases=results))
++    with (folder/"estimates.json").open("xb") as f:
++        f.write(raw)
++    print("SHA256", digest(raw))
++
++
++if __name__ == "__main__":
++    if len(sys.argv) != 2:
++        raise SystemExit("python -I -B masked.py TICKET_SHA256")
++    run(Path(__file__).resolve().parent, sys.argv[1])
+diff --git a/frontend/masked_design.py b/frontend/masked_design.py
+new file mode 100644
+index 0000000..0649e16
+--- /dev/null
++++ b/frontend/masked_design.py
+@@ -0,0 +1,70 @@
++"""Generate base.json and rules.json for a new frontend.blind pilot.
++
++In V0=1 units one slice is 1/steps_per_unit. With M=points, measure
++offsets 1..M on either side of the center, leaving M more slices per
++boundary. Each depth adds another M per side. This integer grid convention
++does not establish sufficient projection depth or statistical precision.
++"""
++import argparse
++from pathlib import Path
++import secrets
++
++from . import archive, config, design, protocol
++
++
++_RULES = ("window", "pilot_chains", "chains", "warmup", "block_length",
++          "z", "min_snr", "max_relative_se")
++_FIELDS = set(_RULES) | {"n", "g", "steps_per_unit", "points", "pilot_warmup",
++                         "pilot_block_length", "measure_every", "checkpoint_every"}
++
++
++def generate(request):
++    """Accept only native controls. Each invocation starts a fresh stream family."""
++    if not isinstance(request, dict) or set(request) != _FIELDS:
++        raise ValueError("expected exactly these native fields: " + ", ".join(sorted(_FIELDS)))
++    m, steps = request["points"], request["steps_per_unit"]
++    if (type(m) is not int or type(steps) is not int or not 1 <= steps < 2**31
++            or type(request["pilot_warmup"]) is not int or request["pilot_warmup"] < 1):
++        raise ValueError("invalid grid or pilot warmup")
++    rules = {k: request[k] for k in _RULES}
++    rules.update(padding=m, retain_full_grid=True)
++    protocol.check_rules(rules)
++    if m < rules["window"]:
++        raise ValueError("grid shorter than a candidate window")
++
++    # Pin only the sampler and numerical gates from blind_smoke. In particular
++    # target is the acceptance setting. No template file is loaded at runtime.
++    base = dict(n=request["n"], g=request["g"], dt=1/steps, slices=4*m,
++                warmup=request["pilot_warmup"], block_length=request["pilot_block_length"],
++                measure_every=request["measure_every"], checkpoint_every=request["checkpoint_every"],
++                root_seed=secrets.randbits(32), task_id="masked-v1-" + secrets.token_hex(16),
++                chain_id=0, init_mode="gaussian", trace=0, step=0.3, collective_step=0.25,
++                bridge_geometry="orbital_rotating", bridge_weight=0.25, bridge_theta0=0.9,
++                target=0.45, max_condition=1e10, max_residual=1e-11, dd_threshold=400)
++    # Check the largest possible production grid before allocating M pairs.
++    config.validate(dict(base, slices=16*m, dt=base["dt"]/2, pairs=[[0, 16*m]], relatives=[0],
++                         warmup=rules["warmup"], block_length=rules["block_length"]))
++    base["relatives"] = list(range(0, base["n"], 2))
++    base["pairs"] = [[2*m-i, 2*m+i] for i in range(1, m+1)]
++    design.pilot_configs(base, rules)
++    return base, rules
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("request", type=Path)
++    parser.add_argument("out", type=Path)
++    args = parser.parse_args()
++    request = protocol.load(args.request)
++    base, rules = generate(request)
++
++    def write(work):
++        archive.write_json(work/"request.json", request)
++        archive.write_json(work/"base.json", base)
++        archive.write_json(work/"rules.json", rules)
++
++    protocol.publish(args.out, write)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/frontend/masked_projection.py b/frontend/masked_projection.py
+new file mode 100644
+index 0000000..c70fda0
+--- /dev/null
++++ b/frontend/masked_projection.py
+@@ -0,0 +1,275 @@
++"""Blind, two-operator, finite-time diagnostics. No reference spectrum or channel input.
++
++Chain numerators already include the weights. In each split the independent
++sampling units are 16 equal groups of whole chains in input order. Every mean
++is a ratio of sums. The caller must supply independent, equilibrated chains
++and a split fixed independently of the measured values.
++
++Train on the first transfer step C(1)v = lambda C(0)v. The largest eigenvalue
++defines the slow direction. Align it with e0 in the C(0) inner product and
++interpolate with five fixed coefficients, renormalizing to the norm of e0.
++No alternate metric, time pair or projection is tried on failure.
++
++Scan every positive-time start. A window spans an even number of steps,
++approximately sqrt(number of available steps), with at least two per half.
++Measure log(C[left]/C[right])/width, late minus early half slopes, and all
++interior log residuals from the endpoint line. The last of the latest three
++consecutive passing training windows is locked. All three must also pass
++out of sample. No second choice is made. These are screening thresholds,
++not significance tests, and 'candidate' does not establish a physical gap.
++
++Each outer training deletion repeats fitting AND locking with its own inner
++jackknife. Holdout deletions keep the full training plan. Independent first
++order jackknife variances add. This is an empirical SE, with no coverage
++guarantee for discrete selection. Missing or widely moving locks veto the
++candidate. Fixed-window rows retain all calculable diagnostics, including
++those of rejected fits. The summary incorporates moving locks, comparing
++to raw in the *same* window in every replicate. SE ratios are method/raw.
++"""
++
++import numpy as np
++from scipy.linalg import eigh
++
++
++_N = 16
++_NAMES = ("raw", "mix25", "mix50", "mix75", "gevp")
++_ALPHA = np.linspace(0., 1., len(_NAMES))
++_SNR, _DECAY, _DRIFT, _SHAPE = 5., 2., 2., 3.
++_MIN_COS = np.sqrt(.75)  # at most 30 degrees in the full training metric
++_EPS = np.finfo(float).eps
++
++
++def _groups(c, w):
++    if len(w) < _N or len(w) % _N:
++        raise ValueError("Each split must support 16 equal groups of entire chains")
++    return c.reshape(_N, -1, *c.shape[1:]).sum(1), w.reshape(_N, -1).sum(1)
++
++
++def _means(c, w):
++    """Full ratio of sums, followed by one ratio per deletion."""
++    mask = np.ones((len(w) + 1, len(w)))
++    np.fill_diagonal(mask[1:], 0.)
++    return np.einsum("kg,gtij->ktij", mask, c) / (mask @ w)[:, None, None, None]
++
++
++def _fit(mean):
++    vectors = np.full((len(_NAMES), 2), np.nan)
++    vectors[0] = (1., 0.)
++    scale = np.sqrt(np.diag(mean[0]))
++    if not np.all(np.isfinite(scale) & (scale > 0)):
++        return vectors, "invalid_metric"
++    # Equilibrate before checking rank so that operator units do not affect it.
++    metric, step = mean[:2] / scale[:, None] / scale[None, :]
++    if not np.all(np.isfinite([metric, step])) or 1 - abs(metric[1, 0]) <= np.sqrt(_EPS):
++        return vectors, "singular_metric"
++    try:
++        lam, basis = eigh(step, metric)
++    except np.linalg.LinAlgError:
++        return vectors, "failed_gevp"
++    if lam[-1] <= 0 or lam[-1] - lam[0] <= np.sqrt(_EPS) * np.max(abs(lam)):
++        return vectors, "unresolved_mode"
++    v = basis[:, -1]
++    overlap = metric[0] @ v
++    if overlap < 0 or (overlap == 0 and v[1] < 0):
++        v = -v
++    path = (1 - _ALPHA[:, None]) * vectors[0] + _ALPHA[:, None] * v
++    norms = np.sqrt(np.sum((path @ metric) * path, axis=1))
++    vectors[1:] = (path[1:] / norms[1:, None]) * (scale[0] / scale)
++    return vectors, None
++
++
++def _curves(means, vectors):
++    return np.einsum("kmi,ktij,kmj->kmt", vectors, means, vectors)
++
++
++def _jk(x):
++    # No dropping of failed replicates. Subtraction keeps constant inputs exact.
++    return np.sqrt(len(x) - 1) * np.std(x - x[:1], axis=0)
++
++
++def _errors(x, n):
++    a = _jk(x[1:n + 1])
++    b = _jk(x[n + 1:]) if len(x) > n + 1 else np.zeros_like(a)
++    return a, b, np.hypot(a, b)
++
++
++def _estimates(energy, drift, n, locks=None):
++    """Axes are replicate, method, time window. Match raw before differencing."""
++    raw = np.broadcast_to(energy[:, :1], energy.shape)
++    if locks is not None:
++        def gather(a):
++            out = np.take_along_axis(a, np.maximum(locks, 0)[..., None], axis=2)
++            return np.where(locks[..., None] < 0, np.nan, out)
++
++        energy, drift, raw = map(gather, (energy, drift, raw))
++    train, hold, se = _errors(energy, n)
++    raw_se = _errors(raw, n)[2]
++    return dict(energy=energy[0], se=se, se_train=train, se_holdout=hold,
++                drift=drift[0], drift_se=_errors(drift, n)[2],
++                delta_raw=energy[0] - raw[0], delta_raw_se=_errors(energy - raw, n)[2],
++                se_ratio=np.where(raw_se > 0, se / raw_se, np.nan))
++
++
++def _slope_checks(stats):
++    e, d, ds = stats["energy"], stats["drift"], stats["drift_se"]
++    tol = 512 * _EPS * np.maximum(1., abs(e))
++    return dict(unresolved_decay=e <= _DECAY * stats["se"] + tol,
++                drift_detected=abs(d) > _DRIFT * ds + tol,
++                drift_imprecise=_DRIFT * ds >= e)
++
++
++def _screen(curves, width, n):
++    """Check all fixed windows, including interior times, in one pass."""
++    logs = np.log(np.where(curves > 0, curves, np.nan))
++    frames = np.lib.stride_tricks.sliding_window_view(logs[..., 1:], width + 1, axis=-1)
++    left, mid, right = frames[..., 0], frames[..., width // 2], frames[..., -1]
++    energy = (left - right) / width
++    drift = ((mid - right) - (left - mid)) / (width // 2)
++    stats = _estimates(energy, drift, n)
++    residual = frames[..., 1:-1] - left[..., None] + energy[..., None] * np.arange(1, width)
++    tol = 512 * _EPS * np.maximum(1., np.max(abs(frames[0]), axis=-1))
++    z = np.where(abs(residual[0]) <= tol[..., None], 0., abs(residual[0]) / _errors(residual, n)[2])
++    stats["max_shape_z"] = np.max(z, axis=-1)
++    snr = curves[0] / _errors(curves, n)[2]
++    stats["min_snr"] = np.min(np.lib.stride_tricks.sliding_window_view(
++        snr[..., 1:], width + 1, axis=-1), axis=-1)
++    fail = dict(invalid_signal=~np.all(np.isfinite(frames[0]), axis=-1),
++                invalid_jackknife=~np.all(np.isfinite(frames[1:]), axis=(0, -1)),
++                low_snr=stats["min_snr"] < _SNR,
++                curvature=stats["max_shape_z"] > _SHAPE,
++                **_slope_checks(stats))
++    return stats, fail, energy, drift
++
++
++def _train(c, w, width):
++    means = _means(c, w)
++    fits, errors = zip(*(_fit(mean) for mean in means))
++    fits = np.array(fits)
++    stats, fail, _, _ = _screen(_curves(means, fits), width, len(w))
++    ok = ~np.logical_or.reduce(list(fail.values()))
++    ends = ok[:, :-2] & ok[:, 1:-1] & ok[:, 2:]
++    locks = np.full(len(_NAMES), -1, int)
++    diagnostics = []
++    for m, v in enumerate(fits[0]):
++        reasons = []
++        cosine = None
++        if m and any(errors):
++            reasons.extend(sorted(set(filter(None, errors))))
++        elif m:
++            metric = means[0, 0]
++            u = fits[1:, m]
++            norms = np.sqrt((v @ metric @ v) * np.sum((u @ metric) * u, axis=1))
++            cosine = np.min(abs(u @ metric @ v) / norms)
++            if not np.isfinite(cosine) or cosine < _MIN_COS:
++                reasons.append("unstable_direction")
++        passing = np.flatnonzero(ends[m])
++        if not passing.size:
++            reasons.append("no_train_plateau")
++        if not reasons:
++            locks[m] = passing[-1] + 2
++        diagnostics.append(dict(vector=v.tolist() if np.isfinite(v).all() else None,
++                                min_cosine=_number(cosine), window=_window(locks[m], width),
++                                reasons=reasons))
++    return fits, locks, diagnostics, stats, fail
++
++
++def _number(x):
++    return float(x) if x is not None and np.isfinite(x) else None
++
++
++def _window(index, width):
++    return None if index < 0 else [int(index + 1), int(index + 1 + width)]
++
++
++def _row(data, m, i):
++    return {key: _number(value[m, i]) for key, value in data.items()}
++
++
++def _failures(fail, m, i):
++    return [name for name, mask in fail.items() if mask[m, i]]
++
++
++def _analyze(training, holdout, width):
++    c, w = training
++    fits, lock, plan, train_stats, train_fail = _train(c, w, width)
++    chosen = [lock]
++    for entry in plan:
++        entry["deletions"] = []
++    for k in range(_N):
++        keep = np.arange(_N) != k
++        _, sublock, subplan, _, _ = _train(c[keep], w[keep], width)
++        chosen.append(sublock)
++        for entry, subentry in zip(plan, subplan):
++            entry["deletions"].append(subentry)
++    chosen = np.array(chosen)
++    for m, entry in enumerate(plan):
++        if np.any(chosen[1:, m] < 0):
++            entry["reasons"].append("missing_delete_lock")
++        elif lock[m] >= 0 and np.ptp(chosen[:, m]) > width // 2:
++            entry["reasons"].append("unstable_window")
++
++    # Only here is holdout used. Retain the lock even when validation fails.
++    test = _means(*holdout)
++    curves = np.concatenate((_curves(test[:1], fits), _curves(test[1:], fits[:1])))
++    stats, fail, energy, drift = _screen(curves, width, _N)
++    locks = np.concatenate((chosen, np.tile(lock, (_N, 1))))
++    summary = _estimates(energy, drift, _N, locks)
++    methods = {}
++    for m, name in enumerate(_NAMES):
++        rows = []
++        for i in range(energy.shape[-1]):
++            tf = _failures(train_fail, m, i)
++            hf = _failures(fail, m, i)
++            rows.append(dict(window=_window(i, width), **_row(stats, m, i),
++                             train={k: _number(train_stats[k][m, i]) for k in
++                                    ("energy", "se", "drift", "drift_se", "min_snr", "max_shape_z")},
++                             train_failures=tf, holdout_failures=hf,
++                             status="rejected" if tf or hf else "pass"))
++        reasons = plan[m]["reasons"].copy()
++        i = lock[m]
++        if i >= 0:
++            if any(row["holdout_failures"] for row in rows[i - 2:i + 1]):
++                reasons.append("holdout_failed")
++            if not np.isfinite([summary[k][m, 0] for k in ("se", "drift_se")]).all():
++                reasons.append("invalid_adaptive_jackknife")
++            reasons.extend(_failures(_slope_checks(summary), m, 0))
++        result = _row(summary, m, 0)
++        if reasons:
++            result["energy"] = None
++        methods[name] = dict(alpha=float(_ALPHA[m]), vector=plan[m]["vector"],
++                             window=plan[m]["window"], windows=rows, **result,
++                             status="rejected" if reasons else "candidate", reasons=reasons)
++    return dict(selection=dict(zip(_NAMES, plan)), methods=methods)
++
++
++def analyze(c, w, train):
++    """Return native JSON data for real symmetric c[chain,time,2,2], w>0 and bool split."""
++    c, w, train = map(np.asarray, (c, w, train))
++    if c.ndim != 4 or c.shape[2:] != (2, 2) or c.shape[1] < 2:
++        raise ValueError("Expected chain by time by 2 by 2, including the first transfer step")
++    if train.dtype != bool or train.shape != (len(c),) or w.shape != train.shape:
++        raise ValueError("Expected one weight and boolean training flag per chain")
++    if c.dtype.kind not in "iuf" or w.dtype.kind not in "iuf":
++        raise ValueError("Real numerical inputs required")
++    c, w = c.astype(float, copy=False), w.astype(float, copy=False)
++    if not np.isfinite(c).all() or not np.isfinite(w).all() or not (w > 0).all():
++        raise ValueError("Require finite data and positive weights")
++    if not np.allclose(c[..., 0, 1], c[..., 1, 0], rtol=1e-12, atol=0.):
++        raise ValueError("Expected symmetric numerators")
++    width = 2 * max(2, int(np.ceil(np.sqrt(c.shape[1] - 2) / 2)))
++    with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
++        # For short records a single dummy NaN frame simplifies the empty scan.
++        missing = max(0, width + 2 - c.shape[1])
++        if missing:
++            c = np.pad(c, ((0, 0), (0, missing), (0, 0), (0, 0)), constant_values=np.nan)
++        result = _analyze(_groups(c[train], w[train]), _groups(c[~train], w[~train]), width)
++    if missing:
++        for method in result["methods"].values():
++            method["windows"] = []
++    result["protocol"] = dict(version=1, units="per_time_step", groups_per_split=_N,
++                              train_chains=int(train.sum()), holdout_chains=int((~train).sum()),
++                              metric_step=[0, 1], window_width=width, consecutive=3,
++                              min_snr=_SNR, min_decay_z=_DECAY, max_drift_z=_DRIFT,
++                              max_shape_z=_SHAPE, min_cosine=float(_MIN_COS),
++                              max_lock_span=width // 2, zero_se_ratio=None)
++    return result
+diff --git a/frontend/masked_spectrum.py b/frontend/masked_spectrum.py
+new file mode 100644
+index 0000000..83b02b3
+--- /dev/null
++++ b/frontend/masked_spectrum.py
+@@ -0,0 +1,333 @@
++"""Fixed blind two-operator analysis. No labels, references, I/O or RNG.
++
++C(t) = sum_j v_j v_j.T exp(-E_j (t-lo)). Positive E per time index.
++The real v absorb exp(-E*lo/2). Always evaluate K=2,3 using every t>0
++and two checks dropping one endpoint apiece. The independent validation
++fit never informs training, prediction weights or model selection.
++
++Independent exchangeable chains are the sampling units. Estimate the
++ratio-mean covariance from chain influences and shrink halfway toward
++its diagonal. Prediction uses training single-chain covariance times
++(1/n_train + 1/n_validation), with original sizes for all deletions.
++This fixed scoring convention is not an exact fit variance. Weighted
++losses are per scalar entry (time-major 00,01,11). MSE is per component.
++
++Split each sample in input order into 16 equal groups. Independently
++delete one entire group from one split at a time, refitting from scratch.
++Pair the same deletions across windows and K before computing jackknife
++errors. Combine independent split variances by addition. No failed
++replicate is discarded to obtain an error bar. Errors describe sampling
++variation only. Weak resolution, loss > 2 and drift > 2 paired SE are
++diagnostic warnings, without chi-square calibration or significance claims.
++"""
++
++import numpy as np
++from scipy.linalg import solve_triangular
++from scipy.optimize import least_squares
++
++
++GROUPS = 16
++EPS = np.finfo(float).eps
++NUMERICAL = (ValueError, ArithmeticError, np.linalg.LinAlgError)
++
++
++def _sample(c, w):
++    """Mean, marginal errors and inverse Cholesky factor of correlation."""
++    y = None
++    try:
++        y = c.sum(axis=0) / w.sum()
++        if not np.isfinite(y).all():
++            return None, None, None
++        d = (c.reshape(len(w), -1) - w[:, None] * y.ravel()) / w.sum()
++        cov = (d.T @ d) * (len(w) / (len(w) - 1))
++        sigma = np.sqrt(cov.diagonal())
++        if (sigma <= 32 * EPS * abs(y.ravel())).any():
++            return y, None, None
++        corr = cov / sigma[:, None] / sigma
++        eye = np.eye(len(corr))
++        L = np.linalg.cholesky((corr + eye) / 2)
++        return y, sigma, solve_triangular(L, eye, lower=True)
++    except NUMERICAL:
++        return y, None, None
++
++
++def _folds(c, w):
++    groups = np.arange(len(w)) // (len(w) // GROUPS)
++    return [_sample(c, w)] + [_sample(c[groups != i], w[groups != i])
++                             for i in range(GROUPS)]
++
++
++def _grid_start(y, k, limits):
++    # Project linear least-squares residues onto positive rank-one modes.
++    q = np.exp(-np.geomspace(limits[0] / (len(y) - 1), limits[1], k))
++    amplitudes = np.linalg.lstsq(q ** np.arange(len(y))[:, None], y, rcond=None)[0]
++    s, u = np.linalg.eigh(amplitudes[:, [[0, 1], [1, 2]]])
++    v = u[:, :, -1] * np.sqrt(np.maximum(s[:, -1:], EPS ** 0.5))
++    return np.r_[q, v.ravel()]
++
++
++def _starts(y, k):
++    yield _grid_start(y, k, (1, 1))
++    # Rank-k block Hankel pencil. Use a second deterministic grid if the
++    # first k directions do not form a positive decaying pencil.
++    a = y[:, [[0, 1], [1, 2]]]
++    h0, h1 = (a[:2] if k == 2 else
++              [np.block([[a[i], a[i+1]], [a[i+1], a[i+2]]]) for i in (0, 1)])
++    s, u = np.linalg.eigh(h0)
++    if s[-k] > EPS ** 0.5 * abs(s[-1]):
++        root = np.sqrt(s[-k:])
++        b = u[:, -k:] / root
++        q, r = np.linalg.eigh(b.T @ h1 @ b)
++        if np.all((q > EPS) & (q < 1 - EPS)):
++            v = (u[:2, -k:] * root) @ r
++            yield np.r_[q, v.T.ravel()]
++            return
++    yield _grid_start(y, k, (0.25, 2))
++
++
++def _model(x, lag, jac=False):
++    """q first, then flattened real overlaps. Output time-major triples."""
++    k = len(x) // 3
++    q, a, b = x[:k], x[k::2], x[k+1::2]
++    powers = q ** lag[:, None]
++    residues = np.array([a*a, a*b, b*b])
++    if not jac:
++        return powers @ residues.T
++    d = np.zeros((len(lag), 3, len(x)))
++    d[:, :, :k] = (lag[:, None] * powers / q)[:, None, :] * residues
++    d[:, 0, k::2] = 2 * a * powers
++    d[:, 1, k::2] = b * powers
++    d[:, 1, k+1::2] = a * powers
++    d[:, 2, k+1::2] = 2 * b * powers
++    return d.reshape(-1, len(x))
++
++
++def _weak(jac, q, energy):
++    # Local curvature including overlap nuisance parameters serves only
++    # as a resolution diagnostic. Published errors come from deletions.
++    norm = np.linalg.norm(jac, axis=0)
++    if np.any(norm == 0):
++        return True
++    _, s, vt = np.linalg.svd(jac / norm, full_matrices=False)
++    if s[-1] <= EPS ** 0.5 * s[0]:
++        return True
++    de = (vt.T[:len(q)] / s) / (norm[:len(q)] * q)[:, None]
++    order = np.argsort(energy)
++    return (np.any(2 * np.linalg.norm(de, axis=1) >= energy) or
++            np.any(2 * np.linalg.norm(np.diff(de[order], axis=0), axis=1)
++                   >= np.diff(energy[order])))
++
++
++def _fit(sample, k):
++    y, sigma, inv = sample
++    attempts, alerts = [], []
++    result = dict(converged=False, energy=None, overlap_at_lo=None, curve=None,
++                  loss=None, solver=attempts, warnings=alerts)
++    if y is None or len(y) <= k or inv is None:
++        alerts.append('insufficient_times' if y is not None and len(y) <= k
++                      else 'invalid_covariance')
++        return result
++    try:
++        unit = np.sqrt(np.maximum(abs(y[0, ::2]), sigma[:3:2]))
++        scale = np.array([unit[0]**2, unit.prod(), unit[1]**2])
++        target = y / scale
++        lag = np.arange(len(y))
++        whiten = inv * (np.tile(scale, len(y)) / sigma)
++
++        def residual(x):
++            return whiten @ (_model(x, lag) - target).ravel()
++
++        def jac(x):
++            return whiten @ _model(x, lag, True)
++
++        bounds = (np.r_[np.full(k, EPS), np.full(2*k, -np.inf)],
++                  np.r_[np.full(k, 1-EPS), np.full(2*k, np.inf)])
++        best = None
++        for start in _starts(target, k):
++            try:
++                fit = least_squares(residual, start, jac=jac, bounds=bounds,
++                                    x_scale='jac', max_nfev=180)
++                attempts.append(dict(status=int(fit.status), nfev=int(fit.nfev),
++                                     loss=float(2 * fit.cost / y.size),
++                                     optimality=float(fit.optimality)))
++                if fit.success and (best is None or fit.cost < best.cost):
++                    best = fit
++            except NUMERICAL:
++                attempts.append(dict(status=-1, nfev=None, loss=None, optimality=None))
++        if best is None:
++            alerts.append('not_converged')
++            return result
++        if any(a['status'] <= 0 for a in attempts):
++            alerts.append('partial_start_failure')
++        x = best.x
++        q = x[:k]
++        energy = -np.log(q)
++        order = np.argsort(energy)
++        loss = float(2 * best.cost / y.size)
++        if not np.isfinite(loss):
++            raise FloatingPointError
++        if loss > 2:
++            alerts.append('high_fit_loss')
++        boundary = np.any(np.minimum(q, 1 - q) < EPS ** 0.5)
++        if boundary:
++            alerts.append('boundary_mode')
++        if boundary or _weak(best.jac, q, energy):
++            alerts.append('weak_identification')
++        result.update(converged=True, energy=energy[order],
++                      overlap_at_lo=x[k:].reshape(k, 2)[order] * unit,
++                      curve=_model(x, lag) * scale, loss=loss)
++    except NUMERICAL:
++        alerts.append('fit_numerical_failure')
++    return result
++
++
++def _jk(values):
++    if any(v is None for v in values):
++        return None
++    try:
++        delta = np.asarray(values) - np.mean(values, axis=0)
++        return np.sqrt((GROUPS - 1) / GROUPS * (delta**2).sum(axis=0))
++    except NUMERICAL:
++        return None
++
++
++def _subtract(x, y):
++    return None if x is None or y is None else x - y
++
++
++def _summarize(fits, baseline):
++    f = dict(fits[0], warnings=list(fits[0]['warnings']))
++    alerts = f['warnings']
++    energies = [r['energy'] for r in fits]
++    se = _jk(energies[1:]) if f['converged'] else None
++    f.update(se=se, drift=None, drift_se=None,
++             delete_warnings={str(i): r['warnings'] for i, r in enumerate(fits[1:])
++                              if r['warnings']})
++    if any(not r['converged'] for r in fits[1:]):
++        alerts.append('delete_fit_failure')
++    for code in sorted({w for codes in f['delete_warnings'].values() for w in codes}):
++        alerts.append('delete_' + code)
++    if f['converged'] and se is None:
++        alerts.append('se_unavailable')
++    if se is not None and (np.any(2 * se >= energies[0]) or np.any(se == 0)):
++        alerts.append('unstable_energy')
++    if baseline is not None:
++        drift = [_subtract(e, b['energy']) for e, b in zip(energies, baseline)]
++        err = _jk(drift[1:]) if drift[0] is not None else None
++        f.update(drift=drift[0], drift_se=err)
++        if err is None:
++            alerts.append('paired_drift_unavailable')
++        elif np.any(abs(drift[0]) > 2 * err):
++            alerts.append('window_drift')
++    return f
++
++
++def _score(fit, sample, observed, factor):
++    if not fit['converged'] or observed is None:
++        return None
++    try:
++        _, sigma, inv = sample
++        difference = fit['curve'] - observed
++        z = difference.ravel() / sigma
++        return np.r_[np.mean((inv @ z)**2) / factor, np.mean(z**2) / factor,
++                     np.mean(difference**2, axis=0)]
++    except NUMERICAL:
++        return None
++
++
++def _scores(fits, tr, va, ratio):
++    # Central, all training deletions, then validation deletions.
++    scores = [_score(fits[0], tr[0], va[0][0], ratio)]
++    scores += [_score(f, s, va[0][0], ratio * (GROUPS-1)/GROUPS)
++               for f, s in zip(fits[1:], tr[1:])]
++    scores += [_score(fits[0], tr[0], s[0], ratio) for s in va[1:]]
++    return scores
++
++
++def _metrics(x):
++    if x is None:
++        return dict(cov=None, diag=None, mse=None)
++    return dict(cov=x[0], diag=x[1], mse=x[2:])
++
++
++def _report(scores, paired=False):
++    alerts = []
++    tr = _jk(scores[1:GROUPS+1])
++    va = _jk(scores[GROUPS+1:])
++    failed = dict(train=[i for i, s in enumerate(scores[1:GROUPS+1]) if s is None],
++                  validation=[i for i, s in enumerate(scores[GROUPS+1:]) if s is None])
++    if scores[0] is None:
++        alerts.append('score_unavailable')
++        tr = va = None
++    elif not paired and max(scores[0][:2]) > 2:
++        alerts.append('high_prediction_loss')
++    if tr is None:
++        alerts.append('train_delete_score_unavailable')
++    if va is None:
++        alerts.append('validation_delete_score_unavailable')
++    se = None if tr is None or va is None else np.hypot(tr, va)
++    return dict(**_metrics(scores[0]), train_se=_metrics(tr), validation_se=_metrics(va),
++                se=_metrics(se), delete_failures=failed, warnings=alerts)
++
++
++def _warnings(items):
++    return [name + '.' + code for name, obj in items.items() for code in obj['warnings']]
++
++
++def _native(x):
++    if isinstance(x, dict):
++        return {key: _native(value) for key, value in x.items()}
++    if isinstance(x, (list, np.ndarray)):
++        return [_native(v) for v in x]
++    if isinstance(x, (float, np.floating)):
++        return float(x) if np.isfinite(x) else None
++    return x
++
++
++def analyze(c, w, train):
++    """c[chain,t,2,2] weighted real symmetric numerators, w[chain]>0.
++
++    train[chain] is a boolean mask. Each split must be divisible by 16.
++    Return JSON-compatible dictionaries. Times inclusive. Per fit, energy
++    is sorted, drift = this window - full by ordinal level, SE in same
++    units. Deletion indices start at zero within each split. K3_minus_K2
++    is the paired difference of predictive losses. Always inspect warnings
++    before interpreting fitted levels or their jackknife errors.
++    """
++    c, w, train = map(np.asarray, (c, w, train))
++    if (c.ndim != 4 or c.shape[2:] != (2, 2) or c.shape[1] < 2 or
++            w.shape != (len(c),) or train.shape != w.shape or train.dtype != bool or
++            np.iscomplexobj(c) or np.iscomplexobj(w)):
++        raise ValueError('expected real c[chain,t,2,2], w[chain], bool train[chain]')
++    c, w = c.astype(float, copy=False), w.astype(float, copy=False)
++    if not np.all(np.isfinite(w) & (w > 0)):
++        raise ValueError('chain weights must be finite and positive')
++    if not np.allclose(c[:, 1:, 0, 1], c[:, 1:, 1, 0], rtol=1e-12, atol=0, equal_nan=True):
++        raise ValueError('asymmetric input')
++    n, m = int(train.sum()), int((~train).sum())
++    if min(n, m) < GROUPS or n % GROUPS or m % GROUPS:
++        raise ValueError('both splits require 16 nonempty equal groups')
++    nt = c.shape[1]
++    windows, base = {}, {}
++    with np.errstate(divide='raise', invalid='raise', over='raise', under='ignore'):
++        for name, lo, hi in [('full', 1, nt-1), ('drop_first', 2, nt-1),
++                             ('drop_last', 1, nt-2)]:
++            data = c[:, lo:hi+1][:, :, [0, 0, 1], [0, 1, 1]]
++            tr = _folds(data[train], w[train])
++            va = _folds(data[~train], w[~train])
++            models, scores = {}, {}
++            for k in (2, 3):
++                fits = [_fit(s, k) for s in tr]
++                scores[k] = _scores(fits, tr, va, 1 + n/m)
++                replica = [_fit(s, k) for s in va]
++                row = dict(train=_summarize(fits, base.get((k, 'train'))),
++                           validation=_summarize(replica, base.get((k, 'validation'))),
++                           prediction=_report(scores[k]))
++                if name == 'full':
++                    base[k, 'train'], base[k, 'validation'] = fits, replica
++                models['K' + str(k)] = dict(row, warnings=_warnings(row))
++            delta = [_subtract(x, y) for x, y in zip(scores[3], scores[2])]
++            models['K3_minus_K2'] = _report(delta, paired=True)
++            windows[name] = dict(models, t=[lo, hi], warnings=_warnings(models))
++    return _native(dict(windows=windows, warnings=_warnings(windows),
++                        n_train=n, n_validation=m, groups=GROUPS))
+diff --git a/tests/test_mask_archive.py b/tests/test_mask_archive.py
+new file mode 100644
+index 0000000..dbfc112
+--- /dev/null
++++ b/tests/test_mask_archive.py
+@@ -0,0 +1,95 @@
++"""Synthetic fixtures for the sealed exploratory path. No production archives."""
++import io
++import json
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import subprocess
++import sys
++import unittest
++
++import numpy as np
++
++from frontend import masked
++from validation import mask_archive as custodian
++
++
++class MaskRoundTrip(unittest.TestCase):
++    def setUp(self):
++        temp = TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        root = Path(temp.name)
++        self.source, self.study, self.output = root/"input", root/"sealed", root/"tables"
++        self.source.mkdir()
++        for n in (8,12):
++            count,nt = 64,10
++            cfg = dict(n=n,g=1,dt=.125,pairs=[[0,j] for j in range(nt) for _ in range(4)])
++            (self.source/f"n{n}.json").write_bytes(masked.encode(dict(config=cfg,window=[1,2])))
++            rng = np.random.default_rng(n)
++            w = rng.uniform(.5,1,(count,3))
++            v = np.array([[1,.5],[-.4,1],[.2,.3]])
++            y = np.einsum("ta,ai,aj->tij",np.exp(-np.outer(np.arange(nt),[.1,.4,1.])),v,v)
++            noise = rng.normal(size=(count,3,nt,2,2))*.001
++            c = (y+noise+noise.swapaxes(-1,-2))*w[:,:,None,None,None]
++            np.savez(self.source/f"new{n}.npz",id=np.arange(count),
++                     streams=np.array([f"{n}-{i}" for i in range(count)]),weight=w,
++                     **{ch:c for ch in custodian.CHANNELS})
++
++    def pin(self):
++        hashes = [f"{masked.digest(p.read_bytes())}  {p.name}\n" for p in sorted(self.source.glob("*.np*"))]
++        hashes += [f"{masked.digest(p.read_bytes())}  {p.name}\n" for p in sorted(self.source.glob("*.json"))]
++        raw = "".join(hashes).encode()
++        (self.source/"SHA256SUMS").write_bytes(raw)
++        return masked.digest(raw)
++
++    def test_holdout_magnitude_cannot_change_training(self):
++        item,c,w = next(custodian._imports(self.source,self.pin()))
++        p = self.source/"new8.npz"
++        with np.load(p) as z:
++            data = dict(z)
++        data[item["channel"]][item["holdout_ids"]] *= 1000.
++        np.savez(p,**data)
++        item2,c2,w2 = next(custodian._imports(self.source,self.pin()))
++        self.assertEqual(item,item2)
++        np.testing.assert_array_equal(c[:32],c2[:32])
++        np.testing.assert_array_equal(w,w2)
++        self.assertFalse(np.array_equal(c[32:],c2[32:]))
++
++    def test_seals_and_anonymous_fields(self):
++        pin = custodian.prepare(self.source,self.pin(),self.study)
++        folder = self.study/"anonymous"
++        plan = masked.verify(folder,pin)
++        with self.assertRaises(ValueError):
++            masked.verify(folder,"wrong")
++        with self.assertRaises(FileExistsError):
++            custodian.prepare(self.source,self.pin(),self.study)
++        with np.load(folder/"samples.npz") as z:
++            stream = io.BytesIO()
++            np.savez(stream,reference=1.,**dict(z))
++        b = stream.getvalue()
++        plan["files"]["samples.npz"] = masked.digest(b)
++        with self.assertRaises(ValueError):
++            list(masked.samples(b,plan))
++        (folder/"masked_spectrum.py").write_bytes(b"changed")
++        with self.assertRaises(ValueError):
++            masked.verify(folder,pin)
++
++    def test_end_to_end(self):
++        pin = custodian.prepare(self.source,self.pin(),self.study)
++        folder = self.study/"anonymous"
++        cmd = [sys.executable,"-I","-B",str(folder/"masked.py"),pin]
++        run = subprocess.run(cmd,cwd=folder,text=True,capture_output=True)
++        self.assertEqual(run.returncode,0,run.stderr[-1500:])
++        answer = run.stdout.split()[-1]
++        r = json.loads((folder/"estimates.json").read_bytes())
++        self.assertEqual(r["status"],"EXPLORATORY_REUSED_CHAINS")
++        self.assertEqual(len(r["cases"]),8)
++        with self.assertRaises(ValueError):
++            custodian.restore(self.study,pin,"wrong",self.output)
++        custodian.restore(self.study,pin,answer,self.output)
++        for name,count in [("projection",40),("matrix",96),("prediction",72)]:
++            table = (self.output/(name+".csv")).read_text(encoding="utf-8-sig")
++            self.assertEqual(len(table.splitlines()),count+1)
++        (self.study/"identity.json").write_bytes(b"{}")
++        with self.assertRaises(ValueError):
++            custodian.restore(self.study,pin,answer,self.output)
++        self.assertNotEqual(subprocess.run(cmd,cwd=folder,capture_output=True).returncode,0)
+diff --git a/tests/test_masked_design.py b/tests/test_masked_design.py
+new file mode 100644
+index 0000000..39ca3ba
+--- /dev/null
++++ b/tests/test_masked_design.py
+@@ -0,0 +1,53 @@
++"""Synthetic native controls only. No production files, solver or submission."""
++from unittest import TestCase, mock
++
++from frontend import blind, design, masked_design, protocol
++
++
++REQUEST = dict(n=5, g=0.75, steps_per_unit=5, points=4, pilot_chains=3, chains=4,
++               pilot_warmup=2, pilot_block_length=3, warmup=4, block_length=5,
++               measure_every=2, checkpoint_every=3, window=3, z=2,
++               min_snr=2.5, max_relative_se=0.2)
++
++
++class MaskedDesignTests(TestCase):
++    def test_new_pilot_and_independent_streams(self):
++        base, rules = masked_design.generate(REQUEST)
++        self.assertEqual(base["relatives"], [0, 2, 4])
++        self.assertEqual(base["pairs"], [[7, 9], [6, 10], [5, 11], [4, 12]])
++        self.assertEqual(base["dt"], 0.2)
++        with mock.patch.object(protocol, "freeze") as freeze:
++            blind.pilot(base, rules, None, None, None)
++        spec = freeze.call_args.args[-1]
++        pilots = spec["configs"]
++        for name, length in zip(("pilot", "pilot_deep", "pilot_deeper"), (16, 24, 32)):
++            cfg = pilots[name]
++            self.assertEqual(cfg["slices"], length)
++            self.assertEqual([a+b for a, b in cfg["pairs"]], [length]*4)
++            self.assertEqual([b-a for a, b in cfg["pairs"]], [2, 4, 6, 8])
++        selection = {"synthetic": dict(status="PASS", depth=2, indices=[1, 2, 3])}
++        controls = design.production_configs(base, rules, selection)
++        self.assertEqual(controls["half_hot"]["slices"], 64)
++        self.assertEqual(controls["deep_hot"]["slices"], 40)
++        self.assertEqual(design._times(controls["half_hot"]), design._times(base))
++        streams = set()
++        for group, count in ((pilots, 3), (controls, 4)):
++            for cfg in group.values():
++                for i in range(count):
++                    streams.add(protocol.rng.initial_state(cfg["root_seed"], cfg["task_id"], i).tobytes())
++        self.assertEqual(len(streams), 3*3 + 6*4)
++        again, _ = masked_design.generate(REQUEST)
++        self.assertNotEqual(again["task_id"], base["task_id"])
++
++    def test_no_external_inputs_or_overrides(self):
++        for field in ("energy", "gap", "target", "dt", "pairs", "times", "slices", "padding",
++                      "relatives", "bridge_geometry", "base", "archive", "task_id", "root_seed"):
++            with self.subTest(field=field), self.assertRaises(ValueError):
++                masked_design.generate({**REQUEST, field: 1})
++
++    def test_invalid_budget_or_grid(self):
++        for change in (dict(points=2), dict(points=2**31), dict(steps_per_unit=True),
++                       dict(steps_per_unit=0), dict(pilot_warmup=0), dict(chains=2),
++                       dict(n=1), dict(block_length=2**30), dict(z=float("nan"))):
++            with self.subTest(change=change), self.assertRaises(ValueError):
++                masked_design.generate({**REQUEST, **change})
+diff --git a/tests/test_masked_projection.py b/tests/test_masked_projection.py
+new file mode 100644
+index 0000000..462a9e7
+--- /dev/null
++++ b/tests/test_masked_projection.py
+@@ -0,0 +1,188 @@
++"""Synthetic-only verification. All operator overlaps, slopes and inputs are local."""
++
++import json
++import unittest
++
++import numpy as np
++
++from frontend.masked_projection import analyze
++
++
++def _sample(nt=27, n=32, mixed=False):
++    overlap = np.array([[1., .7], [.8, -1.]]) if mixed else np.eye(2)
++    modes = np.exp(-np.array([.13, .6])[:, None] * np.arange(nt))
++    matrix = np.einsum("ai,it,bi->tab", overlap, modes, overlap)
++    c = np.broadcast_to(matrix, (n, *matrix.shape)).copy()
++    return c, np.ones(n), np.arange(n) % 2 == 0
++
++
++def _direct(c, w, train, window):
++    """Independent generalized eigenproblem and paired delete-group reference."""
++    groups = [np.split(np.flatnonzero(train == flag), 16) for flag in (True, False)]
++
++    def mean(side, delete):
++        chosen = np.concatenate([g for j, g in enumerate(groups[side]) if j != delete])
++        return c[chosen].sum(0) / w[chosen].sum()
++
++    def measure(drop_train=None, drop_holdout=None):
++        a, b = mean(0, drop_train), mean(1, drop_holdout)
++        lam, vectors = np.linalg.eig(np.linalg.solve(a[0], a[1]))
++        v = vectors[:, np.argmax(lam)]
++        i, j = window
++        m = (i + j) // 2
++        x, y, z = [v @ b[t] @ v for t in (i, m, j)]
++        energy = np.log(x / z) / (j - i)
++        drift = np.log(y * y / (x * z)) / (m - i)
++        raw = np.log(b[i, 0, 0] / b[j, 0, 0]) / (j - i)
++        return np.array([energy, drift, raw, energy - raw])
++
++    def error(rows):
++        values = np.array(rows)
++        return np.sqrt(15 / 16 * ((values - values.mean(0))**2).sum(0))
++
++    et = error([measure(drop_train=k) for k in range(16)])
++    eh = error([measure(drop_holdout=k) for k in range(16)])
++    return measure(), et, eh
++
++
++class MaskedProjection(unittest.TestCase):
++    def test_exact_mixed_spectrum_all_strengths_and_windows(self):
++        result = analyze(*_sample(mixed=True))
++        json.dumps(result, allow_nan=False)
++        methods = result["methods"]
++        self.assertEqual(list(methods), ["raw", "mix25", "mix50", "mix75", "gevp"])
++        width = result["protocol"]["window_width"]
++        for k, method in enumerate(methods.values()):
++            self.assertEqual(method["alpha"], k / 4)
++            self.assertEqual([r["window"] for r in method["windows"]],
++                             [[i, i + width] for i in range(1, 27 - width)])
++        full = methods["gevp"]
++        self.assertEqual(full["status"], "candidate")
++        self.assertAlmostEqual(full["energy"], .13)
++        self.assertAlmostEqual(full["se"], 0.)
++        for row in full["windows"]:
++            self.assertAlmostEqual(row["energy"], .13)
++            self.assertAlmostEqual(row["drift"], 0.)
++        raw = methods["raw"]
++        self.assertEqual(raw["status"], "rejected")
++        self.assertIsNone(raw["energy"])
++        self.assertIn("no_train_plateau", raw["reasons"])
++        self.assertTrue(all(r["energy"] > .13 for r in raw["windows"]))
++        self.assertTrue(all(r["drift"] < 0 for r in raw["windows"]))
++        self.assertTrue(all(r["status"] == "rejected" for r in raw["windows"]))
++
++    def test_holdout_can_veto_but_cannot_relock(self):
++        c, w, train = _sample()
++        clean = analyze(c, w, train)
++        c[~train, -1] *= .7
++        changed = analyze(c, w, train)
++        self.assertEqual(clean["selection"], changed["selection"])
++        for name, method in changed["methods"].items():
++            self.assertEqual(method["window"], clean["methods"][name]["window"])
++            self.assertEqual(method["window"][1], c.shape[1] - 1)
++            self.assertEqual(method["windows"][0]["status"], "pass")
++            self.assertIn("holdout_failed", method["reasons"])
++            self.assertIsNone(method["energy"])
++            self.assertGreater(method["windows"][-1]["energy"], .13)
++            self.assertIn("drift_detected", method["windows"][-1]["holdout_failures"])
++
++    def test_weighted_two_chain_groups_and_paired_uncertainty(self):
++        c, w, train = _sample(n=64, mixed=True)
++        rng = np.random.default_rng(98171)
++        w[:] = rng.uniform(.3, 3., len(w))
++        c *= w[:, None, None, None]
++        c[:, :, 1, 1] *= rng.uniform(.96, 1.04, (len(w), 1))
++        c[~train, :, 0, 0] *= .93
++        c *= rng.uniform(.98, 1.02, (*c.shape[:2], 1, 1))
++        result = analyze(c, w, train)
++        json.dumps(result, allow_nan=False)
++        row = result["methods"]["gevp"]["windows"][0]
++        center, st, sh = _direct(c, w, train, row["window"])
++        se = np.hypot(st, sh)
++        self.assertGreater(st[0], 1.e-8)
++        measured = [row[k] for k in ("energy", "drift", "delta_raw", "se", "se_train",
++                                    "se_holdout", "drift_se", "delta_raw_se", "se_ratio")]
++        expected = [center[0], center[1], center[3], se[0], st[0], sh[0], se[1], se[3],
++                    se[0] / se[2]]
++        np.testing.assert_allclose(measured, expected, rtol=1.e-9, atol=1.e-13)
++
++    def test_window_selection_contributes_to_training_error(self):
++        c, w, train = _sample()
++        c[0, -1] *= 10  # only deleting training group zero recovers the final time
++        c[~train, -1] *= 1.03
++        result = analyze(c, w, train)
++        plan, raw = result["selection"]["raw"], result["methods"]["raw"]
++        self.assertEqual(plan["window"][1], 25)
++        self.assertEqual([d["window"][1] for d in plan["deletions"]], [26] + [25] * 15)
++        self.assertAlmostEqual(raw["windows"][-2]["se_train"], 0.)
++        self.assertAlmostEqual(raw["se_train"], 15 / 16 * np.log(1.03) /
++                               result["protocol"]["window_width"])
++        self.assertAlmostEqual(raw["se_holdout"], 0.)
++
++    def test_lock_instability_is_a_veto(self):
++        c, w, train = _sample()
++        c[0, -7:] *= 10
++        raw = analyze(c, w, train)["methods"]["raw"]
++        self.assertIn("unstable_window", raw["reasons"])
++        self.assertIsNone(raw["energy"])
++        self.assertIn("low_snr", raw["windows"][-1]["train_failures"])
++
++    def test_invalid_delete_projection_preserves_fixed_estimates(self):
++        c, w, train = _sample()
++        c[2::2, :, 1, 1] = 0.
++        result = analyze(c, w, train)
++        json.dumps(result, allow_nan=False)
++        full = result["methods"]["gevp"]
++        self.assertIn("invalid_metric", full["reasons"])
++        self.assertIsNone(full["energy"])
++        self.assertAlmostEqual(full["windows"][0]["energy"], .13)
++        self.assertIsNone(full["windows"][0]["se_train"])
++        self.assertIn("invalid_jackknife", full["windows"][0]["holdout_failures"])
++        self.assertEqual(result["methods"]["raw"]["status"], "candidate")
++
++    def test_metric_failures_do_not_suppress_raw_or_replace_gevp(self):
++        for factor, reason in ((0., "invalid_metric"), (1., "unresolved_mode")):
++            c, w, train = _sample()
++            c[..., 1, 1] = factor * c[..., 0, 0]
++            result = analyze(c, w, train)
++            self.assertEqual(result["methods"]["raw"]["status"], "candidate")
++            for name in ("mix25", "mix50", "mix75", "gevp"):
++                method = result["methods"][name]
++                self.assertIn(reason, method["reasons"])
++                self.assertIsNone(method["energy"])
++                self.assertTrue(all(row["energy"] is None for row in method["windows"]))
++            json.dumps(result, allow_nan=False)
++
++    def test_bad_replicate_is_never_dropped(self):
++        c, w, train = _sample()
++        c[3::2, -1] *= -.01
++        result = analyze(c, w, train)
++        row = result["methods"]["raw"]["windows"][-1]
++        self.assertIsNotNone(row["energy"])
++        self.assertIsNone(row["se"])
++        self.assertIn("invalid_jackknife", row["holdout_failures"])
++        self.assertEqual(result["methods"]["raw"]["status"], "rejected")
++        json.dumps(result, allow_nan=False)
++
++    def test_unsupported_or_invalid_inputs(self):
++        for nt in (2, 5, 6, 7):
++            result = analyze(*_sample(nt=nt))
++            json.dumps(result, allow_nan=False)
++            for method in result["methods"].values():
++                self.assertEqual(len(method["windows"]), max(nt - 5, 0))
++                self.assertEqual(method["status"], "rejected")
++        c, w, train = _sample()
++        for args in ((c[:-1], w[:-1], train[:-1]), (c, w, train.astype(int)),
++                     (c, -w, train), (c[:, :, :1], w, train), (c.astype(complex), w, train)):
++            with self.assertRaises(ValueError):
++                analyze(*args)
++        c[0, 1, 0, 1] = 1.
++        with self.assertRaises(ValueError):
++            analyze(c, w, train)
++        c[0, 1, 0, 1] = np.nan
++        with self.assertRaises(ValueError):
++            analyze(c, w, train)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_masked_spectrum.py b/tests/test_masked_spectrum.py
+new file mode 100644
+index 0000000..f806b57
+--- /dev/null
++++ b/tests/test_masked_spectrum.py
+@@ -0,0 +1,166 @@
++"""Synthetic checks for the fixed blind analysis. No study inputs."""
++
++import json
++from pathlib import Path
++import runpy
++import unittest
++
++import numpy as np
++
++
++ms = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'frontend' / 'masked_spectrum.py'))
++analyze = ms['analyze']
++
++
++def synthetic():
++    rng = np.random.default_rng(101)
++    n, nt = 96, 15
++    v = np.array([[1., .5], [.15, -.8], [.8, -.1]])
++    e = np.array([.11, .32, .8])
++    signal = np.einsum('ti,ia,ib->tab', np.exp(-np.outer(np.arange(nt), e)), v, v)
++    w = rng.uniform(.5, 1.5, n)
++    noise = rng.normal(size=(n, nt, 2, 2)) * .001
++    c = (signal + (noise + noise.transpose(0, 1, 3, 2)) / 2) * w[:, None, None, None]
++    return c, w, np.arange(n) % 3 != 2, e
++
++
++def error(replicates):
++    return np.std(replicates, axis=0) * np.sqrt(15)
++
++
++class MaskedSpectrum(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.c, cls.w, cls.train, cls.energy = synthetic()
++        cls.result = analyze(cls.c, cls.w, cls.train)
++        cls.windows = cls.result['windows']
++
++    def test_real_overlap_jacobian(self):
++        model = ms['_model']
++        lag = np.arange(7)
++        for k in (2, 3):
++            x = np.linspace(.7, .2, 3*k)
++            x[-1] *= -1
++            numerical = [model(x + 1j * h, lag).imag.ravel() / 1e-25
++                         for h in 1e-25 * np.eye(len(x))]
++            np.testing.assert_allclose(model(x, lag, True), np.array(numerical).T,
++                                       rtol=1e-12, atol=1e-15)
++
++    def test_spectrum_and_windows(self):
++        json.dumps(self.result, allow_nan=False)
++        for name, times in [('full', [1, 14]), ('drop_first', [2, 14]), ('drop_last', [1, 13])]:
++            row = self.windows[name]
++            self.assertEqual(row['t'], times)
++            self.assertIn('K2.train.high_fit_loss', row['warnings'])
++            self.assertLess(row['K3_minus_K2']['cov'], 0)
++            for split in ('train', 'validation'):
++                fit = row['K3'][split]
++                self.assertTrue(fit['converged'])
++                np.testing.assert_allclose(fit['energy'], self.energy, atol=.02)
++                e, v = np.array(fit['energy']), np.array(fit['overlap_at_lo'])
++                lag = np.arange(times[1] - times[0] + 1)
++                predicted = np.einsum('ti,ia,ib->tab', np.exp(-np.outer(lag, e)), v, v)
++                np.testing.assert_allclose(fit['curve'], predicted[:, [0, 0, 1], [0, 1, 1]],
++                                           rtol=1e-12, atol=1e-15)
++                if name != 'full':
++                    diff = e - self.windows['full']['K3'][split]['energy']
++                    np.testing.assert_allclose(fit['drift'], diff)
++
++    def test_holdout_isolation(self):
++        c = self.c.copy()
++        c[:, 0] = np.nan
++        c[~self.train] *= 2
++        changed = analyze(c, self.w, self.train)
++        for name in self.windows:
++            for k in ('K2', 'K3'):
++                old, new = self.windows[name][k], changed['windows'][name][k]
++                self.assertEqual(old['train'], new['train'])
++                self.assertNotEqual(old['prediction']['cov'], new['prediction']['cov'])
++                np.testing.assert_allclose(np.array(old['validation']['curve']) * 2,
++                                           new['validation']['curve'], rtol=1e-5)
++
++    def test_prediction_and_paired_errors(self):
++        # Independent score calculation from sample covariance and a dense solve.
++        t, h = np.flatnonzero(self.train), np.flatnonzero(~self.train)
++        c, w = self.c[:, 1:, [0, 0, 1], [0, 1, 1]], self.w
++
++        def score(idx, held, curve):
++            y = c[idx].sum(axis=0) / w[idx].sum()
++            z = c[idx] - w[idx, None, None] * y
++            cov = np.cov(z.reshape(len(idx), -1), rowvar=False) / w[idx].mean()**2
++            cov *= 1/len(t) + 1/len(h)
++            cov = (cov + np.diag(np.diag(cov))) / 2
++            r = (curve - c[held].sum(axis=0) / w[held].sum()).ravel()
++            return np.r_[r @ np.linalg.solve(cov, r) / r.size,
++                         np.mean(r**2 / cov.diagonal()), np.mean(r.reshape(-1, 3)**2, axis=0)]
++
++        def vector(obj):
++            return np.r_[obj['cov'], obj['diag'], obj['mse']]
++
++        row = self.windows['full']
++        models = [row[k] for k in ('K2', 'K3')]
++        for model in models:
++            actual = score(t, h, np.array(model['train']['curve']))
++            np.testing.assert_allclose(vector(model['prediction']), actual, rtol=1e-9)
++        delta = row['K3_minus_K2']
++        tr_delta, va_delta, drift = [], [], []
++        for remove_t, remove_h in zip(np.split(t, 16), np.split(h, 16)):
++            i, j = np.setdiff1d(t, remove_t), np.setdiff1d(h, remove_h)
++            sample = ms['_sample'](c[i], w[i])
++            f2, f3 = [ms['_fit'](sample, k) for k in (2, 3)]
++            trimmed = ms['_fit'](ms['_sample'](c[i, 1:], w[i]), 3)
++            drift.append(trimmed['energy'] - f3['energy'])
++            tr_delta.append(score(i, h, f3['curve']) - score(i, h, f2['curve']))
++            a, b = [score(t, j, np.array(o['train']['curve'])) for o in models]
++            va_delta.append(b - a)
++        np.testing.assert_allclose(vector(delta['train_se']), error(tr_delta), rtol=1e-7)
++        np.testing.assert_allclose(vector(delta['validation_se']), error(va_delta), rtol=1e-7)
++        np.testing.assert_allclose(vector(delta['se']), np.hypot(error(tr_delta), error(va_delta)),
++                                   rtol=1e-7)
++        np.testing.assert_allclose(self.windows['drop_first']['K3']['train']['drift_se'],
++                                   error(drift), rtol=1e-6)
++
++    def test_failed_deletion_does_not_fake_precision(self):
++        c, w, train, _ = synthetic()
++        c /= w[:, None, None, None]
++        t = np.flatnonzero(train)
++        c[t[4:], 1, 0, 0] = c[t, 1, 0, 0].mean()
++        result = analyze(c, np.ones_like(w), train)
++        json.dumps(result, allow_nan=False)
++        full = result['windows']['full']
++        self.assertTrue(full['K3']['train']['converged'])
++        self.assertIsNone(full['K3']['train']['se'])
++        self.assertIn('0', full['K3']['train']['delete_warnings'])
++        self.assertIsNone(full['K3_minus_K2']['se']['cov'])
++        self.assertIsNone(result['windows']['drop_first']['K3']['train']['drift_se'])
++        self.assertIn('full.K3.train.delete_fit_failure', result['warnings'])
++
++    def test_weak_identification(self):
++        # Identical columns cannot separately resolve these two modes.
++        q = np.array([.75, .75])
++        x = np.r_[q, .8, .2, .8, .2]
++        jac = ms['_model'](x, np.arange(10), True)
++        self.assertTrue(ms['_weak'](jac, q, -np.log(q)))
++
++    def test_training_weights_do_not_depend_on_holdout_scatter(self):
++        c, w, train, _ = synthetic()
++        h = np.flatnonzero(~train)
++        first = self.windows['full']['K3']
++        # Change covariance strongly, preserving the holdout ratio mean.
++        c[h[::2], :, 0, 0] += .1
++        c[h[1::2], :, 0, 0] -= .1
++        after = analyze(c, w, train)['windows']['full']['K3']
++        for key in ('cov', 'diag', 'mse'):
++            np.testing.assert_allclose(first['prediction'][key], after['prediction'][key],
++                                       rtol=1e-8)
++
++    def test_no_variance_and_bad_split(self):
++        result = analyze(np.zeros_like(self.c), self.w, self.train)
++        json.dumps(result, allow_nan=False)
++        self.assertIsNone(result['windows']['full']['K2']['prediction']['cov'])
++        with self.assertRaises(ValueError):
++            analyze(self.c[1:], self.w[1:], self.train[1:])
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/validation/mask_archive.py b/validation/mask_archive.py
+new file mode 100644
+index 0000000..3af2787
+--- /dev/null
++++ b/validation/mask_archive.py
+@@ -0,0 +1,213 @@
++"""Custodian only. Archive import and post-freeze identity restoration, never a production result."""
++import argparse
++import csv
++import io
++import json
++from pathlib import Path
++import shutil
++
++import numpy as np
++
++from frontend import masked as worker
++from frontend.protocol import publish
++
++ROOT = Path(__file__).resolve().parents[1]
++CHANNELS = ("phi_perp", "dJ", "tensor_T", "dT")
++CASE_COUNT = 8
++
++
++def _order(tag):
++    return worker.digest(("archive-split-v1/"+tag).encode())
++
++
++def _imports(source, pin):
++    """Discard all previous windows, parameters, classifications and comparisons."""
++    sums = (source/"SHA256SUMS").read_bytes()
++    if worker.digest(sums) != pin:
++        raise ValueError("source manifest pin mismatch")
++    lines = [line.split(None,1) for line in sums.decode().splitlines() if line.strip()]
++    expected = {k:h for h,k in lines}
++    if len(expected) != len(lines):
++        raise ValueError("duplicate archive name")
++
++    def checked(name):
++        raw = (source/name).read_bytes()
++        if worker.digest(raw) != expected[name]:
++            raise ValueError("changed input "+name)
++        return raw
++
++    seen = set()
++    for n in (8,12):
++        cfg = json.loads(checked(f"n{n}.json"))["config"]
++        if (cfg["n"] != n or cfg["g"] != 1 or not np.isfinite(cfg["dt"]) or cfg["dt"] <= 0):
++            raise ValueError("source identity mismatch")
++        with np.load(io.BytesIO(checked(f"new{n}.npz")), allow_pickle=False) as z:
++            ids = z["id"]
++            streams = z["streams"]
++            count = len(ids)
++            if (not np.array_equal(ids, np.arange(count)) or streams.shape != (count,)
++                    or streams.dtype.kind != "U" or len(set(streams)) != count or seen.intersection(streams)):
++                raise ValueError("missing, duplicate or reused chains")
++            seen.update(streams)
++            # No random rerolls. Sorted stream digests define a common partition for every channel.
++            order = sorted(range(count), key=lambda i:_order(streams[i]))
++            weights = z["weight"]
++            if (weights.shape != (count,3) or not np.isfinite(weights).all() or
++                    weights.dtype != np.float64 or not np.all(weights>0)):
++                raise ValueError("invalid block weights")
++            w = weights.sum(axis=1)[order]
++            for key in CHANNELS:
++                data = z[key]
++                if (data.ndim != 5 or data.shape[:2] != weights.shape or data.shape[-2:] != (2,2)
++                        or not np.isfinite(data).all()):
++                    raise ValueError("invalid correlation blocks")
++                lags = [b-a for a,b in cfg["pairs"]]
++                if lags != np.repeat(np.arange(data.shape[2]),4).tolist():
++                    raise ValueError("expected four anchors per integer separation from zero")
++                numerator = data.sum(axis=1)[order]
++                total = numerator.sum(axis=0)
++                if np.max(abs(total.imag)) > 1e-9*np.max(abs(total)):
++                    raise ValueError("unexpected imaginary component in the sum")
++                # Projection is real symmetric. One common power of two preserves both basis directions.
++                c = (numerator.real + numerator.real.swapaxes(-1,-2))*.5
++                train = slice(0, count//2)
++                scale = float(np.max(abs(c[train].sum(axis=0)))/w[train].sum())
++                if not np.isfinite(scale) or scale <= 0:
++                    raise ValueError("invalid matrix normalization")
++                scale = float(2.**np.floor(np.log2(scale)))
++                identity = dict(n=n, channel=key, dt=cfg["dt"], amplitude_divisor=scale,
++                                chains=count, train_ids=order[:count//2], holdout_ids=order[count//2:])
++                yield identity, c/scale, w
++
++
++def prepare(source, pin, destination):
++    source = Path(source).resolve(strict=True)
++
++    def writer(output):
++        folder = output/"anonymous"
++        folder.mkdir()
++        batch = sorted(_imports(source,pin),
++                       key=lambda x:_order(pin+"/"+str(x[0]["n"])+"/"+x[0]["channel"]))
++        key = dict(source=pin, labels={str(i):v[0] for i,v in enumerate(batch)})
++        (output/"identity.json").write_bytes(worker.encode(key))
++        for name in worker.FILES[:3]:
++            shutil.copyfile(ROOT/"frontend"/name,folder/name)
++        arrays = {f"{s}{i}":v[j] for i,v in enumerate(batch) for s,j in (("c",1),("w",2))}
++        np.savez(folder/"samples.npz",**arrays)
++        hashes = {k:worker.digest((folder/k).read_bytes()) for k in worker.FILES}
++        plan = dict(schema=worker.SCHEMA, status=worker.STATUS, files=hashes, runtime=worker.runtime(),
++                    cases=CASE_COUNT, key=worker.digest(worker.encode(key)),
++                    custodian=worker.digest(Path(__file__).read_bytes()))
++        list(worker.samples((folder/"samples.npz").read_bytes(),plan))
++        ticket = worker.encode(plan)
++        (folder/"ticket.json").write_bytes(ticket)
++        return worker.digest(ticket)
++
++    return publish(destination,writer,source)
++
++
++def _scaled(x, dt):
++    return None if x is None else x/dt
++
++
++def _tables(cases):
++    """Fixed long tables retain every case, method, window, fit role and warning."""
++    fields = ("energy","se","se_train","se_holdout","drift","drift_se","delta_raw","delta_raw_se")
++    for case in cases:
++        info = case["label"]
++        meta = dict(N=info["n"],channel=info["channel"])
++        dt = info["dt"]
++        methods = case["projection"]["methods"]
++        if set(methods) != {"raw","mix25","mix50","mix75","gevp"}:
++            raise ValueError("incomplete projection comparison")
++        for name,row in methods.items():
++            values = {k:_scaled(row[k],dt) for k in fields}
++            for item in row["windows"]:
++                fixed = {k:_scaled(item[k],dt) for k in fields}
++                yield "scan",dict(**meta,method=name,indices=item["window"],status=item["status"],
++                                  train_failures=item["train_failures"],holdout_failures=item["holdout_failures"],
++                                  min_snr=item["min_snr"],max_shape_z=item["max_shape_z"],
++                                  se_ratio=item["se_ratio"],**fixed)
++            yield "projection",dict(**meta,method=name,status=row["status"],reasons=row["reasons"],
++                                    window_indices=row["window"],se_ratio=row["se_ratio"],**values)
++        windows = case["spectrum"]["windows"]
++        if set(windows) != {"full","drop_first","drop_last"}:
++            raise ValueError("incomplete matrix comparison")
++        for window, record in windows.items():
++            common = dict(**meta,window=window,indices=record["t"])
++            for k in ("K2","K3"):
++                item = record[k]
++                for role in ("train","validation"):
++                    fit = item[role]
++                    fields0 = {col:_scaled(fit[col][0],dt) if fit[col] else None
++                               for col in ("energy","se","drift","drift_se")}
++                    yield "matrix",dict(**common,model=k,role=role,**fields0,
++                                        converged=fit["converged"],fit_warnings=fit["warnings"],
++                                        model_warnings=item["warnings"],window_warnings=record["warnings"])
++            for name in ("K2","K3","K3_minus_K2"):
++                d = record[name] if name=="K3_minus_K2" else record[name]["prediction"]
++                factor = info["amplitude_divisor"]**2
++                def mse(x):
++                    return [a*factor if a is not None else None for a in x] if x is not None else None
++                yield "prediction",dict(**common,model=name,cov=d["cov"],cov_se=d["se"]["cov"],
++                                        diag=d["diag"],diag_se=d["se"]["diag"],mse=mse(d["mse"]),
++                                        mse_se=mse(d["se"]["mse"]),warnings=d["warnings"],
++                                        window_warnings=record["warnings"])
++
++
++def restore(study, pin, result_pin, destination):
++    study = Path(study).resolve(strict=True)
++    folder = study/"anonymous"
++    plan = worker.verify(folder,pin)
++    if plan["custodian"] != worker.digest(Path(__file__).read_bytes()):
++        raise ValueError("custodian or reporting rules changed after preparation")
++    key = (study/"identity.json").read_bytes()
++    raw = (folder/"estimates.json").read_bytes()
++    if worker.digest(key)!=plan["key"] or worker.digest(raw)!=result_pin:
++        raise ValueError("mapping or sealed result mismatch")
++    labels = json.loads(key)["labels"]
++    estimates = json.loads(raw)
++    if (estimates["ticket"]!=pin or estimates["status"]!=worker.STATUS or
++            set(labels)!=set(estimates["cases"]) or set(labels)!={str(i) for i in range(CASE_COUNT)}):
++        raise ValueError("wrong study or missing case")
++    cases = [dict(label=labels[i],**v) for i,v in estimates["cases"].items()]
++    cases.sort(key=lambda x:(x["label"]["n"],CHANNELS.index(x["label"]["channel"])))
++
++    def writer(dest):
++        bundle = dict(status=worker.STATUS, ticket=pin, result=result_pin, cases=cases,
++                      units="energies per lattice step in nested fits, physical units in CSV tables")
++        (dest/"all.json").write_bytes(worker.encode(bundle))
++        tables = {}
++        for table,row in _tables(cases):
++            tables.setdefault(table,[]).append(row)
++        for name,rows in tables.items():
++            with (dest/(name+".csv")).open("x",encoding="utf-8-sig",newline="") as handle:
++                w = csv.DictWriter(handle,fieldnames=["evidence",*rows[0]])
++                w.writeheader()
++                for r in rows:
++                    w.writerow(dict(evidence=worker.STATUS,**{k:json.dumps(v,ensure_ascii=False)
++                               if isinstance(v,(list,dict)) else v for k,v in r.items()}))
++        summary = {p.name:worker.digest(p.read_bytes()) for p in sorted(dest.iterdir())}
++        (dest/"hashes.json").write_bytes(worker.encode(summary))
++        return worker.digest(worker.encode(summary))
++    return publish(destination,writer,study)
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    actions = p.add_subparsers(required=True)
++    for kind,fn in (("prepare",prepare),("restore",restore)):
++        parser = actions.add_parser(kind)
++        parser.add_argument("source")
++        parser.add_argument("pin")
++        if kind=="restore":
++            parser.add_argument("result_pin")
++        parser.add_argument("out")
++        parser.set_defaults(fn=fn)
++    a = p.parse_args()
++    args = [a.result_pin] if a.fn is restore else []
++    print(a.fn(a.source,a.pin,*args,a.out))
++
++
++if __name__ == "__main__":
++    main()
+-- 
+2.56.0.windows.4
+

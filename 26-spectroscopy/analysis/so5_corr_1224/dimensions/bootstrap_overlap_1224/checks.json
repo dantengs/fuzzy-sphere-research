@@ -1,0 +1,20 @@
+{
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "scipy": "1.18.1",
+  "numpy": "2.4.6",
+  "pandas": "3.1.0",
+  "spectra": 32,
+  "conditioned": 124,
+  "raw_classifications": 130394,
+  "unmatched_archive": 0,
+  "contraction_max": 2.220446049250313e-16,
+  "D_max_diff": 1.4246336941386994e-07,
+  "rt_slope_max_diff": 5.135764407984689e-07,
+  "HF_insertion_max_abs": 1.001200204388264e-06,
+  "secant_neg": 24,
+  "secant_AA": 20,
+  "all_hits": 10,
+  "hits_narrow": 4,
+  "max_upper_s": 2.2146166090534978,
+  "max_upper_rt": 2.3943745740936926
+}

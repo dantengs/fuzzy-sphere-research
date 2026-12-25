@@ -1,0 +1,94 @@
+{
+ "44754": {
+  "N": 10,
+  "g": 0.9441,
+  "tag": "transfer10-a",
+  "job": "44754",
+  "order": [
+   "ab",
+   "spin"
+  ],
+  "revision": "8670d3d872ba747caf1c16d9e6da7573c7d0e301",
+  "source": "ed7510f2e360b3176aeaa8ba6fabf309e35e4978672c58d31ea252fc3a1ce9a8",
+  "receipt": "fe861389ec0be235db4302bcaf4d38b7f9085fcbfb68a5540bce84608c50b408",
+  "ab": {
+   "result": "7ee17a9f3fc78fe84083f608d7f0e2e2503c1c5669498a70cad4c0f2407efc96",
+   "check": "65ae3ca500418482fad5f428a16045051270054839868d307ac0802ef9afee81",
+   "manifest": "6ea41767259a8d855ea6f741fa9eec2baabcc5e04b31f2b94b063ee4e75f6f71"
+  },
+  "spin": {
+   "result": "17e2beee5dc8cfe499e660b6340b3d5040f7abd6a6080b8babeeddf914817b5a",
+   "check": "c844bd3fe04488f1b486d48b529422175cf30773e8f736aca09e41aaa784b6a2",
+   "manifest": "8324cb0c58edbed696384efbea9a1740b8ce2244fe8a8b81742ffd87dc146f31"
+  }
+ },
+ "44759": {
+  "N": 10,
+  "g": 0.9441,
+  "tag": "transfer10-b",
+  "job": "44759",
+  "order": [
+   "spin",
+   "ab"
+  ],
+  "revision": "22f0fcd37ce6100d0d52ad3d5a9361a9dd894655",
+  "source": "55a465739ba23ad4c27f040e640956b49efdb7feeec451b12f7c25d2acb788dc",
+  "receipt": "ffaa8b5d1d9d4211a8c5067ef677784be11ab59cb63466895bb8b45efacf0720",
+  "ab": {
+   "result": "61357ddb0689d26c6e9e8b178df3c3e36fa3ead1af142b9a46fead90d248b2f5",
+   "check": "2321bfdc53cf9b3265df8659088b4b004e1f3f8a4bd6a89a8336bc72309171fc",
+   "manifest": "d9c55914f0d9aa11e1853d0e890742ef4f4e1689ed40f1dd22ca73b27898be0e"
+  },
+  "spin": {
+   "result": "e6d5ef1122a59d386d7a8a1ed89aed14d058ae63f7fdc48b6100278d36ef91f9",
+   "check": "ed22367d643bc0b9296c455354b49dcbb4aa1ed8640abf156146d50c2dfb7195",
+   "manifest": "1f4fe021319b0921a3531d31906f1b4fb50b771e27e256a673ade17555e1852b"
+  }
+ },
+ "44752": {
+  "N": 6,
+  "g": 0.862,
+  "tag": "transfer6-a",
+  "job": "44752",
+  "order": [
+   "ab",
+   "spin"
+  ],
+  "revision": "8670d3d872ba747caf1c16d9e6da7573c7d0e301",
+  "source": "2921dd2dab2e0756c866ba46aeef5df7d63cee7dd6bf1ec3f29682d4a4c07604",
+  "receipt": "f176771b53ea04fa3caff7660436576875303e29410842ec4a81eeb29871db8b",
+  "ab": {
+   "result": "22e243d4fb926600601cfa175b97073ef9c12ea8a88a8e497ee2330664962289",
+   "check": "974dafd393be6e82291a6d96aa466a03648fa024c427da19c154bfeb58a0c5d0",
+   "manifest": "05486f1ebef247484fa89ac7d8cfcc3afee3a748d6c01b02bc963e903dfa0dd3"
+  },
+  "spin": {
+   "result": "1e09f63b677ac28ec1b80d1255f61409eca1d66443874e67cca147ed712fca79",
+   "check": "b00cd3ec5a32968736efb0e13b768e167bd84d67f0c9900388e2fdb57e7b143a",
+   "manifest": "a593dcafd6866aa78e25310ad84e5a0b10fd29b8d0360b31f6f6455cb3c17eb0"
+  }
+ },
+ "44753": {
+  "N": 8,
+  "g": 0.891,
+  "tag": "transfer8-a",
+  "job": "44753",
+  "order": [
+   "spin",
+   "ab"
+  ],
+  "revision": "8670d3d872ba747caf1c16d9e6da7573c7d0e301",
+  "source": "faed616bc442b1df23e688360661419964d3c6d914055c05da29513f21743b0f",
+  "receipt": "966958a4229b87d23edd348e5a9a242d09f085d8830aa07c12e85b4b97b374e8",
+  "ab": {
+   "result": "a559d7b642a01c2f647164184426e2de62a396e3349ae94079101fdf09a897b1",
+   "check": "f0e3d266f5ce25cc4bf79c1c26d29cfb5bc95f003d93feea311599c189a27189",
+   "manifest": "47d9014c38a2037a139391c5d78564f90fec0eb2003b250d97b26d6fd4fd8587"
+  },
+  "spin": {
+   "result": "5fafdaee348a8d781f0368f6807a6f68f2b7df6faac6723d40d860e4b8436d96",
+   "check": "5fbc2b2ea2ac85628437ac728e697705d60bf1ff5699fb69cecf69f8ffd14b0b",
+   "manifest": "6580639675e8a34f8c2fde7f1acbd1068f1e87f2f801047ab026c2124c022a20"
+  }
+ }
+}

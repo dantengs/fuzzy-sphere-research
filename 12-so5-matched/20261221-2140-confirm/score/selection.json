@@ -1,0 +1,17 @@
+{
+  "id": "so5_confirm_5g1_d1_selection_v1",
+  "baseline_plan_sha256": "885732346f0e00ddb01b6cef9f0173e43717227dc1b4b31676e35d1a72312600",
+  "original_stream_lock_sha256": "6c7dfb8825c7de2155a13a4bafa7fdbe4c1ff2482746ccefff51bcde3c233c8f",
+  "methods_in_fixed_order": ["E", "F"],
+  "eligibility": "Prior frozen p03 exact gate, p06 spectra and 602 raw component family all pass and independent review allows use. A registered exact failure ends that route without MC. Infrastructure faults and missing evidence stay unresolved.",
+  "decision": {
+    "E_pass_F_pass": {"primary":"E","supplementary":"F"},
+    "E_pass_F_fail": {"primary":"E","supplementary":null},
+    "E_fail_F_pass": {"primary":"F","supplementary":null},
+    "E_fail_F_fail": {"primary":null,"supplementary":null}
+  },
+  "prohibited": "No ranking by label proximity, refit, switched primary, supplemental trial, replacement stream, omitted failure, or added sample. An unresolved decision or no eligible method forbids launch.",
+  "fresh": {"root_seed":202612211800,"task_id":"so5_confirm_5g1_d1","chains":64,"measurements_per_chain":288,"blocks":3,"block_length":96,"trace2_chains":[0],"node_parts":[13,13,13,13,12],"partition":"chain_id % 5"},
+  "start": "At most one shared previously unused batch. Require locked method and inputs, independent review and written launch approval. No fresh state or input computation before release.",
+  "success": "Only an independently passing primary under original thresholds, an independently passing new 602-component raw comparison and completed independent review can support proposing expansion. A supplementary success never rescues failure. Do not launch an expansion automatically."
+}

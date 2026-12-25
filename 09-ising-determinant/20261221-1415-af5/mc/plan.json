@@ -1,0 +1,45 @@
+{
+  "schema": "af5-v1",
+  "problem": "N=Ne=5 fuzzy-sphere Ising, h=3.16, V0=9.5, V1=2, M=0, L=0, flavor-exchange X=+1. One fixed point only.",
+  "trial_order": ["D", "D2"],
+  "conventions": [
+    "Orbital i=0,...,4 has m=i-2. Up then down. Plus and minus spinors (up +/- down)/sqrt(2). D fills the five plus columns in ascending orbital order. D2 sums all ten replacements of two plus spinors by minus in place, divided by sqrt(10).",
+    "H=-h sum_i (c^dag_iu c_id+h.c.) + sum_abij U_abij c^dag_au c^dag_bd c_jd c_iu. Ordered up/down projectors U=9.5 P4 + 2 P3. No extra half or background.",
+    "For V=[D,D2], W=exp(-beta H/2)V. Unnormalized unshifted G=W^dag W, K=W^dag H W. Solve K v=E G v in ascending order E0,E1, gap=E1-E0. Compare to independent FuzzifiED at matching beta and to lowest two scalar-even energies, no rescaling or fit."
+  ],
+  "times": {"diagnostic_beta": 0.2, "primary_beta": 0.4, "units": "inverse Hamiltonian energy", "half_time_fine_steps": [24,48], "half_time_coarse_steps": [12,24]},
+  "propagation": [
+    "Only one-particle 10x10 complex double matrices, one each for fine and coarse within a path. No sector Hamiltonian, spectrum or many-body propagation.",
+    "Trace-orthonormal Hermitian orbital tensors F_lm from L_+^l and commutator lowering. Define C(F)=rho_up(F)+rho_down(F), S(F)=rho_up(F)-rho_down(F), rho=c^dag F c. Project U=sum_l u_l sum_m F_lm tensor F_lm. Set b=(0,119/80,691/400,0,1/10) and a=u+b. Verify opposite-spin reconstruction and annihilation of antisymmetric orbital pairs by sum (a+b) F tensor F.",
+    "H=field + 1/2 sum_(l>0,m)(a_l C^2+b_l S^2) + c. Fixed-charge contraction c=(5 a0-sum_l (2l+1)(a_l+b_l))/2. Multiply each endpoint by exp(-c beta/2).",
+    "Standard symmetric half transverse steps sandwich 41 field rotations. Independent fair forward or reversed order each fine step, coarse order shares first fine order of each pair. Rotations exp(i sqrt(dt w) x F), sign for down reversed in S, w=a or b. Use Taylor degree 28 for bounded tabulated arguments and check unitarity.",
+    "Fine dt=1/240. Independent integer x=-3,...,3 with weights (1,9,45,70,45,9,1)/180. Coarse dt=1/120 with x=(x0+x1)/sqrt(2) from the adjacent fine steps. Both match Gaussian moments through degree seven. Order symmetrization gives weak second order. Use (4 Y_fine - Y_coarse)/3 at amplitude level. Save both raw levels, paired shifts and uncertainties. No rigorous residual step-error bound."
+  ],
+  "sampling": {
+    "paths": 32768, "blocks": 64, "paths_per_block": 512,
+    "rng": "std::mt19937_64, seed 0x8bf9d413a7210080 + zero-based path ID. Uniform integer 0..179 via libstdc++, low bit of fresh word for order. Distinct seeds treated as independent pseudorandom paths. No Markov chains or thermalization.",
+    "sharing": "One fixed ensemble. Beta=0.2 is the prefix of beta=0.4. Coarse, fine, both trials, both times, every matrix and derived quantity share paths. No duplicate independent credit for pairs or symmetry images.",
+    "raw": "Little-endian complex128, C-order [32768 paths,2 beta ascending,2 levels fine then coarse,4 endpoint invariants D,J1,J3,D4,2 trial columns D,D2]. Sidecar raw.bin.json contains runtime and seed metadata."
+  },
+  "measurement": [
+    "Each history uses det(R_plus + z R_minus) coefficients z^0 and z^2/sqrt(10) by Laplace expansion truncated after degree 2. No determinant inverse or cutoff.",
+    "N=5-specific complete endpoint L=0,X=+ basis. For two minus particles and two plus holes, exterior square of spin-2 decomposes as J=1 plus J=3, each once. Contract particle and hole labels with the pair projectors P_J/sqrt(2J+1) on ascending pairs, inserting minus rows in ascending order at the two holes. Zero and four flips have one invariant each, D and uniform D4. The 22 retained minors span the even M=0 endpoints. No claim of scalable compression.",
+    "Projection at measurement preserves the continuum mean since H and both trials are scalar even. Conjugate-average by real part before bilinears, retaining complex path data and imaginary diagnostics. Build G and K from ordered distinct block pairs only, dividing by B(B-1), B=64. For K contract transverse diagonal and pair-removal vectors with original ordered up/down operators. No explicit sector H or spectral inputs.",
+    "Point estimates are full-sample GEVP from the cross-block matrices, with delete-one-block jackknife standard errors and covariance over all derived quantities. Nonlinear bias estimated separately, no bias correction. Report fine and coarse estimates and SE of extrapolated minus fine. Timestep sensitivity is diagnostic. End-to-end finite-beta validation uses independent exact continuum targets."
+  ],
+  "checks": {
+    "deterministic": "C++ --check validates angular tensors, interactions, scalar, unitarity, quadrature, free evolution, spin mixing and endpoint normalization. Python --check validates K at beta=0 against the coherent-spin kernel and all cross-products against direct enumeration.",
+    "raw": "Require finite values, metadata and shape as specified and projected norm <= (1+1e-9) exp((5h-c) beta/2).",
+    "gevp": "Every full and leave-one-block estimate at both times and all levels must have gram_min>1e-8, gram_condition<=1e8, finite energies and absolute Frobenius GEVP residual <=1e-8. Missing or invalid prevents pass. No regularization or dropped blocks.",
+    "finite_gate": "Both times, 3 independent entries each of symmetric G and K plus E0,E1,gap. All 18 absolute MC-FuzzifiED(finite) discrepancies <= tcrit*jackknife_SE + 1e-9. tcrit is Student t df=63 upper tail 0.05/(2*18), nominal simultaneous 95% Bonferroni. Require valid MC and reference including independent residual checks in compare.py.",
+    "physical": "Primary beta 0.40 gap. Require finite gate and budget <=0.01. Budget=(abs(MC-EDfinite)+abs(EDfinite-EDtrue)+tcrit*SE)/abs(EDtrue). Also report simultaneous 1% E0 and E1 by same gate and budgets, point errors, uncertainty and projection components separately. Undefined relative targets cannot pass. Empirical validation only, not a rigorous confidence guarantee.",
+    "failure": "Single ensemble. No optional extension or selection. Preserve all incomplete/failed attempts, stdout, stderr and available raw data. Infrastructure-only retry of unchanged inputs under new attempt ID after review. No combining attempts. Physics or validation failure stops expansion."
+  },
+  "resources": {
+    "host": "ResearchCluster epyc9755, 16 OpenMP threads, OMP_DYNAMIC=false, single-thread Python BLAS, 4 GiB requested MC memory",
+    "build": "ops/build.sh compiles g++ -std=c++17 -O3 -march=native -fopenmp -c af5.cpp then links g++ af5.o /usr/lib64/libpthread.so.0 /usr/lib64/libgomp.so.1 -o af5",
+    "solve": ["./af5 raw.bin", "python -I -B analysis.py raw.bin estimate.json"],
+    "compare_only_after_lock": "python -I -B compare.py estimate.json reference.json comparison.json",
+    "cost": "Record solver setup, path sampling inclusive of endpoint contractions, solver total, reduction and peak RSS per process. Parent records cluster execution and reference costs separately. Time, hashes, Git, scheduler, attempt IDs, software and node in parent freeze and execution records."
+  }
+}

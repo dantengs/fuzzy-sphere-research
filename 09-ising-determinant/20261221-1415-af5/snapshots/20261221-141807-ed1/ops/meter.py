@@ -1,0 +1,15 @@
+"""Record whole-process resource use without exposing either solver's stream."""
+import os, sys, time, json, resource
+label=sys.argv[1]
+args=sys.argv[2:]
+assert args[0].startswith('/')
+start=time.perf_counter_ns()
+p=os.posix_spawn(args[0],args,os.environ)
+child,s,u=os.wait4(p,0)
+elapsed=(time.perf_counter_ns()-start)*1e-9
+code=os.waitstatus_to_exitcode(s)
+with open(label+'.json','x') as out:
+    json.dump(dict(status=code,wall_s=elapsed,user_s=u.ru_utime,sys_s=u.ru_stime,
+                   maxrss_kib=u.ru_maxrss,argv=args,
+                   affinity=sorted(os.sched_getaffinity(0))),out)
+sys.exit(code if code>=0 else 128-code)

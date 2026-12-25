@@ -1,0 +1,4 @@
+kk/N12        export_kk_v035.jl  /nfs/work/researcher/Tcc_v0.0.1_20261011/results/N12_shadow_20261024   (shadow run: 3888 blocks + kkext 5442; (0,0) L3 has no L3->L4 edge)
+ope/N12       export_ope_edges.jl /nfs/work/researcher/Tcc_v0.0.1_20261011/results/fullQ_20261024/N12   (job 5537, JOB_ALL_PASS)
+physics/N12   parity  /nfs/work/researcher/Tcc_v0.0.1_20261011/results/parity_20261024/N12 (job 5441); ope3 /nfs/work/researcher/Tcc_v0.0.1_20261011/results/ope3_20261012/N12 (5425 edges); run files from /nfs/work/researcher/Tcc_v0.0.1_20261011/results/N12_shadow_20261024
+created 2026-10-25T16:18:56+08:00 on epyc9j15-64-0.cluster.home.arpa

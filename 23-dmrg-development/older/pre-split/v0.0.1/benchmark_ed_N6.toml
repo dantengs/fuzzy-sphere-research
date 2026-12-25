@@ -1,0 +1,11 @@
+N = 6
+g = 0.9
+out = "C:/projects/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/results/N6_tcc_ed"
+reference = ""
+require_validated_reference = false
+nev = 12
+native = 4
+action = 4
+workers = 4
+build_blas = 1
+solver_blas = 1

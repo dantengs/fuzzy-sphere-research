@@ -1,0 +1,117 @@
+diff --git a/packages/FuzzySphereCore/src/solvers.jl b/packages/FuzzySphereCore/src/solvers.jl
+index 9a3b7e4..139da84 100644
+--- a/packages/FuzzySphereCore/src/solvers.jl
++++ b/packages/FuzzySphereCore/src/solvers.jl
+@@ -362,3 +362,112 @@ function solve_stress_anchor(H, C2; mu::Real=2.0, maxiter::Int=350, tol::Real=1e
+     
+     return (; E=E_target, psi=psi, residual=res, c2_dev=c2_dev)
+ end
++
++
++
++"""
++    solve_penalized_eigenspace(H, C2; target_casimir=0.0, mu=2.0, nev=6, tol=1e-9, kwargs...)
++
++Solve the lowest `nev` eigenstates in the sector defined by `C2 == target_casimir`
++by applying a spectral penalty on unwanted Casimir multiplets.
++
++Returns `(values=E, vectors=V, c2_dev=c2_dev)`.
++"""
++
++"""
++    solve_penalized_eigenspace(H, C2; target_casimir=0.0, mu=2.0, nev=1, maxiter=350, tol=1e-10, rng=Random.default_rng())
++
++General model-agnostic spectral shift penalty solver.
++Computes the lowest `nev` eigenstates with Casimir eigenvalue `target_casimir` by applying
++the operator H_eff = H + mu * (C2 - target_casimir * I)^2 without constructing dense projection matrices.
++Returns (values=E, vectors=psi_mat, c2_dev=c2_devs, residuals=residuals).
++"""
++function solve_penalized_eigenspace(H, C2; target_casimir::Real=0.0, mu::Real=2.0, nev::Int=1, maxiter::Int=350, tol::Real=1e-10, rng=Random.default_rng())
++    n = size(H, 1)
++    # Ensure Krylov subspace is large enough for nev eigenvalues
++    m_max = min(n, max(maxiter, 4 * nev + 20))
++    V = zeros(Float64, n, m_max)
++    alpha = zeros(Float64, m_max)
++    beta = zeros(Float64, m_max)
++    
++    v0 = randn(rng, Float64, n)
++    v0 ./= norm(v0)
++    V[:, 1] = v0
++    
++    w = zeros(Float64, n)
++    w_c2 = zeros(Float64, n)
++    w_c2_2 = zeros(Float64, n)
++    
++    c0 = Float64(target_casimir)
++    mu_val = Float64(mu)
++    
++    m_actual = m_max
++    for j in 1:m_max
++        v_j = view(V, :, j)
++        mul!(w, H, v_j)
++        
++        # apply (C2 - c0*I)^2 = C2^2 - 2*c0*C2 + c0^2*I
++        mul!(w_c2, C2, v_j)
++        if abs(c0) < 1e-12
++            # target_casimir == 0, so (C2)^2
++            mul!(w_c2_2, C2, w_c2)
++            LinearAlgebra.axpy!(mu_val, w_c2_2, w)
++        else
++            LinearAlgebra.axpy!(-c0, v_j, w_c2)
++            mul!(w_c2_2, C2, w_c2)
++            LinearAlgebra.axpy!(-c0, w_c2, w_c2_2)
++            LinearAlgebra.axpy!(mu_val, w_c2_2, w)
++        end
++        
++        if j > 1
++            LinearAlgebra.axpy!(-beta[j-1], view(V, :, j-1), w)
++        end
++        alpha[j] = dot(v_j, w)
++        LinearAlgebra.axpy!(-alpha[j], v_j, w)
++        
++        # Twice reorthogonalization against existing Krylov basis
++        for _ in 1:2
++            for i in 1:j
++                h = dot(view(V, :, i), w)
++                LinearAlgebra.axpy!(-h, view(V, :, i), w)
++            end
++        end
++        
++        b = norm(w)
++        beta[j] = b
++        if b < 1e-14 || j == m_max
++            m_actual = j
++            break
++        end
++        V[:, j+1] = w ./ b
++    end
++    
++    T_mat = SymTridiagonal(alpha[1:m_actual], beta[1:m_actual-1])
++    F = eigen(T_mat)
++    
++    k = min(nev, m_actual)
++    E_targets = F.values[1:k]
++    psi_mat = V[:, 1:m_actual] * F.vectors[:, 1:k]
++    
++    c2_devs = Float64[]
++    res_vec = Float64[]
++    
++    for i in 1:k
++        psi = view(psi_mat, :, i)
++        psi_norm = norm(psi)
++        psi_mat[:, i] ./= psi_norm
++        
++        # Check C2 value
++        mul!(w_c2, C2, view(psi_mat, :, i))
++        c2_val = dot(view(psi_mat, :, i), w_c2)
++        push!(c2_devs, abs(c2_val - c0))
++        
++        mul!(w, H, view(psi_mat, :, i))
++        push!(res_vec, norm(w - E_targets[i] * view(psi_mat, :, i)))
++    end
++    
++    return (values=E_targets, vectors=psi_mat, c2_dev=c2_devs, residuals=res_vec)
++end
++
++
++

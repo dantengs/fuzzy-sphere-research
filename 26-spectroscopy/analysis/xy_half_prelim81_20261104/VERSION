@@ -1,0 +1,6 @@
+stageB-v2.1-prelim81 v0.1.0  (2026-11-04; v2.1.0 + partial top-L window as KK target, KK sources truncated to the guard, partial complement check)
+code/xy_half_prelim81.jl LEAN_VERSION="stageB-v2.1-prelim81"; base code/xy_half_lean.jl of v2.1 (d3ee0cd0...)
+gate: jobs/regress_N8_prelim81.sbatch -> PRELIM81_REGRESS_N8_ALL_PASS in logs/regress_N8_prelim81-*.out
+Tcc commit 232da369f399e6ec09574dc5f1a67df1e6352a6a
+cluster: /nfs/work/researcher/Tcc_XY_Prelim81_20261104 (code/jobs/docs read-only; manifest prelim81.sha256 includes VERSION)
+status: PRELIMINARY; not the N<=11 method (see docs/CHANGES_prelim81.md)

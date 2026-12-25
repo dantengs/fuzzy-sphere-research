@@ -1,0 +1,37 @@
+{
+  "version": "shell-krylov/1",
+  "n": [
+    3,
+    4
+  ],
+  "g": 1,
+  "vmc": {
+    "seed": 2026121371,
+    "groups": 64,
+    "draws": 4096,
+    "depth": 4,
+    "rank_cut": 1e-9
+  },
+  "fields": {
+    "seed": 2026121372,
+    "steps": [
+      0.04,
+      0.02
+    ],
+    "theta": [
+      0.08,
+      0.16,
+      0.24,
+      0.32,
+      0.48,
+      0.64,
+      0.8,
+      0.96
+    ],
+    "groups": 128,
+    "walkers": 256,
+    "min_snr": 5,
+    "min_ess_fraction": 0.5,
+    "max_share": 0.1
+  }
+}

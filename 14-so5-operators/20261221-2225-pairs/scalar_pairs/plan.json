@@ -1,0 +1,12 @@
+{
+  "id":"scalar-pairs-fixed-v1",
+  "scope":"Only the original N=5, g=1, 200-layer ordinary and extreme fields already sealed by pqmeasure jobs 43240 and 43241. Original hosts. No Markov chain, spectrum, or fitting.",
+  "inputs":["a72981df0ee6cc39717e00e0905a670b0fad4561bfe86436aa61b1b257e8597c","78f2a601b601deb058878e846e79af5f86192c7fa0712789c1a03d22c72675dd"],
+  "channels":"V0 V2 V4 D0 D1 D2 D3 D4. All complex ordered late by early unconnected moments, one and late at each insertion. V=|A03+A12|²; D=sum over all ordered flavor pairs |Afh|² with normalized orbital CG.",
+  "checks":"Compare frozen Greens and regenerated field outputs bytewise. All 12 time pairs: V block and endpoints vs production; midpoint D0-V0 vs energy; sum D = 90 and corresponding row and column identities. Half-offsets 0,5,11: independent exterior-power and ladder-basis actions for all complex endpoints and all 64 ordered entries. No reference spectrum.",
+  "half_offsets":[0,5,11],
+  "error":"max(abs(x-y)/max(1,abs(x),abs(y))) on each array, strictly below cutoff",
+  "cutoff":2e-8,
+  "timing":"One pass from existing packed Greens and one pass from field per original node. Include each pair time, full pass time and peak process VmHWM. Exclude setup and I/O from measure_us.",
+  "failure":"Stop immediately, preserve all evidence, diagnose before a targeted retry. No new samples or changes to thresholds."
+}

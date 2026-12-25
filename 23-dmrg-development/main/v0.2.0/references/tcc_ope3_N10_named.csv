@@ -1,0 +1,12 @@
+# source: /work/example/Tcc_v0.0.1_20261011/results/ope3_20261012/N10/ope3_named.csv (raw rows), g=0.9437
+channel,basis,value
+phi_phi_S_Gamma2,raw,0.19119100418624854
+phi_phi_S_Os,raw,0.2948490041289773
+phi_phi_T14_Gamma2,raw,1.1861770872268704
+SSS,raw,0.24773865736925416
+STT_singlet_insertion,raw,0.7917363785472986
+STT_tensor_insertion,raw,0.777605463269046
+TTT_trace,raw,2.6442551884726293
+TTT_isometric,raw,3.0723468924231145
+stress_S_stress_rank0,raw,-0.8436873573960781
+phi_phi_stress_canonical,raw,0.2537857475181451

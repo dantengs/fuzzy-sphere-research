@@ -1,0 +1,159 @@
+--- a/backend/blas_lapack.hpp
++++ b/backend/blas_lapack.hpp
+@@ -28,6 +28,12 @@
+ #ifdef __FAST_MATH__
+ #error "QR and Metropolis gates require IEEE floating-point semantics."
+ #endif
++
++#ifndef DQCP_OVERLAP_SCREEN
++#define DQCP_OVERLAP_SCREEN 0
++#endif
++static_assert(DQCP_OVERLAP_SCREEN>=0 && DQCP_OVERLAP_SCREEN<=2,
++              "overlap: 0 original, 1 certificate, 2 certificate with SVD shadow");
+ 
+ namespace transport {
+ using Z = std::complex<double>;
+@@ -132,6 +138,13 @@
+ 
+ inline OpenBLAS blas;
+ 
++#ifdef DQCP_OVERLAP_AUDIT
++struct OverlapAudit {
++    size_t passed=0, fallback=0, checked=0, mismatched=0;
++};
++inline thread_local OverlapAudit overlap_audit;
++#endif
++
+ // One workspace per history or per sweep, reused for every slice and branch.
+ template<class I> class Lapack {
+     I m, n, qr_work=0, svd_work=0;
+@@ -212,6 +225,44 @@
+         blas.call<4>(&n,&n,a.data(),&n,indices.data(),&info);
+         require(info==0,"zgetrf failed");
+         return diagonal_log_abs_det(a);
++    }
++
++    // Confined to local weights. Public diagnostics, marginal replays,
++    // out-of-range dimensions and all doubtful overlaps keep the original SVD.
++    double local_log_abs_det(Matrix& a, double floor, double limit) {
++        if constexpr (DQCP_OVERLAP_SCREEN!=0) {
++            if (n>=2 && n<=64) {
++                const double lower=overlap_lower_bound(a);
++                if (lower>0 && floor<lower/16 && limit>16*std::sqrt(n+1.)/lower) {
++                    const double value=diagonal_log_abs_det(scratch);
++#ifdef DQCP_OVERLAP_AUDIT
++                    ++overlap_audit.passed;
++#endif
++                    if constexpr (DQCP_OVERLAP_SCREEN==2) {
++#ifdef DQCP_OVERLAP_AUDIT
++                        ++overlap_audit.checked;
++#endif
++                        try {
++                            const double kappa=condition(a,floor,limit);
++                            require(sigma.back()>=lower && kappa<=std::sqrt(n+1.)/lower,"unsafe overlap bound");
++                            const double ref=log_abs_det(a);
++                            require(std::memcmp(&ref,&value,sizeof(double))==0,"changed overlap logdet");
++                        } catch (...) {
++#ifdef DQCP_OVERLAP_AUDIT
++                            ++overlap_audit.mismatched;
++#endif
++                            throw;
++                        }
++                    }
++                    return value;
++                }
++#ifdef DQCP_OVERLAP_AUDIT
++                ++overlap_audit.fallback;
++#endif
++            }
++        }
++        condition(a,floor,limit);
++        return log_abs_det(a);
+     }
+ 
+     // Only for the upper triangle extracted by reduced_qr, after its gate.
+@@ -280,6 +331,72 @@
+     }
+ 
+ private:
++    // Recompute the residual of the actual rounded factors, without
++    // assuming any particular pivot stability or LAPACK backward error.
++    double overlap_lower_bound(const Matrix& a) {
++        double anorm2=0;
++        for (auto z:a.a) anorm2+=std::norm(z);
++        if (!(anorm2<=n+.5)) return 0;
++        scratch=a;
++        if (dqcp::active_profile) ++dqcp::active_profile->lu_calls;
++        I info=0;
++        blas.call<4>(&n,&n,scratch.data(),&n,indices.data(),&info);
++        if (info!=0) return 0;
++        return n==5 ? certify_factors<5>(a,scratch,indices.data())
++                    : certify_factors<0>(a,scratch,indices.data());
++    }
++
++#ifdef DQCP_OVERLAP_AUDIT
++public: // test injected corrupt LU factors independently of the linked LAPACK
++#endif
++    // A lower bound on sigma_min(A), or 0 for "run the original SVD".
++    // The caller verified 2<=n<=64 and squared Frobenius norm <=n+.5.
++    // IPIV describes successive one-based row swaps, not a final permutation.
++    template<int fixed>
++    static double certify_factors(const Matrix& a, const Matrix& lu, const I* ipiv) {
++        const int N=fixed ? fixed : a.rows;
++        constexpr int capacity=fixed ? fixed : 64;
++        int perm[capacity];
++        for (int i=0;i<N;++i) perm[i]=i;
++        double det2=1;
++        for (Z z:lu.a) if (!(std::norm(z)<=100.)) return 0;
++        for (int j=0;j<N;++j) {
++            if (ipiv[j]<j+1 || ipiv[j]>N) return 0;
++            std::swap(perm[j],perm[ipiv[j]-1]);
++            double d2=std::norm(lu.a[j*(N+1)]);
++            if (!(d2>=0x1p-32)) return 0;
++            det2*=d2;
++            if (det2<0x1p-700 || det2>0x1p700) return 0;
++        }
++        if (!(det2>=0x1p-32)) return 0;
++        double error2=0;
++        Z r[capacity];
++        for (int j=0;j<N;++j) {
++            for (int i=0;i<N;++i) r[i]=a.a[j*N+perm[i]];
++            for (int k=0;k<=j;++k) {
++                const Z u=lu.a[j*N+k];
++                r[k]-=u;
++                for (int i=k+1;i<N;++i) r[i]-=lu.a[k*N+i]*u;
++            }
++            for (int i=0;i<N;++i) error2+=std::norm(r[i]);
++        }
++        if (!(error2<=0x1p-64)) return 0;
++        // Binary64, nearest, no reassociation. The checks give |component|<11,
++        // including the implicit unit diagonal. For n<=64 all scalar
++        // intermediates are <2^14. Each residual component uses <=257
++        // roundings with absolute errors <=2^-39 (also true for subnormals),
++        // combined by addition only. The sum-of-squares test bounds each
++        // computed component by 2^-31, hence ||PA-LU||_F < 2^-22.
++        // The positive Frobenius sum has <=8193 roundings along any path,
++        // so ||A||_F^2 < n+.51 and ||LU||_F^2 < n+1. By AM-GM the largest
++        // n-1 singular values of LU have product <=(1+2/(n-1))^((n-1)/2)<3.
++        // Pivot norms and their running product stay normal. Even with 1%
++        // slack, for D=sqrt(det2)>=2^-16 Weyl gives
++        // sigma_min(A) >= .99*D/3 - 2^-22 > D/4.
++        return .25*std::sqrt(det2);
++    }
++
++private:
+     double diagonal_log_abs_det(Matrix& a) {
+         double logdet=0.;
+         for (int i=0; i<n; ++i) logdet+=std::log(std::abs(a(i,i)));
+--- a/backend/transport.cpp
++++ b/backend/transport.cpp
+@@ -75,8 +75,7 @@
+ 
+     double weight(const Matrix& left, const Matrix& q, double vol, double lv) {
+         lapack.multiply(overlap,left,q,true);
+-        lapack.condition(overlap,64.*d*eps,limit);
+-        double value=2*(vol+lv+lapack.log_abs_det(overlap));
++        double value=2*(vol+lv+lapack.local_log_abs_det(overlap,64.*d*eps,limit));
+         require(std::isfinite(value),"nonfinite overlap log");
+         return value;
+     }

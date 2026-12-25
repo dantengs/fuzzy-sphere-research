@@ -1,0 +1,16 @@
+changed curves: 102 | by source: {'half_exact_blind_vectors': 102} | by route: {'phi': 52, 'T': 30, 'S': 20}
+status transitions: {('insufficient_points', 'partial_main_window'): 4, ('partial_main_window', 'ok'): 83, ('partial_main_window', 'partial_main_window'): 15}
+nN transitions: {(2, 3): 4, (3, 4): 2, (4, 5): 6, (5, 6): 7, (6, 7): 2, (7, 8): 81}
+|d intercept|: median 0.0041, max 0.0422; |d|/err_v median 0.19, max 1.47
+route  rank X_blind_name Z_blind_name  nN_v  iso_intercept_z  iso_intercept_v  iso_err_main_v    ratio
+  phi     1 14|L0|P+1|b2 35|L1|P-1|b4     4         0.742220         0.759051        0.011485 1.465382
+  phi     1 30|L0|P-1|b1 81|L1|P+1|b3     5         0.051142         0.048790        0.001657 1.419475
+    T     0 30|L0|P-1|b1 35|L0|P-1|b1     5         0.586254         0.591472        0.003849 1.355806
+  phi     0 14|L0|P+1|b2 35|L0|P-1|b1     5         0.410402         0.413828        0.002594 1.320665
+    T     0  5|L0|P-1|b1 35|L0|P-1|b1     5         0.037605         0.040947        0.002608 1.281504
+  phi     0 14|L0|P+1|b1 35|L0|P-1|b1     5         0.054026         0.055435        0.001102 1.277612
+    T     0  5|L0|P-1|b2 35|L0|P-1|b1     5         0.614915         0.607874        0.006019 1.169633
+    T     0 14|L0|P+1|b2 14|L0|P+1|b1     8         1.164064         1.168027        0.004456 0.889511
+
+phi-phi-J candidates (X = 5|L0|P-1, Z in rep 10 at L1, rank 1):
+zero

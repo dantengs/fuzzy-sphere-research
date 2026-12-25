@@ -1,0 +1,31 @@
+{
+  "id": "n5-angle-swap-v1",
+  "utc": "2026-12-22T02:08:03Z",
+  "scope": "Single N5 g1 diagnostic. All model and bridge parameters from p03/plan.json mc, including 200 steps dt=.04 and j=0..11. No other sizes or production decisions.",
+  "base": "/nfs/work/researcher/so5_n5_match_20261221",
+  "prior": "885732346f0e00ddb01b6cef9f0173e43717227dc1b4b31676e35d1a72312600",
+  "original": "routeE/moments.py (eb23f5844058557961e5a1ba66a7dcfbfd2cf9468aa9bbbaa777a01b51f27ced). Keep anchor, normalization, shape, signal, relative SE and drift. No J needed for a gap.",
+  "train": "One final measured midpoint per chain of pq01, ids 0..63, 64 saved fields. Real c = ratio of weighted sums of un-normal-ordered S2/S1 (include +5n per Q). No spectral fit or input. Freeze this operator before new sampling. Uncertainty conditional on operator. Check Q via ladder/Legendre and subtraction of constants.",
+  "test": {
+    "root_seed": 202612220208,
+    "task_id": "n5_angle_swap_v1",
+    "solversha": "30dfa5dc9a53407a3dbb56e186d8d23df818fa1ee7e40bb0be0f490703938737",
+    "chains": 64,
+    "ids": "0:64",
+    "parts": 5,
+    "trace": 2,
+    "warmup": 1024,
+    "blocks": 3,
+    "block_length": 96,
+    "measure_every": 2,
+    "complete_measurements_per_chain": 288,
+    "independent_units": "32 disjoint chain pairs i,i+32 time aligned; delete same whole pair in every method; baseline 64 deletion additionally reported; no warmup or cuts removed."
+  },
+  "models": "A = pooled V2,V4 E; B = pooled S2-c*S1; each also as U all distinct chain combinations (control), P direct exchange-odd matched samples, and R genuine swap conditional expectation of numerator and denominator (last 100 slices, full three-branch W, all Wick terms). For V methods use same pooled A anchor, recomputed per deletion. Angle direction fixed unscaled. No use of labels, no choices from data.",
+  "weights": "For each matched pair let h=(two_x+two_y-late_x*early_y-late_y*early_x)/2. P uses sum(r_x*r_y*h)/sum(r_x*r_y); R uses sum((p*h+p'*h')/(W+W')) / sum((p+p')/(W+W')), W=W_x*W_y and p=W*r_x*r_y. Prime recombines both trajectories. U includes all distinct chains and all times. Baseline uses pooled ratios and separate endpoint means before symmetrizing. Take real symmetric part last.",
+  "signal": "Primary M2/se of projected connected moments (fixed full-sample operator for SNR), supplementary M0, raw j=4 (tau=.32), j=8, recomputed-direction SNR and SE of gap. SNR improvements judged jointly for B/A, AR/A, BR/A, BR/B, AR/AP, BR/BP via delete-pair jackknife of log SNR ratio (inner delete-pair SE, fixed directions); Student t 31 df Bonferroni 6 at family 95%, positive estimable signals only. Report diagnostic ratios even if not significant. U/P are controls.",
+  "extract": "Every reported method uses moments M_d=sum_{k=0..3}(12,6,4,3)[k] C_{k+d}/25. Gap=-log(M2/M0)/.16. Side shifts 1,3. No invalid deletion excluded. Track raw positivity, all E gates (signal>=5, drift 95% envelope<=10%, SE/gap<=10%, shape etc), thirds and weight Kish, autocorrelation and concentration. No fitting if failed.",
+  "benchmark": "Only after independent blind review and immutable prediction. FuzzifiED N5/43179 same PH sign as ground, L=0 C5=0. Matched exact correlations used only to diagnose systematics after locking. Require E gates, central gap within 10% of FuzzifiED; matched discrete within 3 SE; continuous extraction within 5% of FuzzifiED, depth 8 vs 12 within 2%, discrete vs continuous 8 within 5%. Separately show two SE coverage and ground-only overlap. Missing controls => unresolved. No larger runs.",
+  "resources": "Use all 5 available epyc9755 nodes, one physical core per available parallel worker, single-thread BLAS. Fixed 64 chains/32 pairs; split 5 ways. Wall critical path = sum of max partition wall in each stage, no queue. Include archive I/O. Peak child ru_maxrss + sampled process trees, CPU per stage. Reuse FuzzifiED warm and cold, disclose machine. Historical training, build, validation separate.",
+  "gate": "Stage old final fields (0,32) and synthetic checks first, then old training fields. Relative error threshold 2e-8 scaled max(1,|a|,|b|) per checked entry, packed reference V, D sum, H energy, log weight, r, sample hash; recheck production rows and crossed identities. New inputs, synthetic and fixed paths audited before run. No observation of predictions or MC summaries until lock+independent audit. Preserve all failures. No tuning, no new seed. Infrastructure/coding failure before reveal allows isolated corrected attempt with new fingerprint and unchanged protocol."
+}

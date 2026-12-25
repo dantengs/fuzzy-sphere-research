@@ -1,0 +1,41 @@
+修正版独立验收条件（冻结于结果生成前）
+日期：2026-10-19。范围：N5–10 corrected release；不修改生产分析代码。
+
+先行工具验证
+review/acceptance_primitives.py 不导入生产代码，仅标准库。14组正/反例先通过，覆盖97键完整性、重复/缺失/空状态、N11拒绝、负CG归一化、未知相位拒绝、相反有符号路线不可用abs抹掉、负模长截距保留诊断、未认证odd-T物理空、误差缺失不填0、单位缩放、独立中心化回归。
+显式运行时：C:/Users/researcher/AppData/Local/Programs/Python/Python314/python.exe；本工具不依赖pandas或scipy，无须安装。
+
+A. 历史97条曲线逐条闭合
+1. 预期集合取audit_inputs/ope/legacy_620_affected_channels.csv的97个独立channel_key；修正台账必须恰好同一集合、每键一条记录、状态非空。
+2. 每条台账必须给出当前N≤10结果键/路线/诊断去向或明确未产生物理量的原因。不可仅写“已检查”或复制历史数值充数。诊断保留、窗口不足、符号未认证、身份未确认等皆可合法闭合，但不能假装完成数值修正。
+3. 台账可引用历史N11行说明影响；任何现行谱/OPE/后代/KK投影拟合、参考窗口、模型或route比较的Ns均不得含N11。
+4. 97为历史去向集合，不等于97条可报告物理系数，更不等于重新计算全部历史N5–11数据。
+
+B. 原始输入与full-Q
+1. 新inputs/fullQ每N的source_profile=full_saved_KK_Q_sources_no_tail_drop_v1，discarded_weight严格0，N字段匹配目录；共14951行。
+2. 所有整数KK路线所选行须精确回溯当前fullQ，不能在缺失时fallback到xy_ope_final旧裁剪矩阵。half保留独立命名空间和原始出处；禁止最近能量强贴整数态。
+3. source_file/原始行/精确键与实际me1/me2和归一化参数相符，报告单位及N一致。
+
+C. 有符号CG与odd tensor
+1. 用独立STF几何定义G=diag(-1,-1,-1,-1,4)/sqrt20，固定正zonal插入相位；tr(G³)=3/sqrt20，tr(J†GJ)=-1/sqrt20，三不变量范数sqrt(189/10)。不调用生产CG函数。
+2. N10 fullQ row345 s0_s0：me=0.013448136733178906，Z_T=0.007581453821650954，signedCG=+1/sqrt3；row1577 s1_s1：me=-0.004482712244392926，signedCG=-1/sqrt27。两者lambda3j均11.495669444767约，trace均2.644255188473。须在输出中有明确anchor与认证范围，不能先abs矩阵元/外推截距再恢复看似正确数值。
+3. 已认证的低表示符号要逐N重算，任何unsupported高表示/重数未解通道不得默认为正signed invariant。可保存带符号component及模长响应，标明相位未固定。
+4. 所有odd-spin T路线在global_odd_tensor_physical_certified=false下物理列为空；原始me1/me2、plus/minus方案、有限N诊断值与原因应可追溯。selection rule出现零时也不能伪装全局物理相位已认证。
+5. magnitude截距<0物理列为空，不取绝对值修复；signed invariant在明确相位约定下允许负值。
+
+D. 名称、论文存在性、身份
+1. S_prime与S_minus必须由实际(表示,L,真实宇称,谱序/精确键)区分；S_minus为奇宇称singlet；不得延续仅按旧mode编号的别名。
+2. C2=20 L0 P- r1必须保存generic paper existence、TVI_c4_r30/打印91/P等原论文证据，同时保留表示未消歧与不允许转移身份的状态；禁止计入confirmed outside-paper/new轨道。
+3. 低K支持、paper-P/D、能量混合、跨N排序假设、完整共形生成元认证不能混成一个布尔“已认证”。35prime结构零要保留限定。
+
+E. 外推、误差和路线差
+1. 主模型用实际可用N6–10；至少4点。中心化独立回归核对截距、SE。拟合Ns明确记录。
+2. 线性参考窗N5–9、N7–10分别与自身Ns绑定；主err=hypot(SE,max_linear_window_shift)。缺少所需误差或窗口时保留空值及状态，不暗填0。
+3. 二次和sqrt模型与主线性模型使用完全相同Ns。逐行检查模型Ns、样本数及可识别性；二次最少4点才有残差自由度，不用三点插值冒充误差估计。
+4. sigma_Delta是投影能量展宽，不能并入OPE或谱主拟合误差后丢掉来源。
+5. 3j/iso/trace中心值及SE、window误差、模型漂移、route差按同一方向归一化缩放；单位字段显式。
+6. 每对route只在两边共有Ns上拟合（不得比较各自不同Ns的全量截距）；保存common_Ns和两边中心值。双方signed且同一相位基时用abs(a-b)，不能用abs(abs(a)-abs(b))掩盖异号。双方只有模长时可比较模长；signed与magnitude混合需显式比较约定或不报告signed route差。
+7. route误差与主误差分列。模型/窗口误差仍是经验敏感性，不声称统计覆盖率。
+
+F. 交付与范围
+结果生成后将独立验收真实输出，并记录通过数、失败条目及范围。当前independent_acceptance_baseline.json只认证输入基准与关键几何数值，不是对未生成输出的预先验收。最终摘要、CSV、工作簿、ZIP解压复算须保持关键索引与科学数值一致。不得用相同生产函数重跑充当独立科学复核。

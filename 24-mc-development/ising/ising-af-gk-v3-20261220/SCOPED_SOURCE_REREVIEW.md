@@ -1,0 +1,33 @@
+# Scoped v3 scientific source re-review
+
+**CLEAN · SOURCE_REPAIR_REQUIRED_WITH_INFRASTRUCTURE_PENDING**
+
+The two previous contradictory positives now reject. A separate malformed-evidence serialization defect prevents a complete failure report. No final clearance, freeze, execution or release authority. Context checked without empirical exposure. Only immutable designated sources and independent synthetic reviewer materials used. No package import, physical inputs or calculations, production records, operational keys, job or production audit. No author changes.
+
+## New finding to resolve before source sign-off
+
+At MC c7d76cb18f5878dfcd6d307660649dd71f029b36, audit.py ledger line 117 subtracts two finite JSON scalars without validating the result. For singleton L0- supply full [-1e308] and projected [1e308]. Both inputs encode. Their signed difference is positive infinity. The strict transport encoder rejects the report. Minimal independent reproduction in review/scoped_overflow.py, SHA-256 5abbf274c0eada84ef9c3e3da37b8167dd69c119b8e70632763117dc772c4146. Run with python -B from the v3 MC worktree.
+
+The encrypted extension replaces only those two arrays in a complete synthetic control and updates its mock inventory binding. The supplied-full comparison fails. assess returns inconclusive, with all independent MC statistics still present in memory, but encode(report) raises ValueError. The exception path returns the same nonfinite row. audit_once would pass it to save at line 475, which encodes before writing. This loses the sealed report even with working storage. The NumPy warning from evidence.py comparison is distinct from the persistent Python scalar infinity. This is a failure-reporting defect, with no demonstrated false certification. The stress input is deliberately contradictory and implies nothing about any physical outcome.
+
+Guard derived differences before storing them, including deterministic, MC-target and intergrid differences at lines 117, 143 and 155. Keep original operands, explicitly mark unrepresentable differences unavailable with a reason, fail closed and preserve other computable results. Ensure strict serialization on exception paths. Do not clamp values, change thresholds or allow nonfinite JSON. Require a regression that successfully round-trips the inconclusive report with the unaffected statistics. Re-review the exact repair pin.
+
+## Exact comparison
+
+* MC fa231542e3ffe3f41847def7455c721e24f9fd2c to c7d76cb18f5878dfcd6d307660649dd71f029b36. New experiments/ising_af_gk tree 94404c664b00ae80044893338bf4af0e72956b5d. Only audit.py, evidence.py and test_synthetic.py changed. No model, sampler, workflow, analysis, grid, sample count, threshold, seed namespace 2026122505 or plan retuning.
+* ED b010d9e91d4794c6272437c3eeca3e8e23fce5e7 to ad4add66cf162b5f6d77c128ed166e865a1fa5f2. New experiments/ising_af_gk_reference tree 4842eb5f27400360de40071a93f643f9609e27e7. Changes limited to formal.py, test_formal.py, interface, README and checksums. SHA256SUMS digest e00657227c06612cc83594486bb594a42411a7b6398ce1c9e760c866dc30b1ef. Verified active files. Julia driver unchanged SHA-256 f31cb15898d96581bc434eaa1d1a9713a355922d3621d545b4b5aebb527e0e5b.
+* Contract 23887756a62fa926eaf693953bb0ad3891b01d1e SHA-256 62585602a637daeec346c02c49b21888b6c85c6760a08b30a76eec0e18afbf0d unchanged. Reused independent FuzzifiED mapping SHA-256 8f1168fac8734dd28c104aaf89ade6ff9891665f2d6fa2b6a11b162d3abe9c3e.
+
+## Corrected and verified
+
+* The original H0[2,0]=1.2e-10, H0[0,2]=7e-11 contradiction with matching lower-triangle targets now fails H0.off_sector before decomposition. Both directions of every off-sector pair enter the joint Frobenius norm. All ten coordinates and aggregate controls above and below tolerance behaved correctly. The positive 2,048-block synthetic replay with disposable encryption passed. Provenance and absolute K controls vetoed. Direct full, projected, finite, metric, symmetry and empty-count checks retained.
+* The exact early failure and residual disappearance now rejects at unsplit. Tested strict dimension and multiplicity tokens at both ends, unreported excess at all nine science stages, truncated streams, trailing bytes, nonzero exit and conflicting matrices. Reassembled private rejected bytes by offset and digest including a multichunk conflict. For a regression at finite_0, the sealer preserved the first five science stages through finite_0_matrices, earlier check history, failed stage, suffix and empty sealed list. The invalid frame did not enter the prefix. Synthetic failure.box remained ineligible. Missing prefix and unfinished maps could not supply subsequent comparisons.
+* Malformed finite G and a Boolean root, missing targets and rejected H0 retained independently computable predictions, grid checks, correlations, sector SE, stream SE, bias, precision, changes and matrix SEs. A usable K remained comparable when G was missing. Central, stream and deletion fault injections each attempted all 1,563 solves per grid. Complete deletions retained descriptive SE even on central or stream failure. Missing deletion axes explicitly named the failed replicate. This coverage does not overcome the serialization defect above.
+
+## Reviewer test record and limits
+
+Original probe, mapping, preliminary report and results preserved. Previous status copied to review/pre_scoped_review_status.json. Adapted only reviewer code. The first scoped harness shared a counts dictionary across frames. A JSON round trip isolated mutations to the intended frame. The extended harness initially compared in-memory NumPy arrays with list equality. Replaced that assertion with array equality checks. Both initial variants retained. Final review/scoped_extended_2.py SHA-256 5a67e9a4fb6be9764ae28f4f23747b8b2e613cc211ff8e14763a4d0e94c55151, results review/scoped_extended_results_2.txt. Exit 0 includes successful reproduction of the reporting gap. Synthetic sealer test mocked key input, destination, Julia subprocess and directory sync. No actual runtime or filesystem durability verification.
+
+## Independent pending gates
+
+The supervisor in the MC pin still omits six Julia variables. Replacement supervisor and process-group ownership, timeout, bounded private capture and drain, termination and failure reconciliation require exact final pins. Verify role-specific environment and assets, native dependencies, Julia, FuzzifiED and Python provenance, actual invocation binding, directory sync and capacity. Allocated-node nonphysical preflight remains separate. No infrastructure assumption or scientific execution approval follows from this review.

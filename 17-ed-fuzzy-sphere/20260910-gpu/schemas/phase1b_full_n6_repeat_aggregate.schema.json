@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1b full N=6 seven-sector repeat aggregate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "backend_id", "namespace", "contract_sha256",
+    "phase1_o5_contract_sha256", "provenance", "input_identity", "sector_aggregates", "children",
+    "repeat_comparisons", "exact_set_summary", "failures"
+  ],
+  "properties": {
+    "schema_version": {"const": "phase1b-full-n6-repeat-aggregate-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "backend_id": {"const": "fuzzified-1.3.0-cuda-cusparse-krylovkit-blocklanczos-adapter-fp64-v1"},
+    "namespace": {"const": "phase1b/o5-vector-highest-weight-v1/blocklanczos-cusparse-fp64-v1/full-n6-repeats-v1"},
+    "contract_sha256": {"$ref": "#/$defs/sha"},
+    "phase1_o5_contract_sha256": {"$ref": "#/$defs/sha"},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "input_identity": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {"$ref": "phase1b_full_n6_repeat_sector_aggregate.schema.json#/$defs/sector_identity"}
+    },
+    "sector_aggregates": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {"$ref": "phase1b_full_n6_repeat_sector_aggregate.schema.json"}
+    },
+    "children": {
+      "type": "array",
+      "maxItems": 42,
+      "items": {"$ref": "phase1b_full_n6_repeat_sector_aggregate.schema.json#/$defs/aggregate_child"}
+    },
+    "repeat_comparisons": {
+      "type": "array",
+      "maxItems": 105,
+      "items": {"$ref": "phase1b_full_n6_repeat_sector_aggregate.schema.json#/$defs/repeat_comparison"}
+    },
+    "exact_set_summary": {"$ref": "#/$defs/exact_set_summary"},
+    "failures": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "input_identity": {"minItems": 7},
+          "sector_aggregates": {
+            "minItems": 7,
+            "items": {
+              "allOf": [
+                {"$ref": "phase1b_full_n6_repeat_sector_aggregate.schema.json"},
+                {"properties": {"status": {"const": "computed_unvalidated"}}}
+              ]
+            }
+          },
+          "children": {"minItems": 42},
+          "repeat_comparisons": {"minItems": 105},
+          "exact_set_summary": {
+            "allOf": [
+              {"$ref": "#/$defs/exact_set_summary"},
+              {"properties": {"sector_count": {"const": 7}, "child_count": {"const": 42}, "within_mode_comparison_count": {"const": 42}, "cross_mode_comparison_count": {"const": 63}, "comparison_count": {"const": 105}, "distinct_invocation_uuid_count": {"const": 42}}}
+            ]
+          },
+          "failures": {"maxItems": 0}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonempty_string": {"type": "string", "minLength": 1},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_manifest_sha256", "git_head", "git_branch", "git_status"],
+      "properties": {
+        "source_manifest_sha256": {"$ref": "#/$defs/sha"},
+        "git_head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "git_branch": {"$ref": "#/$defs/nonempty_string"},
+        "git_status": {"type": "array", "maxItems": 0, "items": {"type": "string"}}
+      }
+    },
+    "exact_set_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sector_count", "child_count", "within_mode_comparison_count", "cross_mode_comparison_count",
+        "comparison_count", "distinct_invocation_uuid_count", "cuda_uuid"
+      ],
+      "properties": {
+        "sector_count": {"type": "integer", "minimum": 0, "maximum": 7},
+        "child_count": {"type": "integer", "minimum": 0, "maximum": 42},
+        "within_mode_comparison_count": {"type": "integer", "minimum": 0, "maximum": 42},
+        "cross_mode_comparison_count": {"type": "integer", "minimum": 0, "maximum": 63},
+        "comparison_count": {"type": "integer", "minimum": 0, "maximum": 105},
+        "distinct_invocation_uuid_count": {"type": "integer", "minimum": 0, "maximum": 42},
+        "cuda_uuid": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

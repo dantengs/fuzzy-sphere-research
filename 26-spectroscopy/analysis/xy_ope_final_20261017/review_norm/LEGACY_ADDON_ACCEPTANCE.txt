@@ -1,0 +1,48 @@
+Historical-record preservation review — 2026-10-17
+
+Accepted as a separate-protocol historical addon, not as an expansion of the
+certified physical scope of the new extraction.
+
+combined_tables/final.csv has 620 physical-channel keys: the 565 new-protocol
+defaults are retained, and 55 absent historical channels are appended. The
+original new-protocol files remain byte-identical to the recorded hashes.
+All 197 historical routes are preserved separately, including shared channels.
+Both original raw and extrapolation CSVs are archived byte-for-byte.
+
+The addon contains 1,332 per-size records: 1,319 selected historical records
+and 13 explicitly tagged N10 cached completions. The 47 routes without N5
+retain missing values; no missing coefficient is filled with zero.
+The 13 cached N10 values replay directly from their matrix element, insertion
+normalization, trace factor and spatial spin factor to 2.13e-15. Ten match
+the current-window table to 2.10e-15; three targets at Delta=6.8458151854 are
+outside the current target<=6.6 window and remain tagged extensions.
+
+Independent checks replay all 197 main linear fits, actual fit-size lists,
+standard errors, window errors, legacy-only route differences and conversion
+of errors into iso and trace conventions. Maximum fit/error discrepancy is
+1.78e-14. Direct trace-to-3j conversion differs by at most 3.56e-15.
+Original-only fits exclude the cached extension; augmented fits retain
+per-point profile metadata. Historical points never enter new default fits.
+
+N11 identity references are exact catalogue matches, with the negative
+singlet named S_minus and the higher positive singlet S_prime. This does not
+prove low-N identity. The addon explicitly flags 772 per-size historical
+identity uncertainties; 54 of its 55 appended channels consequently retain
+formal fit intercepts but leave physical coefficient fields blank.
+
+No parity projection or strict zero is inferred from an N11 label for a
+low-N historical row. Historical S insertions are rank0, where the fixed
+half-filled charge makes the parity-even correction identically vanish.
+Original trace coefficients are preserved. Numerical near-zero remains a
+numerical description, even for the three tiny outside-window N10 values.
+
+Machine-readable review, checks and reviewed output hashes:
+  legacy_addon_validation.json
+Independent validator:
+  validate_legacy_addon.py
+Cached N10 checks:
+  N10_cached_legacy_checks.json
+
+The 620 rows therefore preserve existing evidence across distinct protocols.
+They must not be described as 620 certified primary OPE coefficients or as
+a single homogeneous finite-size extraction with uniform source/target cuts.

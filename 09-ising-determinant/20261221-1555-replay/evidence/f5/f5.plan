@@ -1,0 +1,13 @@
+2026-12-21T08:05:07+00:00
+01379357065f9346eb2c79e41117302998cf4b41f968822f8d84740482341e1c  locks/fast01.sha
+10ffb7cf596f898440fc8113b8bcd5e67f98e3f2e95706c970c5c80d38cf26d0  jobs/fb5/seal
+86756105b680ba61536d5965b1b10bb4c253bf840bc8c11521b5cbb672a6021c  jobs/ft5/seal
+6ac80a168b0ce7367183f0b78f0a5efeb15d56f9beb4cbf3875dcaed6aac057f  jobs/r5mc/seal
+e2ba9993fd638cf4e81bb7245d522d3e6f5ffb28db0181e1106dfc59a086084e  jobs/ft5/layout
+Offline same-path audit. No parameter or seed changes, no new measurements, no ED input.
+No claim of numerical equivalence before all replay gates pass.
+Verify all job seals at each stage. If any stage fails, preserve the failure and stop.
+bash src/fast01/ops/dispatch.sh f5fbench fast01 1280 fbench 5 fb5 ft5
+bash src/fast01/ops/dispatch.sh f5fsmall fast01 8 fsmall 5 fb5 ft5 f5fbench r5mc
+bash src/fast01/ops/dispatch.sh f5freplay fast01 1280 freplay 5 fb5 ft5 f5fbench f5fsmall r5mc
+bash src/fast01/ops/dispatch.sh f5fverify fast01 1 fverify 5 r5mc f5freplay

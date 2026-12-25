@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "diagnostic_dirty", "backend_id", "namespace", "contract_sha256", "git_head", "git_branch", "git_status", "original_workspace_path", "effective_launch_workspace_path", "children", "child_receipt_bindings", "aggregate_path", "aggregate_sha256", "aggregate_exit_code", "source_paths"],
+  "properties": {
+    "schema_version": {"const": "phase1b-p8-repeat-receipt-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "diagnostic_dirty": {"type": "boolean"},
+    "backend_id": {"const": "fuzzified-1.3.0-cuda-cusparse-krylovkit-blocklanczos-adapter-fp64-v1"},
+    "namespace": {"const": "phase1b/o5-vector-highest-weight-v1/blocklanczos-cusparse-fp64-v1/repeats-v1"},
+    "contract_sha256": {"$ref": "#/$defs/sha"},
+    "git_head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "git_branch": {"type": "string", "minLength": 1},
+    "git_status": {"type": "array", "items": {"type": "string"}},
+    "original_workspace_path": {"type": "string", "minLength": 1},
+    "effective_launch_workspace_path": {"type": "string", "minLength": 1},
+    "children": {"type": "array", "maxItems": 6},
+    "child_receipt_bindings": {"type": "array", "maxItems": 6},
+    "aggregate_path": {"type": "string"},
+    "aggregate_sha256": {"type": "string"},
+    "aggregate_exit_code": {"type": "integer"},
+    "source_paths": {"type": "array", "minItems": 23, "maxItems": 23, "items": {"$ref": "#/$defs/source"}}
+  },
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "path", "sha256"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha"}
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"status": {"const": "computed_unvalidated"}}}, "then": {"properties": {"diagnostic_dirty": {"const": false}, "git_status": {"maxItems": 0}, "children": {"minItems": 6}, "child_receipt_bindings": {"minItems": 6}, "aggregate_sha256": {"$ref": "#/$defs/sha"}, "aggregate_exit_code": {"const": 0}}}}]
+}

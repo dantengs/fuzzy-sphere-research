@@ -1,0 +1,81 @@
+#!/bin/bash
+#SBATCH --partition=normal
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --hint=nomultithread
+#SBATCH --mem=4G
+#SBATCH --time=00:20:00
+set -euo pipefail
+release=$(realpath "$1")
+out=$(realpath -m "$2")
+blas=$(realpath "$3")
+action=$4
+py=${DQCP_PYTHON:-python3}
+cd "$release"
+sha256sum -c freeze.sha256 --quiet
+snapshot=$(sha256sum freeze.sha256 | cut -d' ' -f1)
+[[ "$snapshot" = "${DQCP_SNAPSHOT:?submit via frontend.submit}" ]]
+export DQCP_SNAPSHOT=$snapshot
+export PYTHONPATH="$release/src" PYTHONDONTWRITEBYTECODE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+exe=$release/build/dqcp_cpu
+mkdir -p "$out/audit"
+audit=$out/audit/$SLURM_JOB_ID
+scratch=
+finish() {
+    rc=$?
+    if [[ -n "$scratch" ]]; then
+        "$py" -B -c 'import shutil,sys; shutil.rmtree(sys.argv[1])' "$scratch"
+    fi
+    echo "exit=$rc utc=$(date -u -Is)" | tee -a "$audit.log"
+}
+trap finish EXIT
+{
+    date -u -Is
+    echo "$action $DQCP_SNAPSHOT"
+    uname -a
+    lscpu
+    scontrol show job "$SLURM_JOB_ID" || true
+    ldd "$exe"
+    ldd "$blas"
+    "$py" -V
+} > "$audit.log"
+case "$action" in
+    benchmark)
+        scratch=$(mktemp -d "${TMPDIR:-/tmp}/dqcp-XXXXXXXX")
+        fixtures=$scratch/fixtures
+        "$py" -B -m tests.fixtures "$5" --stage "$fixtures" > "$audit.fixtures.json"
+        "$py" -B -c 'import json,sys
+from frontend.archive import identity
+if identity(json.load(sys.stdin))!=sys.argv[1]:
+    raise ValueError("fixture selection changed after submission")' "${DQCP_FIXTURES_SHA256:?}" < "$audit.fixtures.json"
+        failed=0
+        "$py" -B -m unittest -v tests.test_analysis tests.test_frozen tests.test_fixtures || failed=1
+        "$py" -B -m tests.physics "$out" "$exe"_physics "$blas" || failed=1
+        "$py" -B -m frontend.run "$release/src/configs/tiny.json" "$scratch/tiny" --prepare-only
+        "${exe}_boundary" "$scratch/tiny/input.bin" "$blas" > "$out/boundary.json" || failed=1
+        cat "$out/boundary.json"
+        "$py" -B -m tests.benchmark "$fixtures" "$out" "$exe" "$blas" || failed=1
+        if [[ -e "$fixtures/spot.npz" ]]; then
+            "$py" -B -m tests.spot "$out/spot" "${exe}_spot" "$blas" --fixtures "$fixtures" || failed=1
+        fi
+        if [[ -e "$fixtures/bridge.bin" ]]; then
+            "${exe}_bridge" "$fixtures/bridge.bin" "$blas" > "$out/bridge.json" || failed=1
+            cat "$out/bridge.json"
+        fi
+        exit "$failed" ;;
+    run)
+        cfg=$5
+        chain=${SLURM_ARRAY_TASK_ID:-0}
+        dir=$out/chain-$chain
+        "$py" -B -u -m frontend.run "$cfg" "$dir" --release "$release" --binary "$exe" --blas "$blas" --chain-id "$chain"
+        report="$out/analysis-$chain.json"
+        if [[ -e "$report" ]]; then report="$out/analysis-$chain-$SLURM_JOB_ID.json"; fi
+        "$py" -B -m frontend.analysis "$dir" --output "$report"
+        if [[ -n "${6:-}" ]]; then
+            test "$chain" = 0
+            "$py" -B -m tests.legacy "$dir" "$6" "$out/legacy.json"
+        fi ;;
+    *) exit 2 ;;
+esac

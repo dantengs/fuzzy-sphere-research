@@ -1,0 +1,181 @@
+diff --git a/review/paper_2609_35960_readonly_20260930/public_KrylovKit/src/eigsolve/lockedlanczos.jl b/review/lockedlanczos_repair_20261002/repair_work/KrylovKit.jl/src/eigsolve/lockedlanczos.jl
+index 35d5769..e3f02ac 100644
+--- a/review/paper_2609_35960_readonly_20260930/public_KrylovKit/src/eigsolve/lockedlanczos.jl
++++ b/review/lockedlanczos_repair_20261002/repair_work/KrylovKit.jl/src/eigsolve/lockedlanczos.jl
+@@ -9,6 +9,18 @@ struct DeflatedOperator{F, T, O <: Orthogonalizer}
+     locked::OrthonormalBasis{T}
+     orth::O
+ end
++
++# Projection of A*v alone is insufficient: the subsequent Lanczos subtractions
++# can reintroduce a locked component, which is amplified when r is normalized.
++# Repair r only after the full recurrence (and after restart), before it becomes
++# the next basis vector. This is a roundoff correction to the projected Hermitian
++# factorization, not a change to its tridiagonal Rayleigh quotient.
++function project_locked_residual!(fact, locked)
++    isempty(locked) && return fact
++    fact.r, = orthogonalize!!(fact.r, locked, ModifiedGramSchmidt2())
++    fact.βs[fact.k] = norm(fact.r)
++    return fact
++end
+ function (op::DeflatedOperator)(x)
+     w = apply(op.operator, x)
+     isempty(op.locked.basis) && return w
+@@ -42,17 +54,12 @@ function eigsolve(
+     β = normres(fact)
+     tol::typeof(β) = alg.tol
+ 
+-    # Storage for the locked (hard-deflated) eigenpairs. All pairs locked during a single
+-    # restart share the same residual direction `r / β`, so only one vector per locking
+-    # event needs to be kept in order to be able to report residuals at the end.
++    # Storage for the locked (hard-deflated) eigenpairs. Their original-operator
++    # residuals are checked before locking and recomputed on return.
+     S = typeof(β)
+     Tv = eltype(basis(fact))
+     locked = OrthonormalBasis{Tv}()
+     lockedvalues = Vector{S}()
+-    lockednormres = Vector{S}()
+-    lockedresdirs = Vector{Tv}()
+-    lockedresevent = Vector{Int}()
+-    lockedrescoeff = Vector{S}()
+ 
+     # From here on the Krylov subspace is built for the deflated operator
+     iter = LanczosIterator(DeflatedOperator(A, locked, alg.orth), x₀, alg.orth)
+@@ -69,13 +76,6 @@ function eigsolve(
+         nlocked = length(locked)
+ 
+         # diagonalize Krylov factorization
+-        if β <= tol && nlocked + K < howmany
+-            if alg.verbosity >= WARN_LEVEL
+-                msg = "Invariant subspace of dimension $(nlocked + K) (up to requested tolerance `tol = $tol`), "
+-                msg *= "which is smaller than the number of requested eigenvalues (i.e. `howmany == $howmany`)."
+-                @warn msg
+-            end
+-        end
+         if K == krylovdim || β <= tol || (alg.eager && nlocked + K >= howmany)
+             U = copyto!(view(UU, 1:K, 1:K), I)
+             f = view(HH, K + 1, 1:K)
+@@ -101,7 +101,29 @@ function eigsolve(
+                 end
+             end
+ 
+-            if nlocked + converged >= howmany || β <= tol
++            # Confirm a proposed convergence stop in the original problem. The
++            # projected residual omits couplings to finitely accurate locked states.
++            if nlocked + converged >= howmany
++                nc = 0
++                for i in 1:converged
++                    v = basis(fact) * view(U, :, i)
++                    Av = apply(A, v)
++                    D[i] = real(inner(v, Av) / inner(v, v))
++                    r = add!!(Av, v, -D[i])
++                    numops += 1
++                    norm(r) <= tol || break
++                    nc += 1
++                end
++                converged = nc
++            end
++            # A retained converged Ritz vector can have β < tol even though
++            # unexplored directions remain. Only a numerical breakdown justifies
++            # returning fewer than requested; otherwise continue expanding.
++            breakdown = β <= eps(one(β)) * maximum(abs, D)
++            if (breakdown || iszero(β)) && nlocked + K < howmany && alg.verbosity >= WARN_LEVEL
++                @warn "Numerically invariant subspace of dimension $(nlocked + K), smaller than the requested $howmany eigenvalues."
++            end
++            if nlocked + converged >= howmany || breakdown || iszero(β)
+                 break
+             elseif alg.verbosity >= EACHITERATION_LEVEL
+                 nshow = min(howmany - nlocked, K)
+@@ -111,6 +133,7 @@ function eigsolve(
+ 
+         if K < krylovdim # expand Krylov factorization
+             fact = expand!(iter, fact; verbosity = alg.verbosity)
++            project_locked_residual!(fact, locked)
+             numops += 1
+         else ## lock, shrink and restart
+             if numiter == maxiter
+@@ -122,14 +145,25 @@ function eigsolve(
+             # accuracy than floating point allows would stall the iteration, and from above
+             # by the convergence tolerance. The last requested eigenpair is never locked,
+             # so that the active subspace always contributes at least one Ritz pair to the
+-            # final result.
++            # final result. Likewise retain at least one of the current K Ritz vectors;
++            # locking all K would leave no column for a nonempty restarted factorization.
+             tol_lock = min(
+                 max(alg.tol_lock, (nlocked + K) * maximum(abs, D) * eps(one(β))),
+                 tol
+             )
+             nl = 0
+-            while nl < converged && nlocked + nl < howmany - 1 &&
++            while nl < min(converged, K - 1) && nlocked + nl < howmany - 1 &&
+                     abs(f[nl + 1]) <= tol_lock
++                # A small projected residual need not be a small residual of A
++                # when previously locked vectors have finite accuracy. Test tol,
++                # not tol_lock: the latter controls the projected residual only.
++                # Refresh the Rayleigh value to avoid accumulated Ritz-value drift.
++                v = basis(fact) * view(U, :, nl + 1)
++                Av = apply(A, v)
++                D[nl + 1] = real(inner(v, Av) / inner(v, v))
++                r = add!!(Av, v, -D[nl + 1])
++                numops += 1
++                norm(r) <= tol || break
+                 nl += 1
+             end
+ 
+@@ -165,13 +199,9 @@ function eigsolve(
+             B = basis(fact)
+             B = basistransform!(B, view(U, :, 1:(nl + keep)))
+             if nl > 0
+-                push!(lockedresdirs, scale(residual(fact), 1 / β))
+                 @inbounds for i in 1:nl
+                     push!(locked, B[i])
+                     push!(lockedvalues, D[i])
+-                    push!(lockednormres, abs(f[i]))
+-                    push!(lockedresevent, length(lockedresdirs))
+-                    push!(lockedrescoeff, f[i])
+                 end
+                 @inbounds for j in 1:keep
+                     B[j] = B[nl + j]
+@@ -182,6 +212,7 @@ function eigsolve(
+ 
+             # Shrink Lanczos factorization
+             fact = shrink!(fact, keep; verbosity = alg.verbosity)
++            project_locked_residual!(fact, locked)
+             numiter += 1
+         end
+     end
+@@ -199,21 +230,23 @@ function eigsolve(
+     # Compute eigenvectors
+     V = view(U, :, 1:nactive)
+ 
+-    # Compute convergence information. Locked pairs report the residual they had at the
+-    # moment they were locked, measured with respect to the deflated operator.
++    # Certify the original problem, including the component discarded by deflation.
+     vectors = let B = basis(fact)
+         vcat(copy(locked.basis), [B * v for v in cols(V)])
+     end
+-    residuals = let r = residual(fact)
+-        vcat(
+-            [scale(lockedresdirs[lockedresevent[i]], lockedrescoeff[i]) for i in 1:nlocked],
+-            [scale(r, last(v)) for v in cols(V)]
+-        )
+-    end
+-    normresiduals = let f = f
+-        vcat(lockednormres, [abs(f[i]) for i in 1:nactive])
++    residuals = map(eachindex(vectors)) do i
++        v = vectors[i]
++        Av = apply(A, v)
++        values[i] = real(inner(v, Av) / inner(v, v))
++        add!!(Av, v, -values[i])
+     end
+-    converged = nlocked + converged
++    numops += length(vectors)
++    normresiduals = norm.(residuals)
++    by, rev = eigsort(which)
++    p = sortperm(values; by = by, rev = rev)
++    values, vectors = values[p], vectors[p]
++    residuals, normresiduals = residuals[p], normresiduals[p]
++    converged = count(<=(tol), normresiduals)
+ 
+     if (converged < howmany) && alg.verbosity >= WARN_LEVEL
+         @warn """LockedLanczos eigsolve stopped without convergence after $numiter iterations:

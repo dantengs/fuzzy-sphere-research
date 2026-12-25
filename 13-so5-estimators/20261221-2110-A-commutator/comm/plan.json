@@ -1,0 +1,29 @@
+{
+  "name": "finite_block_commutator_v1",
+  "design": "D = O T^h - T^h O. h=8 equals the time span of the frozen five-point window, 4*0.08. V0,V2,V4. J unchanged. No spectral value used.",
+  "h": 8,
+  "j": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "mc": "Postprocessing only. Replay accepted fields. First uniform contrast check, one measurement per chain (144 of 288), 64 chains, 200 cyclic settings for matched variance reduction check only. No new random fields. Extend only if independently verified and effective.",
+  "groups": [
+    "F0 raw centered baseline",
+    "D1 single averaged, no VEV correction (diagnostic only)",
+    "D2 double reflected difference, no VEV correction (primary)",
+    "RB Rao-Blackwell full cyclic orbit of the same measurements"
+  ],
+  "exact": "continuous L=200,300, discrete L=200. Same gates plan.json, anonymous input arrays and frozen blind2 extractor. Verify F0,F11 vs prior and new trial bounds. Treat raw D2 as the test input; no subtracting its one-point functions. Include projected contamination and every new raw entry.",
+  "quality": "Keep B2 blind2 gates, prior errors and no reference tuning. No large-scale sample increase until improvements. For diagnostic use positive V2,V4 block with scaling by measured baseline diagonal at t=0. Compare rms error relative to integrated signal across original center windows. Check exact estimator first. No successful old-data fit counts as independent trial.",
+  "diagnostic_limit": "Initial test at most 64 paths from baseline. Require independent fixed-field identities and agreement with matched raw entries before extending. Retain all attempted results."
+}

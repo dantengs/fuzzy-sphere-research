@@ -1,0 +1,14 @@
+2026-12-21T08:16:52+00:00
+01379357065f9346eb2c79e41117302998cf4b41f968822f8d84740482341e1c  locks/fast01.sha
+66dd38628c43aaa2d5803d5727e4a8781e9ca54e7180c399bca87ad60b420384  jobs/fb6/seal
+a0b8f0678fc0e1a80649e778245df78f652bc3f0e1d6e695eb0dccc367d0fb62  jobs/ft6/seal
+4d083a47b3319912a2f36d3219693e0ff05981ad5d3f87dc9ecf0b5259bb374d  jobs/r6mc/seal
+e2ba9993fd638cf4e81bb7245d522d3e6f5ffb28db0181e1106dfc59a086084e  jobs/ft6/layout
+09b72119d86ae9e7897e7040d012099696e96f7f34bfada0dd29dab6f81746ee  locks/fast6
+Offline same-path audit. No parameter or seed changes, no new measurements, no ED input.
+No claim of numerical equivalence before all replay gates pass.
+Verify all job seals at each stage. If any stage fails, preserve the failure and stop.
+bash src/fast01/ops/dispatch.sh f6fbench fast01 1280 fbench 6 fb6 ft6
+bash src/fast01/ops/dispatch.sh f6fsmall fast01 8 fsmall 6 fb6 ft6 f6fbench r6mc
+bash src/fast01/ops/dispatch.sh f6freplay fast01 1280 freplay 6 fb6 ft6 f6fbench f6fsmall r6mc
+bash src/fast01/ops/dispatch.sh f6fverify fast01 1 fverify 6 r6mc f6freplay

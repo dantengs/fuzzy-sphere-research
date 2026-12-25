@@ -1,0 +1,13 @@
+# v0.2.0 SU(2)_A x SU(2)_B scheme, N=6 at Tcc g*(6) (cloud test; compare with configs/ope_N6_gstar_noL.toml)
+scheme = "su2xsu2"
+N = 6
+g = 0.8614354464649371
+out = "/tmp/claude-0/fsrun/N6ab"
+scratch_root = "/tmp/claude-0/fsrun/N6ab_scratch"
+n_threads = 2
+stack_mem_gb = 2
+bond_dims = [200, 400, 800]
+sweeps_per_stage = 10
+lambda_C = 5.0
+proj_weight = 20.0
+iprint = 0

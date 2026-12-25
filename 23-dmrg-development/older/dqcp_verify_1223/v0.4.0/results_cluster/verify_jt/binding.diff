@@ -1,0 +1,37 @@
+--- ../perf04-01/v4/verify_join.py	2026-12-23 13:31:00.195522840 +0800
++++ v0.4.0/tools/verify_join.py	2026-12-23 16:48:03.000000000 +0800
+@@ -56,7 +56,7 @@
+     sv._side = side
+ 
+ 
+-def native_form(original, stats, both, single):
++def native_form(original, stats, both, workers):
+     import ctypes as ct
+     from hashlib import sha256
+     import os
+@@ -70,7 +70,10 @@
+     args = ct.c_longlong*3
+     call.argtypes = [ct.py_object,ct.py_object,ct.c_int,ct.c_int,ct.c_int,ct.POINTER(ct.c_longlong)]
+     call.restype = ct.c_int
+-    threads = 1 if single else int(os.environ["SLURM_CPUS_PER_TASK"])
++    available = int(os.environ["SLURM_CPUS_PER_TASK"])
++    threads = available if workers is None else workers
++    if not 1<=threads<=available:
++        raise ValueError("invalid assembly worker count")
+ 
+     def form(side,offsets,h,group,width,reverse):
+         if not reverse and not both:
+@@ -111,9 +114,10 @@
+                 return cached_form(side,offsets,h,group,width,reverse,stats)
+             return original(side,offsets,h,group,width,reverse)
+         sv._form = form
+-    elif mode in ("native","native1","right"):
+-        sv._form = native_form(original,stats,mode!="right",mode=="native1")
++    elif mode in ("native","native1","native2","native4","native8","native16","right"):
++        workers = int(mode[6:]) if mode.startswith("native") and mode[6:] else None
++        sv._form = native_form(original,stats,mode!="right",workers)
+     else:
+         raise ValueError(mode)
+-    if mode in ("shared","native","native1","right"):
++    if mode!="cache":
+         share_left()

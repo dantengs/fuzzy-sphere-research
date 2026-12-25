@@ -1,0 +1,43 @@
+{
+  "figures": {
+    "flat": {
+      "dimensions": [
+        2200,
+        1000
+      ],
+      "files": {
+        "scalar.pdf": "2e08b242d68339781741cd10999fac4ea678621f77e111a25b9c5b3e70604d80",
+        "scalar.png": "1e551a26b3a6817e6242d5b76c272a80c8ebfee429f94a32885996d296aa7bcb"
+      },
+      "tamper_rejected": true
+    },
+    "holes": {
+      "dimensions": [
+        2200,
+        1000
+      ],
+      "files": {
+        "scalar.pdf": "136f6ab360e1f68d5c0b93cb59d8a3326b1cd09b0dcb961e582dc49c7c5b0887",
+        "scalar.png": "58af70fc030618f460f1cabe676212b83f4b0acbf690df20e5c441d8958c9417"
+      },
+      "tamper_rejected": true
+    },
+    "slope": {
+      "dimensions": [
+        2200,
+        1000
+      ],
+      "files": {
+        "scalar.pdf": "85d2395de1a14fd57cf7a75494b47351f8614ef82102a1bbffa3465874795e87",
+        "scalar.png": "cadb385eedebf134c4e82f1feffc79db74109e7f77ca1197d9137b02d33a66a9"
+      },
+      "tamper_rejected": true
+    }
+  },
+  "sources": {
+    "render_s.py": "9a898239578c40d203ab808b2cbf4a92b115a1912e411886e6356ca1fda619a1",
+    "test_chart.py": "100ddd3e98489f451fda7306a2e60b2e6364e3512e4e49b057681d6c84261dc8",
+    "verify_s.py": "159010c24191ef1c21c1b37f4b87cbb2b3659dd5d67f7679af1154e8139f728d"
+  },
+  "synthetic": true
+}

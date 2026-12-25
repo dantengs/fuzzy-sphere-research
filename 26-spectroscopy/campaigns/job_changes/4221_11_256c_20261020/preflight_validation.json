@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "tests": [
+    "bash syntax",
+    "Python syntax",
+    "Julia parse-only",
+    "original full-Q/parity/index helper tests",
+    "checkpoint binding positive/exact/changed-g/changed-window fixtures",
+    "Slurm test-only resource feasibility"
+  ],
+  "physics_inputs_recomputed_in_preflight": false,
+  "production_verification": "Deferred to checked-load/window gates and original StageB verifier in job4887",
+  "job_id": "4887",
+  "submission_and_256_core_affinity_confirmed": true,
+  "automatic_monitoring_created": false
+}

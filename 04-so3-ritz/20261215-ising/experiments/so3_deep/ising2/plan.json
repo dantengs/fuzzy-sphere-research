@@ -1,0 +1,333 @@
+{
+  "schema": "so3-ising-plan/2",
+  "modules": {
+    "sample": [
+      "experiments/so3_deep/ising2/trial.py",
+      "so3_deep/paired/measure.py",
+      "so3_deep/capped/spectrum.py"
+    ],
+    "reference": [
+      "experiments/so3_deep/ising2/reference.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/ising2/ischeck.py",
+      "experiments/so3_deep/ising2/replay.py",
+      "experiments/so3_deep/ising2/estimator.py",
+      "experiments/so3_deep/ising2/evaluate.py"
+    ],
+    "sum": [
+      "experiments/so3_deep/ising2/total.py"
+    ]
+  },
+  "stages": {
+    "ib1": {
+      "jobs": {
+        "ibs4": {
+          "entry": "trial",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sample",
+            "sizes": [
+              4
+            ]
+          }
+        },
+        "ibt4": {
+          "entry": "total",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sum",
+            "sizes": [
+              4
+            ]
+          }
+        },
+        "ibr4": {
+          "entry": "reference",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "reference",
+            "sizes": [
+              4
+            ]
+          }
+        },
+        "ibs5": {
+          "entry": "trial",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sample",
+            "sizes": [
+              5
+            ]
+          }
+        },
+        "ibt5": {
+          "entry": "total",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sum",
+            "sizes": [
+              5
+            ]
+          }
+        },
+        "ibr5": {
+          "entry": "reference",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "reference",
+            "sizes": [
+              5
+            ]
+          }
+        },
+        "ibs6": {
+          "entry": "trial",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sample",
+            "sizes": [
+              6
+            ]
+          }
+        },
+        "ibt6": {
+          "entry": "total",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sum",
+            "sizes": [
+              6
+            ]
+          }
+        },
+        "ibr6": {
+          "entry": "reference",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "reference",
+            "sizes": [
+              6
+            ]
+          }
+        },
+        "ibs7": {
+          "entry": "trial",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sample",
+            "sizes": [
+              7
+            ]
+          }
+        },
+        "ibt7": {
+          "entry": "total",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sum",
+            "sizes": [
+              7
+            ]
+          }
+        },
+        "ibr7": {
+          "entry": "reference",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "reference",
+            "sizes": [
+              7
+            ]
+          }
+        },
+        "ibs8": {
+          "entry": "trial",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sample",
+            "sizes": [
+              8
+            ]
+          }
+        },
+        "ibt8": {
+          "entry": "total",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "sum",
+            "sizes": [
+              8
+            ]
+          }
+        },
+        "ibr8": {
+          "entry": "reference",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "kind": "reference",
+            "sizes": [
+              8
+            ]
+          }
+        }
+      }
+    },
+    "ib_check1": {
+      "source": "ib1",
+      "jobs": {
+        "ibverify": {
+          "entry": "ischeck",
+          "minutes": 90,
+          "mem_gib": 8,
+          "inputs": [
+            "ibs4",
+            "ibt4",
+            "ibr4",
+            "ibs5",
+            "ibt5",
+            "ibr5",
+            "ibs6",
+            "ibt6",
+            "ibr6",
+            "ibs7",
+            "ibt7",
+            "ibr7",
+            "ibs8",
+            "ibt8",
+            "ibr8"
+          ],
+          "cases": {
+            "sizes": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "inputs": {
+              "ibs4": {
+                "kind": "sample",
+                "sizes": [
+                  4
+                ]
+              },
+              "ibt4": {
+                "kind": "sum",
+                "sizes": [
+                  4
+                ]
+              },
+              "ibr4": {
+                "kind": "reference",
+                "sizes": [
+                  4
+                ]
+              },
+              "ibs5": {
+                "kind": "sample",
+                "sizes": [
+                  5
+                ]
+              },
+              "ibt5": {
+                "kind": "sum",
+                "sizes": [
+                  5
+                ]
+              },
+              "ibr5": {
+                "kind": "reference",
+                "sizes": [
+                  5
+                ]
+              },
+              "ibs6": {
+                "kind": "sample",
+                "sizes": [
+                  6
+                ]
+              },
+              "ibt6": {
+                "kind": "sum",
+                "sizes": [
+                  6
+                ]
+              },
+              "ibr6": {
+                "kind": "reference",
+                "sizes": [
+                  6
+                ]
+              },
+              "ibs7": {
+                "kind": "sample",
+                "sizes": [
+                  7
+                ]
+              },
+              "ibt7": {
+                "kind": "sum",
+                "sizes": [
+                  7
+                ]
+              },
+              "ibr7": {
+                "kind": "reference",
+                "sizes": [
+                  7
+                ]
+              },
+              "ibs8": {
+                "kind": "sample",
+                "sizes": [
+                  8
+                ]
+              },
+              "ibt8": {
+                "kind": "sum",
+                "sizes": [
+                  8
+                ]
+              },
+              "ibr8": {
+                "kind": "reference",
+                "sizes": [
+                  8
+                ]
+              }
+            },
+            "checks": [
+              "operators",
+              "sectors",
+              "propagation",
+              "draws",
+              "count",
+              "blocks",
+              "trial_sum",
+              "spectrum",
+              "joint_jackknife",
+              "acceptance"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

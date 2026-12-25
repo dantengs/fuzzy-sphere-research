@@ -1,0 +1,83 @@
+{
+  "schema_version": "o5-rbm-n6-design-v1",
+  "project_state_version": "o5-rbm-pilot-n4-final-20260912T123229",
+  "run_id": "o5_rbm_n6_20260912T082250Z_v3",
+  "source_branch": "codex/o5-rbm-pilot",
+  "status": "cluster_ready_unsubmitted",
+  "model": {
+    "nm": 6,
+    "hamiltonian": "H_density-U1*H_gradient+h1*H_field",
+    "sector_mode": "highest",
+    "target_published_states_per_sector": 14,
+    "guard_states_per_sector": 2,
+    "solve_states_per_sector": 16,
+    "publication_boundary_rule": "target if clear; else close upward within guards while retaining one state above; else highest clear lower boundary >=6; actual count recorded per sector",
+    "eig_tol": 1e-8,
+    "svd_relative_cutoff": 1e-12,
+    "ncv_rule": "min(max(2*solve_count,solve_count+10),dimension)",
+    "exact_solver": "one production GetEigensystem call followed by deterministic orthogonal-span Rayleigh-Ritz refinement; deficient/nonfinite/nonorthogonal/excess-residual result hard-fails",
+    "local_smoke_solver": "dense N=4 only; Windows Julia 1.10/FuzzifiED GetEigensystem postprocessing is not treated as a cluster solver validation"
+  },
+  "sectors": [
+    {"index":1,"q1":0,"q2":0,"parity":0,"ry":1,"dimension":4450,"target_published":14,"solved":16},
+    {"index":2,"q1":0,"q2":0,"parity":0,"ry":-1,"dimension":4322,"target_published":14,"solved":16},
+    {"index":3,"q1":1,"q2":0,"parity":1,"ry":1,"dimension":3221,"target_published":14,"solved":16},
+    {"index":4,"q1":1,"q2":0,"parity":1,"ry":-1,"dimension":3221,"target_published":14,"solved":16},
+    {"index":5,"q1":1,"q2":1,"parity":0,"ry":1,"dimension":2676,"target_published":14,"solved":16},
+    {"index":6,"q1":1,"q2":1,"parity":0,"ry":-1,"dimension":2676,"target_published":14,"solved":16},
+    {"index":7,"q1":2,"q2":0,"parity":0,"ry":1,"dimension":1658,"target_published":14,"solved":16},
+    {"index":8,"q1":2,"q2":0,"parity":0,"ry":-1,"dimension":1577,"target_published":14,"solved":16},
+    {"index":9,"q1":4,"q2":0,"parity":0,"ry":1,"dimension":73,"target_published":14,"solved":16},
+    {"index":10,"q1":4,"q2":0,"parity":0,"ry":-1,"dimension":55,"target_published":14,"solved":16}
+  ],
+  "parameter_rectangle": {"u_min":0.241,"u_max":0.253,"h_min":-0.122,"h_max":-0.110},
+  "snapshots": [[0.241,-0.122],[0.241,-0.110],[0.253,-0.122],[0.253,-0.110],[0.247,-0.116]],
+  "timing_grid": {
+    "u_values": [0.242,0.2445,0.247,0.2495,0.252],
+    "h_values": [-0.121,-0.1185,-0.1155,-0.113,-0.111],
+    "points": 25,
+    "random_seed": 260911675,
+    "blocks": 5,
+    "points_per_block": 5
+  },
+  "holdouts": [
+    [0.2416,-0.1207],[0.2428,-0.1174],[0.2433,-0.1116],
+    [0.2451,-0.1211],[0.2457,-0.1142],[0.2464,-0.1108],
+    [0.2476,-0.1202],[0.2482,-0.1171],[0.2491,-0.1119],
+    [0.2504,-0.1214],[0.2511,-0.1147],[0.2524,-0.1106]
+  ],
+  "gates": {
+    "affine_action_relative": 1e-12,
+    "minimum_holdouts": 10,
+    "ritz_upper_bound_tolerance": 5e-8,
+    "ritz_residual_absolute": 1e-4,
+    "ritz_residual_relative": 1e-4,
+    "energy_absolute": 5e-4,
+    "protected_dimension_absolute": 5e-4,
+    "protected_dimension_completeness": "all six of phi,S,T2,J,stress,T4 finite in direct and RB",
+    "tuning_cost_absolute": 5e-4,
+    "l2_c2_residual": 5e-5,
+    "principal_angle_radians": 1e-2,
+    "cutoff_gap": 1e-6,
+    "slope_relative": 1e-7,
+    "slope_absolute": 1e-9,
+    "retained_condition": 1e12
+  },
+  "cluster": {
+    "job_name": "o5_rbm_n6_ar2609_11675_v3",
+    "host_alias": "ResearchCluster",
+    "partition": "long",
+    "nodes": 1,
+    "tasks": 1,
+    "cpus_per_task": 32,
+    "memory": "48G",
+    "wall_time": "01:00:00",
+    "exclude": "example-node-384-4",
+    "julia": "/cluster/releases/current/software/julia/1.11.7/bin/julia",
+    "project": "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/project",
+    "depot": "/scratch/researcher/fuzzy_sphere_o5_paper_scale_20260829/depot",
+    "deployment_root": "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/deployments/o5_rbm_n6_20260912T082250Z_v3",
+    "result_root": "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/o5_rbm_n6_20260912T082250Z_v3",
+    "production_source_snapshot": "deployment/o5_vector_scan.jl (SHA-256 16750f5b91f8ec99a4eabb1e5976a20d427d8b43618c47305c62bfd48218e380)"
+  }
+}

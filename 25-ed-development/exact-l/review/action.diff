@@ -1,0 +1,134 @@
+diff --git a/models/SO5DQCP/src/action.jl b/models/SO5DQCP/src/action.jl
+index 8dfd38e..50cdb5b 100644
+--- a/models/SO5DQCP/src/action.jl
++++ b/models/SO5DQCP/src/action.jl
+@@ -7,6 +7,10 @@ struct Contraction
+     right::Matrix{Float64}
+     scratch::Matrix{Float64}
+ end
++# Scheduling-only knobs: gates below decide which traversals run threaded; they
++# never change the computed values, and the serial paths are untouched.
++const DEFAULT_LAYOUT_PARALLEL_DIM = 2048
++const DEFAULT_ORBIT_PARALLEL_WORK = 2048
+ # Largest-cost-first bins are constructed once, outside the hot action.
+ function action_bins(costs, count=Threads.nthreads())
+     bins=[Int[] for _ in 1:min(count,length(costs))]
+@@ -29,17 +33,22 @@ struct BlockAction <: AbstractMatrix{Float64}
+     tiles::Vector{OwnerTile}
+     contractions::Vector{Vector{Int}}
+     layouts::Vector{Vector{Int}}
++    layout_parallel_dim::Int
++    BlockAction(sector,inputs,outputs,owners,parallel,tiles,contractions,layouts;
++                layout_parallel_dim=DEFAULT_LAYOUT_PARALLEL_DIM)=
++        new(sector,inputs,outputs,owners,parallel,tiles,contractions,layouts,layout_parallel_dim)
+ end
+ Base.size(A::BlockAction)=(A.sector.dim,A.sector.dim)
+ LinearAlgebra.issymmetric(::BlockAction)=true
+ LinearAlgebra.ishermitian(::BlockAction)=true
+-function BlockAction(s,X,Y,owners,parallel::Bool)
++function BlockAction(s,X,Y,owners,parallel::Bool;tiles_per_worker=1,
++                     layout_parallel_dim=DEFAULT_LAYOUT_PARALLEL_DIM)
+     costs=[sum((2.0*size(t.left,1)*size(t.left,2)*size(t.right,2)+
+                 2.0*size(t.left,1)*size(t.right,2)*size(t.right,1) for t in ts);init=0.0)
+            for ts in owners]
+-    # Avoid fragmenting the tiny BLAS calls in N4/N6; four tiles per worker
++    # Avoid fragmenting the tiny BLAS calls in N4/N6; a few tiles per worker
+     # is a scheduling target, not extra scratch allocation.
+-    target=max(262144.0,sum(costs)/max(1,4*Threads.nthreads()))
++    target=max(262144.0,sum(costs)/max(1,tiles_per_worker*Threads.nthreads()))
+     tiles=OwnerTile[]; tilecost=Float64[]
+     for gi in eachindex(owners)
+         nr=size(Y[gi],1)
+@@ -51,9 +60,11 @@ function BlockAction(s,X,Y,owners,parallel::Bool)
+     end
+     layoutcost=[sum(channel_size(s.channels[ci]) for (ci,_,_) in g.placements;init=0)
+                 for g in s.groups]
+-    BlockAction(s,X,Y,owners,parallel,tiles,action_bins(tilecost),action_bins(layoutcost))
++    BlockAction(s,X,Y,owners,parallel,tiles,action_bins(tilecost),action_bins(layoutcost);
++                layout_parallel_dim)
+ end
+-function BlockAction(s::BlockLazySector,den::Real,pair::Real;parallel=false)
++function BlockAction(s::BlockLazySector,den::Real,pair::Real;parallel=false,tiles_per_worker=1,
++                     layout_parallel_dim=DEFAULT_LAYOUT_PARALLEL_DIM)
+     X=[zeros(g.dim24,g.dim13) for g in s.groups]; Y=deepcopy(X)
+     owners=[Contraction[] for g in s.groups]
+     scratch=[Dict{Tuple{Int,Int},Matrix{Float64}}() for g in s.groups]
+@@ -68,7 +79,7 @@ function BlockAction(s::BlockLazySector,den::Real,pair::Real;parallel=false)
+     for t in s.hden_tasks; add(t,den); end
+     for t in s.hpair_base_tasks; add(t,pair); end
+     for t in s.transfer_forward_tasks; add(t,pair); add(t,pair,true); end
+-    BlockAction(s,X,Y,owners,parallel)
++    BlockAction(s,X,Y,owners,parallel;tiles_per_worker,layout_parallel_dim)
+ end
+ gather!(A::BlockAction,x)=gather_layout!(A.inputs,A.sector,x)
+ function gather_layout!(matrices,sector,x,groups=eachindex(sector.groups))
+@@ -100,7 +111,7 @@ end
+ function LinearAlgebra.mul!(y::AbstractVector{Float64},A::BlockAction,x::AbstractVector{Float64})
+     length(x)==length(y)==size(A,1) || throw(DimensionMismatch())
+     if A.parallel && Threads.nthreads()>1
+-        if A.sector.dim>=32768
++        if A.sector.dim>=A.layout_parallel_dim
+             Threads.@threads :dynamic for b in eachindex(A.layouts)
+                 gather_layout!(A.inputs,A.sector,x,A.layouts[b])
+             end
+@@ -110,7 +121,7 @@ function LinearAlgebra.mul!(y::AbstractVector{Float64},A::BlockAction,x::Abstrac
+         Threads.@threads :dynamic for b in eachindex(A.contractions)
+             for ti in A.contractions[b]; contract_tile!(A,A.tiles[ti]); end
+         end
+-        if A.sector.dim>=32768
++        if A.sector.dim>=A.layout_parallel_dim
+             Threads.@threads :dynamic for b in eachindex(A.layouts)
+                 scatter_layout!(y,A.sector,A.outputs,A.layouts[b])
+             end
+@@ -143,12 +154,18 @@ struct CompactAction <: AbstractMatrix{Float64}
+     buffers::Vector{Vector{Float64}}
+     orbit_bins::Vector{Vector{Int}}
+     parallel_orbits::Bool
+-end
+-function CompactAction(A::BlockAction,U::OrbitIsometry)
++    orbit_parallel_work::Int
++    CompactAction(full::BlockAction,isometry::OrbitIsometry,input,output,buffers,
++                  orbit_bins,parallel_orbits;
++                  orbit_parallel_work=DEFAULT_ORBIT_PARALLEL_WORK)=
++        new(full,isometry,input,output,buffers,orbit_bins,parallel_orbits,orbit_parallel_work)
++end
++function CompactAction(A::BlockAction,U::OrbitIsometry;orbit_parallel_work=DEFAULT_ORBIT_PARALLEL_WORK)
++    work=sum(length(o.q)+size(o.q,1) for o in U.orbits;init=0)
+     CompactAction(A,U,zeros(U.full_dimension),zeros(U.full_dimension),
+                   [zeros(size(o.q,1)) for o in U.orbits],
+                   action_bins([length(o.q)+size(o.q,1) for o in U.orbits]),
+-                  sum(length(o.q)+size(o.q,1) for o in U.orbits;init=0)>=32768)
++                  work>=orbit_parallel_work;orbit_parallel_work)
+ end
+ Base.size(A::CompactAction)=(A.isometry.compact_dimension,A.isometry.compact_dimension)
+ LinearAlgebra.issymmetric(::CompactAction)=true
+@@ -188,9 +205,12 @@ function LinearAlgebra.mul!(y::AbstractVector{Float64},A::CompactAction,x::Abstr
+ end
+ Base.:*(A::CompactAction,x::AbstractVector{Float64})=mul!(zeros(size(A,1)),A,x)
+ """Four flavours, Ne=2N, H(V0)=Hden+V0*Hpair; general exact L, optional selected charge-stabilizer projection."""
+-function hamiltonian(s::BlockLazySector,V0::Real;compact=false,parallel=false,isometry=nothing)
+-    A=BlockAction(s,1.0,V0;parallel)
+-    compact ? CompactAction(A,isometry===nothing ? compact_isometry(s) : isometry) : A
++function hamiltonian(s::BlockLazySector,V0::Real;compact=false,parallel=false,isometry=nothing,
++                     layout_parallel_dim=DEFAULT_LAYOUT_PARALLEL_DIM,
++                     orbit_parallel_work=DEFAULT_ORBIT_PARALLEL_WORK,tiles_per_worker=1)
++    A=BlockAction(s,1.0,V0;parallel,tiles_per_worker,layout_parallel_dim)
++    compact ? CompactAction(A,isometry===nothing ? compact_isometry(s) : isometry;
++                            orbit_parallel_work) : A
+ end
+ 
+ struct DQCPFamily{T,U,F}
+@@ -213,11 +233,7 @@ end
+ function action_workspace(A::BlockAction)
+     buffers=IdDict{Matrix{Float64},Matrix{Float64}}()
+     BlockAction(A.sector,[zeros(size(x)) for x in A.inputs],[similar(y) for y in A.outputs],
+-      [[Contraction(t.input,t.coefficient,t.left,t.right,get!(() -> similar(t.scratch),buffers,t.scratch)) for t in ts] for ts in A.owners],A.parallel)
++      [[Contraction(t.input,t.coefficient,t.left,t.right,get!(() -> similar(t.scratch),buffers,t.scratch)) for t in ts] for ts in A.owners],A.parallel;
++      layout_parallel_dim=A.layout_parallel_dim)
+ end
+ action_workspace(A::CompactAction)=CompactAction(action_workspace(A.full),A.isometry)
+-
+-
+-
+-
+-

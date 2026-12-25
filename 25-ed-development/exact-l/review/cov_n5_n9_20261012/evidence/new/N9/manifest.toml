@@ -1,0 +1,158 @@
+config_digest = "60d602d526d2d4ca569390e166efa458b6f292457717ec5fd920075a8a07805a"
+julia = "1.11.7"
+tcc_version = "0.1.15"
+git_commit = "6e2f75ef925f948d89c66496611316958bf7da47"
+code_tree = "b68f728b8a3fe9e59aad2f5691d292e78517b69a9390f2e9df50d952b360ecb7"
+physics_digest = "bbd966aea376cd8ccae4bb06cfd660591073f472cdcc5c197108785f4c220aa8"
+
+[physics]
+exchange = "true"
+g = "tuned"
+lmax = "4"
+block_nev = "Dict{String, Any}(\"s0_s1_L4\" => 493, \"s0_s1_L1\" => 192, \"s0_s1_L3\" => 308, \"s0_s1_L2\" => 308)"
+tune = "Dict{String, Any}(\"start\" => 0.9, \"bounds\" => [0.5, 1.5], \"maxpoints\" => 24)"
+N = "9"
+blocks = "[[0, 0, 0], [0, 0, 1], [0, 0, 2], [0, 0, 3], [0, 0, 4], [0, 1, 0], [0, 1, 1], [0, 1, 2], [0, 1, 3], [0, 1, 4], [0, 2, 0], [0, 2, 1], [0, 2, 2], [0, 2, 3], [0, 2, 4], [1, 1, 0], [1, 1, 1], [1, 1, 2], [1, 1, 3], [1, 1, 4], [1, 2, 0], [1, 2, 1], [1, 2, 2], [1, 2, 3], [1, 2, 4], [2, 2, 0], [2, 2, 1], [2, 2, 2], [2, 2, 3], [2, 2, 4]]"
+nev = "120"
+parity = "both"
+parity_nev = "Dict{String, Any}(\"s0_s0_L4\" => [192, 192], \"s0_s0_L3\" => [120, 192], \"s1_s1_L4\" => [192, 192], \"s1_s1_L2\" => [192, 192], \"s1_s1_L3\" => [192, 192])"
+
+[stages.summary]
+summary = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/cov_v0114/N9/summary.tsv"
+config_digest = "60d602d526d2d4ca569390e166efa458b6f292457717ec5fd920075a8a07805a"
+g = 0.9149510000000001
+stage_digest = "829bba6623b55b53a1fa98065fc3b34815c66ec79726d57d9dcb10c6f95880b0"
+EJ = 15.814008762544155
+E0 = 12.484141242664396
+status = "done"
+physics_report = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/cov_v0114/N9/physics_report.toml"
+ET = 17.478953804502098
+wall_s = 1.059358835220337
+finished = "1791751929"
+F = 6.776256409768422e-6
+peak_rss_gib = 19.459468841552734
+
+[stages.tune]
+config_digest = "1240629603dbd7c80a30d78ac546fb11400fd15cb3dadfc11d0c77492d69b239"
+points = 6
+g = 0.9149510000000001
+status = "done"
+wall_s = 45.19113492965698
+stage_digest = "7489c520c801a55df99ede119e3e725cb9df7c5e3b8e346e860d76177b5f4a00"
+finished = "1791731224"
+F = 6.7762564111006895e-6
+peak_rss_gib = 2.5437545776367188
+
+[stages.kk]
+config_digest = "60d602d526d2d4ca569390e166efa458b6f292457717ec5fd920075a8a07805a"
+status = "done"
+alpha = 0.6006244957373619
+projected_states = 4105
+wall_s = 1824.7831149101257
+stage_digest = "7d3bc8eed1c11a33c5893f205b9b2a8d6d522dc1681e4dac5110b9248bffc477"
+finished = "1791751918"
+peak_rss_gib = 19.459468841552734
+coefficients = [-601.5262370503027, 558.7834342274583]
+
+[stages.targets]
+config_digest = "60d602d526d2d4ca569390e166efa458b6f292457717ec5fd920075a8a07805a"
+status = "done"
+targets = 36
+wall_s = 10982.076305866241
+stage_digest = "b5c3257f6ffe810046098136f7c07dea3533fae6a38ad53aed96684dabaad286"
+solved = 27
+finished = "1791750094"
+peak_rss_gib = 19.459468841552734
+
+[stages.basis]
+config_digest = "1240629603dbd7c80a30d78ac546fb11400fd15cb3dadfc11d0c77492d69b239"
+sha256 = "795f78a1cb6c8fe8ab39e2b0ba3837ebf4d17f8672590ebbeb7df84aa8e2fbdf"
+status = "done"
+segment_checkpoint = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/cov_v0114/N9/segment_spaces.ckpt"
+wall_s = 6.306807041168213
+stage_digest = "7489c520c801a55df99ede119e3e725cb9df7c5e3b8e346e860d76177b5f4a00"
+finished = "1791731179"
+peak_rss_gib = 1.1597557067871094
+
+[stages.spectrum]
+max_C2_residual = 0.00017910373936565172
+config_digest = "60d602d526d2d4ca569390e166efa458b6f292457717ec5fd920075a8a07805a"
+states = 6869
+status = "done"
+wall_s = 292.8061110973358
+finished = "1791733975"
+peak_rss_gib = 9.88210678100586
+residency = "all"
+max_H_residual = 9.89127628044188e-11
+concurrency = 1
+stage_digest = "4ea53a3fa3a1d15103af53dbda102720b580a961826375040510216025f0a9d8"
+
+[stages.ope]
+config_digest = "60d602d526d2d4ca569390e166efa458b6f292457717ec5fd920075a8a07805a"
+status = "done"
+wall_s = 9.548663854598999
+stage_digest = "829bba6623b55b53a1fa98065fc3b34815c66ec79726d57d9dcb10c6f95880b0"
+finished = "1791751928"
+peak_rss_gib = 19.459468841552734
+
+    [stages.ope.edges]
+    status_projected_all = "finite_N_candidate_not_certified_CFT_OPE"
+    density_normalization = 0.2701195752667904
+    "projected_all:phi_phi_stress" = 0.12094259437210413
+    phi_energy = 13.455719140739856
+    tensor_energy = 14.904448535336847
+    half_tensor_energy = 14.904448535336908
+    f_phi_phi_T_half = 1.1807562959154199
+    half_current_energy = 15.814008762544152
+    half_phi_energy = 13.45571914073984
+    N = 9
+    "projected_scalar_raw_spin2:phi_phi_S" = 0.185252318838582
+    "projected_scalar_raw_spin2:phi_phi_T14" = 1.1807562959154148
+    status_raw = "finite_N_candidate_not_certified_CFT_OPE"
+    tower_rows = 206
+    f_phi_phi_J = 0.7551645055627034
+    radius_squared = 9
+    status_projected_scalar_raw_spin2 = "finite_N_candidate_not_certified_CFT_OPE"
+    "raw:phi_phi_stress" = 0.12094259437210413
+    half_vs_integer_phi_energy_difference = -1.5987211554602254e-14
+    "raw:phi_phi_S" = 0.185252318838582
+    g = 0.9149510000000001
+    "projected_scalar_raw_spin2:phi_phi_stress" = 0.12094259437210413
+    "projected_all:phi_phi_S" = 0.185252318838582
+    interpretation = "raw finite-N estimates; no continuum extrapolation; not certified CFT OPE data"
+    J_factor = "sqrt(3)*abs(Gamma2_rank1)/abs(vacuum_phi_Gamma0)"
+    "projected_all:phi_phi_T14" = 1.1807562959154148
+    T_factor = "sqrt(2)*abs(Gamma2_rank0)/abs(vacuum_phi_Gamma0)"
+    "raw:phi_phi_T14" = 1.1807562959154148
+    half_dims = [50532, 149432]
+    half_signed_conjugacy_error = 5.551115123125783e-17
+
+[[window_history]]
+tcc_version = "0.1.14"
+time = "1791732501"
+
+    [window_history.to]
+    block_nev = "Dict{String, Any}(\"s0_s1_L4\" => 192, \"s0_s1_L1\" => 192, \"s0_s1_L3\" => 192, \"s0_s1_L2\" => 192)"
+    parity_nev = "Dict{String, Any}(\"s0_s0_L4\" => [192, 192], \"s0_s0_L3\" => [120, 192], \"s1_s1_L4\" => [192, 192], \"s1_s1_L2\" => [192, 192], \"s1_s1_L3\" => [192, 192])"
+
+    [window_history.from]
+    block_nev = "Dict{String, Any}()"
+    parity_nev = "Dict{String, Any}()"
+[[window_history]]
+tcc_version = "0.1.14"
+time = "1791733319"
+
+    [window_history.to]
+    block_nev = "Dict{String, Any}(\"s0_s1_L4\" => 308, \"s0_s1_L1\" => 192, \"s0_s1_L3\" => 308, \"s0_s1_L2\" => 308)"
+
+    [window_history.from]
+    block_nev = "Dict{String, Any}(\"s0_s1_L4\" => 192, \"s0_s1_L1\" => 192, \"s0_s1_L3\" => 192, \"s0_s1_L2\" => 192)"
+[[window_history]]
+tcc_version = "0.1.14"
+time = "1791733682"
+
+    [window_history.to]
+    block_nev = "Dict{String, Any}(\"s0_s1_L4\" => 493, \"s0_s1_L1\" => 192, \"s0_s1_L3\" => 308, \"s0_s1_L2\" => 308)"
+
+    [window_history.from]
+    block_nev = "Dict{String, Any}(\"s0_s1_L4\" => 308, \"s0_s1_L1\" => 192, \"s0_s1_L3\" => 308, \"s0_s1_L2\" => 308)"

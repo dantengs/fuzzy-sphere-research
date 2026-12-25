@@ -1,0 +1,62 @@
+{
+  "title": "N5–10 修正版谱与三点响应外推",
+  "snapshot_date": "2026-10-19",
+  "inputs": {
+    "physics": "inputs/physics",
+    "fullQ": "inputs/fullQ",
+    "half": "inputs/half",
+    "paper": "inputs/paper",
+    "cg": "inputs/cg/cg_factors.json",
+    "cached_raw_targets": "inputs/cached_raw_targets",
+    "kk_diagnostics": "inputs/kk_diagnostics",
+    "provenance": "inputs/provenance",
+    "historical_reference": "inputs/historical_reference"
+  },
+  "sizes": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "main_sizes": [
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "window_sizes": [
+    [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    [
+      7,
+      8,
+      9,
+      10
+    ]
+  ],
+  "spectrum_delta_max": 6.6,
+  "max_L": 4,
+  "paper_reference_max": 5.5,
+  "stability_width": 0.1,
+  "family_spacing_tolerance": 0.1,
+  "kk_threshold": 0.25,
+  "require_cached_raw_targets": true,
+  "release_revision": "corrected_v3",
+  "correction_spec": "correction_v1",
+  "global_odd_tensor_physical_certified": false,
+  "kk_weight_gate": 0.9,
+  "kk_thresholds": [
+    0.05,
+    0.1,
+    0.25,
+    0.5
+  ]
+}

@@ -1,0 +1,111 @@
+# Tcc_v0.0.1 — Zhou SO(5) DQCP 的统一段算符库与通用 N 求谱
+
+基线：`codex/zhou-v0.0.5`（645864c）合并 `codex/zhou-n11-cpu-opt`（3a66e5a）。
+物理定义（H = H_den − g·H_pair、全局 C2 及奇偶 N 相位 −½(−1)^{N−1}、2+2 分段、(s_A,s_B,L) 块）
+与 v0.0.5 冻结版逐字相同；FuzzifiED 包（673810c1）与 KrylovKit 文件未修改，新代码全部在 `src/`。
+
+## 新增内容
+
+| 文件 | 内容 |
+|---|---|
+| `src/model.jl` | 通用 N 的段空间参数、H/C2 项、g 无关模板与 `set_g!`；段基底单次读取校验（读入同时算 SHA，可选持久回执） |
+| `src/seglib.jl` | **统一段算符库**：按（段空间、算符各 m 分量的精确内容、秩、sector 偏移）为键；H、C2、A/B 两段、各 (s_A,s_B) 组合共用；**分块并行构建器**：只算三角规则允许的角动量块、按列分块、Julia 任务并行（BLAS 单线程），不形成整块临时矩阵 |
+| `src/exchange.jl` | 对角块 (s,s,L) 的段交换宇称：半长度约化空间、等距映射、约化作用 |
+| `src/runner.jl` | 通用 N 求谱：段组合调度（末次使用后释放）、可选宇称分扇区、逐块原子检查点、H/C2 残差 |
+| `src/matvec.jl` | 列分块负载均衡 matvec（实验：N11/N12 上未优于原内核，默认不用） |
+| `src/fast_simplify.jl` | 可选：运行时启用分批 SimplifyTerms（默认关闭） |
+| `test/t1..t4`, `bench/b1..b3` | 正确性与性能测试 |
+
+## 验证（ResearchCluster，example-node-384-3）
+
+见 `RESULTS.md`。
+
+## v0.1.x（在 Tcc_v0.0.1 分支上逐项递增，tag `Tcc_v0.1.0` … `Tcc_v0.1.17`）
+
+| 版本 | 内容 |
+|---|---|
+| v0.1.0 | 冻结已验证状态；`TCC_VERSION`；本地回归 `test/regress.jl`（N=4,5,6） |
+| v0.1.1 | Lanczos 期间 BLAS 多线程（`solver_blas`，默认 16；算符作用内部仍强制 BLAS=1） |
+| v0.1.2 | H/C2 残差与 C2 标签用块作用（`post_h`/`post_c`，按 `post_bytes` 分列）；检查点后台写入 |
+| v0.1.3 | 段算符库按归一化内容共享，比例因子吸收进 CompOperator 通道系数（`segops_shared!`/`absorb!`）；KK 生成元项磁盘缓存；规范化摘要 |
+| v0.1.4 | 生产宇称选择：`parity`=both/plus/minus，`parity_nev`、`block_nev` |
+| v0.1.5 | 驻留开关 `residency`=all（N≤11 默认，可 `concurrency`>1 多块并发）/ pair（N≥12 默认，段空间拆成 bases+每段文件，同时最多 2 段常驻）/ minimal（H 与 C2 不同时常驻）；eig.ckpt 可续算复用 |
+| v0.1.6 | `extend_targets` 迁到统一库：frontier 判据、逐步扩 k、独立种子复核、简并簇内 C2 对角化 |
+| v0.1.7 | **统一入口** `bin/tcc.jl run.toml`：basis → spectrum → targets → kk → ope → summary；manifest、可续跑、物理配置冻结 |
+| v0.1.8 | 跨平台规范哈希：`file_digest`/`tree_digest`（CRLF→LF、POSIX 路径按字节排序）、Python 孪生 `tools/canonical_hash.py`、`.gitattributes`、`git_commit()` |
+| v0.1.9 | 耦合调优 `tune` 阶段（冻结 v0.0.5 求根逻辑，点检查点，`run.g = "tuned"`） |
+| v0.1.10 | OPE 阶段（Γ² 边、整数/半整数扇区 φφJ、φφT）；KK 共轭/μ 诊断、SO(5) 类型；residency minimal |
+| v0.1.11 | minimal 驻留保留 H 段算符（C2 阶段不再重建，N=11 峰值内存下降） |
+| v0.1.12 | 高阶单态塔 S、S′、S″…：`parity_nev`/`target_parity`、`kk.pairs`、φ×φ 单态塔 |
+| v0.1.13 | 每一步检查点落盘、按阶段结果续跑（线程/驻留变化不重算）、`physics_report.toml` |
+| v0.1.14 | **窗口扩展只算新态**：`spectrum.extend = true` 时增大 nev/parity_nev/block_nev/blocks，已存本征向量逐位保留，新态以 deflation 求出；target 窗口同样扩展；KK/OPE 边只算新增的源×靶块 |
+| v0.1.15 | target 窗口 C2 抛光 `polish_c2!`：不同 SO(5) 表示的偶然近简并态（能隙 < 1e-3）在 C2、H 上联合对角化，消除 Lanczos 容差级的混合（N9 (0,0) L4：C2=5/14 相距 1.8e-5，C2 残差 1.3e-6 → 2.9e-7）；`bench/coverage_run.jl` 覆盖驱动 |
+| v0.1.16 | **内建验收门槛**（2026-10-12 审查 V15-1…9 从外部脚本移入代码，见下节）：每个谱块、target 窗口在写入或复用时检查有限、升序、归一、完整正交（V†V）、H/C2 残差 ≤1e-6、C2 整数；列 SHA-256 作精确身份（取代两数指纹）；target/attempt/独立复核绑定算符身份；`polish_c2!` 不旋转冻结列，谱块也做 C2 抛光；检查点替换带提交标记可恢复；manifest 按阶段记录生产者代码与输出清单 |
+| v0.1.17 | **target 扩窗口改为从头求解**（`targets.target_growth = "fresh"`，默认）：失败的 attempt 不再作为 deflation 先验，下一次 k 按失败窗口的谱外推到所需能量（至少 ×1.5）；deflation 只用于扩展已验收 target（冻结列须逐位不变）；旧行为 `target_growth = "deflate"`。`lowest_deflated` 每次作用只投影一次（数学等价，−24%）。依据：N9 (0,1) L4 从 405 扩到 608 态，deflation 285 s，从头求 608 态 296 s（先 405 再扩共 392–460 s）；**作用方式按块维数选择**：维数 ≤2×10⁷ 用 FuzzifiED 自带逐向量作用（N9 上比自写多向量作用快 4.5–8 倍），更大的块（N12）用自写列分块作用（快 1.3 倍），`threads.native_dim_max` 可改；**target 复核默认改为补空间检验**（窗口正交补里最低 2 个态须高于窗口顶 > guard，落在窗口内则 GATE_FAIL，切断顶部简并簇则扩窗口），`independent_check = "fresh"` 恢复整窗重求 |
+
+### 统一入口
+
+```
+julia --project=<env> --threads=64 Tcc_v0.0.1/bin/tcc.jl run.toml            # 全部阶段
+julia --project=<env> --threads=64 Tcc_v0.0.1/bin/tcc.jl run.toml kk ope     # 只跑指定阶段
+julia --project=<env> --threads=64 Tcc_v0.0.1/bin/tcc.jl run.toml --force=summary
+```
+
+配置示例见 `configs/example_N6.toml`。输出目录内 `manifest.toml` 记录版本、代码树摘要、git commit、
+配置摘要和每阶段状态/墙钟/峰值内存；已完成阶段自动跳过；同一输出目录换 N、g、块、nev、宇称等物理量会被拒绝。
+
+### 窗口扩展（v0.1.14）
+
+在已有输出目录上把 `nev`（或 `parity_nev`、`block_nev`、`blocks`）调大，并在 `[spectrum]` 中设
+`extend = true`，再运行同一命令：
+
+* 谱块：旧 `eig.ckpt` 的本征向量逐位保留，每个宇称扇区只求缺少的态
+  （`lowest_deflated`：g = QHQ + σP，P 为旧窗口投影，σ 远高于窗口；新块 Rayleigh–Ritz 重新正交化，
+  若新态低于旧窗口顶端即报错）。旧检查点改名为 `eig.k<n>.ckpt`、`result.k<n>.ckpt` 保留，不删除；
+  H/C2 后处理只对新态做。
+* target 窗口：前沿不足时以旧窗口为先验继续 deflation，旧 target 改名为 `targets/<key>.k<n>.ckpt`；
+  每次尝试都从上一次尝试 deflation，独立复核按扇区比较。
+* KK/OPE 边：按“能量完全相同且列指纹（`column_fingerprints`）相同”识别旧列；
+  新源×全部靶、旧源×新靶计算，旧源×旧靶与旧像 Gram 直接复制（`edge_arrays_incremental`）。
+  被替换的边改名为 `*.superseded.<n>`。KK 校准、投影在其输入边变化时自动重算。
+* 交叉项：旧源×新靶仍需把算符作用在旧源向量上（只做矩阵-向量乘，不重新求本征），这是唯一需要“回头”
+  的部分；旧源×旧靶不重算。
+* 不设 `extend` 时改变窗口键仍被拒绝（错误信息提示设置 `extend`）；N、g、exchange、parity、lmax
+  等物理键始终冻结。basis/tune 阶段不受窗口键影响。
+
+### 内建验收门槛（v0.1.16）
+
+门槛常数 `GATE`（`src/gates.jl`）：H 残差、C2 残差、列范数误差、‖V†V−1‖ 均 ≤1e-6，C2 离整数 ≤1e-5；独立复核
+能量差 ≤1e-7、子空间最小奇异值 ≥1−1e-5。不通过即抛 `GateError`（日志 `GATE_FAIL …`），不放宽、不跳过。
+
+| 位置 | 检查 | 审查编号 |
+|---|---|---|
+| 谱块（新算、扩展、中断后续算、minimal 驻留） | 整个窗口（含旧列）过门槛；旧列 SHA-256 前后一致；eig/result 能量一致；基底 SHA 一致；新列 C2 残差超门槛时做 `polish_c2!`（旧列冻结） | V15-1 |
+| target 复用 | 身份（N、g、基底、块、维数、宇称限制）一致；保存的前沿可重算；窗口过门槛；列 SHA 与向量一致；guarded 窗口需独立复核回执。不通过的移到 `*.rejected.ckpt` 并从头重算 | V15-2、V15-4、V15-9 |
+| run 窗口直接作 target | 先过门槛，否则改为新求 | V15-4 |
+| attempt / 独立复核缓存 | 目录带 `identity.txt`（算符身份 + tol + guard），不符则整目录移到 `.stale`；缓存的 attempt 按**当前**需求重算前沿（忽略旧 `passed`）；复核只用于它检查过的那个 attempt（payload SHA） | V15-2、V15-3 |
+| target 定稿 | 抛光后重新排序、重算前沿、冻结列 SHA 不变、全窗口过门槛；保存独立复核的能量差与奇异值 | V15-5、V15-9 |
+| KK/OPE 增量边 | 旧列按“能量相同 + 列 SHA-256 相同”识别；没有 SHA 的旧边不增量复用 | V15-6 |
+| manifest | 每阶段记录 `producer_version/tree/commit` 与输出清单摘要 `outputs_digest`；清单不符则该阶段重跑；`invocations` 保留每次调用 | V15-7 |
+| 检查点替换 | 新文件先写 `.next`，写提交标记后再切换；下次运行时有标记则补完、无标记则回滚 | V15-8 |
+
+开销：V†V 是一次 D×m GEMM，列 SHA 多线程一遍，残差本来就要算；N11 最大块（D≈1e7、m≈44）合计约数秒，
+远小于一个 target 求解（10–30 分钟）。注意：v0.1.15 以前产生、旧行 C2 残差超门槛的结果（如 N9 覆盖复算
+谱中 4 个态）不能再用 `extend` 扩展，需用 v0.1.16 重新计算。
+
+### 重要约定：本征向量与段基底绑定
+
+`BuildSegSpaces` 对简并多重态给出的基底取决于 `eigen()` 的任意选择，两次构建并不相同。
+本征向量只在算出它的那份段基底里有意义：eig.ckpt 记录基底检查点的 SHA，targets/KK/OPE 使用前核对。
+任何后处理都必须读取同一个 `segment_spaces.ckpt`（或其拆分存储），不能重新构建。
+
+### 本地回归（每个版本）
+
+```
+julia --project=<env> --threads=10 Tcc_v0.0.1/test/regress.jl N out [golden_dir]     # N = 4,5,6
+julia --project=<env> --threads=8  Tcc_v0.0.1/test/t11_extend.jl N out                   # N = 5,6
+julia --project=<env> --threads=8  Tcc_v0.0.1/test/t12_gates.jl N out                    # N = 4,5 (v0.1.16)
+```
+
+依次检查：段算符逐元素、18 块谱（含交换宇称）、驻留模式与并发、宇称选择、KK/Γ² 边、
+归一化共享、KK 项缓存、target 窗口完整性、统一入口，以及与 v0.1.0 golden 的谱/C2/边比较。

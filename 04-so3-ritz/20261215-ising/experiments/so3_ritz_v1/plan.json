@@ -1,0 +1,326 @@
+{
+  "schema": "so3-ritz-plan/1",
+  "modules": {
+    "produce_v1": [
+      "experiments/so3_ritz_v1/produce_v1.py",
+      "so3_ritz/src/so3_ritz/__init__.py",
+      "so3_ritz/src/so3_ritz/cli.py",
+      "so3_ritz/src/so3_ritz/solver.py",
+      "so3_ritz/src/so3_ritz/wick.py",
+      "so3_ritz/src/so3_ritz/orbitals.py",
+      "so3_ritz/src/so3_ritz/singlet.py"
+    ],
+    "validate_v1": [
+      "experiments/so3_ritz_v1/validate_v1.py",
+      "so3_ritz/validation/scalar.py",
+      "so3_ritz/validation/frontier.py",
+      "so3_ritz/validation/shell.py"
+    ],
+    "audit_v1": [
+      "experiments/so3_ritz_v1/audit_v1.py"
+    ]
+  },
+  "stages": {
+    "small3": {
+      "jobs": {
+        "rsmall": {
+          "entry": "produce_v1",
+          "minutes": 30,
+          "mem_gib": 2,
+          "cases": {
+            "sizes": [2,3,4],
+            "scalar_only": false
+          }
+        },
+        "rsmfast": {
+          "entry": "produce_v1",
+          "minutes": 5,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [2,3,4],
+            "scalar_only": true
+          }
+        },
+        "rsmcoh": {
+          "entry": "validate_v1",
+          "minutes": 5,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [2,3,4],
+            "method": "analytic"
+          }
+        },
+        "rsmfront": {
+          "entry": "validate_v1",
+          "minutes": 45,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [2,3,4],
+            "method": "frontier"
+          }
+        },
+        "rsmshell": {
+          "entry": "validate_v1",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "sizes": [2,3,4],
+            "method": "shell"
+          }
+        }
+      }
+    },
+    "small_check3": {
+      "jobs": {
+        "rsmcheck": {
+          "entry": "audit_v1",
+          "minutes": 7,
+          "mem_gib": 2,
+          "inputs": [
+            "rsmall",
+            "rsmfast",
+            "rsmcoh",
+            "rsmfront",
+            "rsmshell"
+          ],
+          "legacy": [3,4],
+          "cases": {
+            "sizes": [2,3,4],
+            "inputs": {
+              "rsmall": {
+                "sizes": [2,3,4],
+                "scalar_only": false
+              },
+              "rsmfast": {
+                "sizes": [2,3,4],
+                "scalar_only": true
+              },
+              "rsmcoh": {
+                "sizes": [2,3,4],
+                "method": "analytic"
+              },
+              "rsmfront": {
+                "sizes": [2,3,4],
+                "method": "frontier"
+              },
+              "rsmshell": {
+                "sizes": [2,3,4],
+                "method": "shell"
+              }
+            },
+            "legacy": [3,4],
+            "checks": [
+              "analytic_scalar",
+              "canonical_fractions",
+              "channel_dimensions",
+              "explicit_shell",
+              "first_layer",
+              "independent_roots",
+              "input_identity",
+              "legacy_deterministic",
+              "metric_rank",
+              "missing_propagation",
+              "normalized_energies",
+              "ordered_separation",
+              "projected_moments",
+              "seed_norms",
+              "variance_bound"
+            ]
+          }
+        }
+      },
+      "source": "small3"
+    },
+    "grid1": {
+      "jobs": {
+        "rgrall": {
+          "entry": "produce_v1",
+          "minutes": 30,
+          "mem_gib": 2,
+          "cases": {
+            "sizes": [5,6,7,8,9,10,11,12,13],
+            "scalar_only": false
+          }
+        },
+        "rgrfast": {
+          "entry": "produce_v1",
+          "minutes": 5,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [5,6,7,8,9,10,11,12,13],
+            "scalar_only": true
+          }
+        },
+        "rgrcoh": {
+          "entry": "validate_v1",
+          "minutes": 5,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [5,6,7,8,9,10,11,12,13],
+            "method": "analytic"
+          }
+        },
+        "rgrfront": {
+          "entry": "validate_v1",
+          "minutes": 45,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [5,6,7,8,9,10,11,13],
+            "method": "frontier"
+          }
+        }
+      },
+      "gate": "small_check3"
+    },
+    "grid_check1": {
+      "jobs": {
+        "rgrcheck": {
+          "entry": "audit_v1",
+          "minutes": 7,
+          "mem_gib": 2,
+          "inputs": [
+            "rgrall",
+            "rgrfast",
+            "rgrcoh",
+            "rgrfront"
+          ],
+          "legacy": [12],
+          "cases": {
+            "sizes": [5,6,7,8,9,10,11,12,13],
+            "inputs": {
+              "rgrall": {
+                "sizes": [5,6,7,8,9,10,11,12,13],
+                "scalar_only": false
+              },
+              "rgrfast": {
+                "sizes": [5,6,7,8,9,10,11,12,13],
+                "scalar_only": true
+              },
+              "rgrcoh": {
+                "sizes": [5,6,7,8,9,10,11,12,13],
+                "method": "analytic"
+              },
+              "rgrfront": {
+                "sizes": [5,6,7,8,9,10,11,13],
+                "method": "frontier"
+              }
+            },
+            "legacy": [12],
+            "checks": [
+              "analytic_scalar",
+              "canonical_fractions",
+              "channel_dimensions",
+              "first_layer",
+              "independent_roots",
+              "input_identity",
+              "legacy_deterministic",
+              "metric_rank",
+              "missing_propagation",
+              "normalized_energies",
+              "ordered_separation",
+              "projected_moments",
+              "seed_norms",
+              "variance_bound"
+            ]
+          }
+        }
+      },
+      "source": "grid1"
+    },
+    "span1": {
+      "jobs": {
+        "rspall": {
+          "entry": "produce_v1",
+          "minutes": 30,
+          "mem_gib": 2,
+          "cases": {
+            "sizes": [14,15,16,17,20,24,32],
+            "scalar_only": false
+          }
+        },
+        "rspfast": {
+          "entry": "produce_v1",
+          "minutes": 5,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,48,64,96,128,256,512,1024],
+            "scalar_only": true
+          }
+        },
+        "rspcoh": {
+          "entry": "validate_v1",
+          "minutes": 5,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,48,64,96,128,256,512,1024],
+            "method": "analytic"
+          }
+        },
+        "rspfront": {
+          "entry": "validate_v1",
+          "minutes": 45,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [17],
+            "method": "frontier"
+          }
+        }
+      },
+      "gate": "grid_check1"
+    },
+    "span_check1": {
+      "jobs": {
+        "rspcheck": {
+          "entry": "audit_v1",
+          "minutes": 7,
+          "mem_gib": 2,
+          "inputs": [
+            "rspall",
+            "rspfast",
+            "rspcoh",
+            "rspfront"
+          ],
+          "legacy": [],
+          "cases": {
+            "sizes": [14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,48,64,96,128,256,512,1024],
+            "inputs": {
+              "rspall": {
+                "sizes": [14,15,16,17,20,24,32],
+                "scalar_only": false
+              },
+              "rspfast": {
+                "sizes": [14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,48,64,96,128,256,512,1024],
+                "scalar_only": true
+              },
+              "rspcoh": {
+                "sizes": [14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,48,64,96,128,256,512,1024],
+                "method": "analytic"
+              },
+              "rspfront": {
+                "sizes": [17],
+                "method": "frontier"
+              }
+            },
+            "legacy": [],
+            "checks": [
+              "analytic_scalar",
+              "canonical_fractions",
+              "channel_dimensions",
+              "first_layer",
+              "independent_roots",
+              "input_identity",
+              "metric_rank",
+              "missing_propagation",
+              "normalized_energies",
+              "ordered_separation",
+              "projected_moments",
+              "seed_norms",
+              "variance_bound"
+            ]
+          }
+        }
+      },
+      "source": "span1"
+    }
+  }
+}

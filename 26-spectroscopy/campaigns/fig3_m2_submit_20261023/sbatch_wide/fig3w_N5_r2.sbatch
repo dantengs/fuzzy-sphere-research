@@ -1,0 +1,17 @@
+#!/bin/bash
+#SBATCH --partition=normal
+#SBATCH --nodes=1 --ntasks=1 --cpus-per-task=8 --hint=nomultithread --mem=16G
+#SBATCH --time=01:00:00
+#SBATCH --job-name=fig3w_N5
+#SBATCH --output=/nfs/work/researcher/Tcc_v0.0.1_20261011/review/fig3_m2_20261023/fig3w_N5_r2-%j.out
+# Fig.3 wide grid (fig3_extension_plan_20261024: P1+P2+P3 for N5, deduplicated against the 40 measured points),
+# runner v3 (degenerate-cluster C2/P resolution for g=0), g* control first, independent output root fig3_m2_wide_20261024.
+set -uo pipefail
+B=/nfs/work/researcher/Tcc_v0.0.1_20261011; R=$B/review/fig3_m2_20261023; O=$B/results/fig3_m2_wide_20261024
+source $B/env.sh
+export TCC_GIT_COMMIT="$(cat $B/code_v027/COMMIT)" OPENBLAS_NUM_THREADS=1
+T=""; test -x /usr/bin/time && T="/usr/bin/time -v"
+echo "FIG3_JOB_START $(date -Is) $(hostname) runner_sha=$(sha256sum $R/fig3_m2_runner_v3.jl | cut -c1-16)"
+$T $JULIA --startup-file=no --project=$TCC_PROJECT --threads=8 $R/fig3_m2_runner_v3.jl 5 $O/N5 "0x0.0p+0,0x1.999999999999ap-4,0x1.999999999999ap-3,0x1.3333333333333p-2,0x1.999999999999ap-2,0x1.0000000000000p-1,0x1.3333333333333p-1,0x1.6666666666666p-1,0x1.999999999999ap-1,0x1.0000000000000p+0,0x1.199999999999ap+0,0x1.3333333333333p+0,0x1.4cccccccccccdp+0,0x1.6666666666666p+0,0x1.8000000000000p+0,0x1.999999999999ap+0,0x1.b333333333333p+0,0x1.ccccccccccccdp+0,0x1.e666666666666p+0,0x1.0000000000000p+1" 0.8642902899515241 "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/cov_v0114/N5/tune/points" "" 2>&1 | grep -vE "^\[ Info"
+rc=${PIPESTATUS[0]}
+[ $rc = 0 ] && echo FIG3_JOB_DONE $(date -Is) || { echo FIG3_JOB_FAIL $(date -Is) rc=$rc; exit 1; }

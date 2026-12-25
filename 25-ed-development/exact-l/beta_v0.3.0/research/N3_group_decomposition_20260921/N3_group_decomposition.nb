@@ -1,0 +1,50 @@
+Notebook[{Cell["N=3: SO(3) x SO(5) decomposition", "Title"], 
+  Cell["Twelve single-particle modes, six fermions. Run the exact calculation \
+first. Labels (a,b) use Sp(4) orthogonal weight coordinates; the table \
+entries are multiplicities, not full multiplet dimensions.", "Text"], 
+  Cell[BoxData[RowBox[{"Get", "[", RowBox[{"FileNameJoin", "[", 
+        RowBox[{"{", RowBox[{RowBox[{"NotebookDirectory", "[", "]"}], ",", 
+            "\"derive.wl\""}], "}"}], "]"}], "]"}]], "Input"], 
+  Cell["Irrep dimensions and multiplicities L=0,...,4", "Section"], 
+  Cell[BoxData[RowBox[
+     {"{", RowBox[{RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"0", ",", "0"}], 
+              "}"}], ",", RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"2", ",", "0"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"2", ",", "2"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"3", ",", "3"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"3", ",", "1"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", RowBox[{"1", ",", "5", ",", "10", ",", "14", ",", "30", 
+            ",", "35"}], "}"}], ",", RowBox[
+         {"{", RowBox[{RowBox[{"{", RowBox[{"2", ",", "2", ",", "0", ",", 
+                "1", ",", "1", ",", "0"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"0", ",", "1", ",", "3", ",", "1", ",", "0", 
+                ",", "1"}], "}"}], ",", RowBox[{"{", RowBox[{"2", ",", "3", 
+                ",", "1", ",", "1", ",", "0", ",", "1"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"1", ",", "1", ",", "2", ",", "0", ",", "0", 
+                ",", "0"}], "}"}], ",", RowBox[{"{", RowBox[{"1", ",", "1", 
+                ",", "0", ",", "0", ",", "0", ",", "0"}], "}"}]}], "}"}]}], 
+      "}"}]], "Output"], Cell["Explicit L=2 singlets: A=P00^2 P22|0>; B=P00 \
+(2 Sqrt[2/7] P22 P20-Sqrt[3/7] P21^2)|0>. The accompanying CSV lists every \
+Fock coefficient.", "Text"], 
+  Cell[BoxData[RowBox[
+     {"{", RowBox[{RowBox[{"{", RowBox[{FractionBox["1024", "3"], ",", 
+            RowBox[{"-", FractionBox[RowBox[{"256", " ", SqrtBox["7"]}], 
+               "3"]}]}], "}"}], ",", RowBox[
+         {"{", RowBox[{RowBox[{"-", FractionBox[RowBox[{"256", " ", 
+                 SqrtBox["7"]}], "3"]}], ",", FractionBox["1408", "3"]}], 
+          "}"}]}], "}"}]], "Output"], 
+  Cell[BoxData[RowBox[
+     {"{", RowBox[{RowBox[{"{", RowBox[{FractionBox[SqrtBox["3"], "32"], ",", 
+            "0"}], "}"}], ",", RowBox[
+         {"{", RowBox[{FractionBox[SqrtBox[FractionBox["7", "5"]], "32"], 
+            ",", FractionBox["1", RowBox[{"8", " ", SqrtBox["5"]}]]}], 
+          "}"}]}], "}"}]], "Output"], Cell["Each row above gives an \
+orthonormal state as a linear combination of A and B. Checks test L+ and both \
+internal simple-root raising operators directly using fermion signs.", 
+   "Text"], 
+  Cell[BoxData[RowBox[
+     {"{", RowBox[{RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"True", ",", 
+                "True", ",", "True"}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"True", ",", "True", ",", "True"}], "}"}]}], 
+          "}"}], ",", "True"}], "}"}]], "Output"]}, 
+ WindowTitle -> "N3 exact group decomposition"]

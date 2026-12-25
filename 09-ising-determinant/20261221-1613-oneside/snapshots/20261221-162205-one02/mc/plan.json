@@ -1,0 +1,82 @@
+{
+  "schema": "oneside-v1",
+  "scope": "Single N=5 estimator feasibility test using the already sealed raw.bin.paths from the original mc01 run, with fresh blinded estimator implementation and no new samples. No N=6, modified seed, adaptive pairing, alternative estimator or replacement of previous findings. Not an independent physical ensemble.",
+  "problem": "N=Ne=5, h=3.16, V0=9.5, V1=2, L=0, X=+1. Both trials scalar even.",
+  "trial_order": [
+    "D",
+    "D2"
+  ],
+  "conventions": [
+    "Orbital i=0,...,N-1 has m=i-(N-1)/2. Up then down. Plus and minus spinors (up +/- down)/sqrt(2). D fills the N plus columns in ascending orbital order. D2 sums the binom(N,2) replacements of two plus spinors by minus in place, divided by sqrt(binom(N,2)).",
+    "H=-h sum_i (c^dag_iu c_id+h.c.) + sum_abij U_abij c^dag_au c^dag_bd c_jd c_iu. Ordered up/down projectors U=9.5 P_(N-1) + 2 P_(N-2). No extra half or background.",
+    "For V=[D,D2], W=exp(-beta H/2)V. Unnormalized unshifted G=W^dag W, K=W^dag H W. Solve K v=E G v in ascending order E0,E1, gap=E1-E0. Compare to independent FuzzifiED at matching beta and to lowest two scalar-even energies, no rescaling or fit."
+  ],
+  "times": {
+    "diagnostic_beta": 0.2,
+    "primary_beta": 0.4,
+    "units": "inverse Hamiltonian energy",
+    "half_time_fine_steps": [
+      24,
+      48
+    ],
+    "half_time_coarse_steps": [
+      12,
+      24
+    ]
+  },
+  "propagation": [
+    "Only one-particle 2N by 2N complex double matrices, one each for fine and coarse within a path. No sector basis, spectral model, explicit configurations or many-body propagation.",
+    "Trace-orthonormal Hermitian orbital tensors F_lm from L_+^l and commutator lowering. Define C(F)=rho_up(F)+rho_down(F), S(F)=rho_up(F)-rho_down(F), rho=c^dag F c. Project U=sum_l u_l sum_m F_lm tensor F_lm. At N=5 retain b=(0,119/80,691/400,0,1/10). Otherwise set b_l=(alpha c_l-u_l)/2 with c_l expansion coefficients of P_(N-1), alpha=max_l abs(u_l)/c_l. Set a=u+b. Verify all components of opposite-spin reconstruction and annihilation of antisymmetric orbital pairs by sum (a+b) F tensor F. Vanishing rank weights below 1e-13 from rounding are removed.",
+    "H=field + 1/2 sum_(l,m)(a_l C^2+b_l S^2) + c excluding the identity charge. Scalar shift c=(N a0-sum_l (2l+1)(a_l+b_l))/2. Multiply each orbital column by exp(-c beta/(2N)), yielding exp(-c beta/2) in the determinant.",
+    "Standard symmetric half transverse steps sandwich all nonzero field rotations. Independent fair forward or reversed order each fine step, coarse order shares first fine order of each pair. Rotations exp(i sqrt(dt w) x F), sign for down reversed in S, w=a or b. Use Taylor degree 32 for bounded tabulated arguments and check unitarity.",
+    "Fine dt=1/240. Independent integer x=-3,...,3 with weights (1,9,45,70,45,9,1)/180. Coarse dt=1/120 with x=(x0+x1)/sqrt(2) from the adjacent fine steps. Both match Gaussian moments through degree seven. Order symmetrization gives weak second order. Use (4 Y_fine - Y_coarse)/3 at amplitude level. Save both raw levels, paired shifts and uncertainties. No rigorous residual step-error bound."
+  ],
+  "sampling": {
+    "paths": 32768,
+    "blocks": 64,
+    "paths_per_block": 512,
+    "rng": "std::mt19937_64, seed 0xc149e32b603f7a85 + N*0x1000000 + zero-based path ID. Uniform integer 0..179 via libstdc++, low bit of fresh word for order. Distinct seeds treated as independent pseudorandom paths. No Markov chains or thermalization.",
+    "sharing": "One fixed ensemble. Beta=0.2 is the prefix of beta=0.4. Coarse, fine, both trials, both times, every matrix and derived quantity share paths. No duplicate independent credit for pairs or symmetry images.",
+    "raw": "Same raw shapes as par03: paths [32768,2,2,2,5,10] complex128, raw.bin [2016,2,4,2,2,2,2] float64 ordered as block pair, beta, ff/fc/cf/cc, control/residual, G/K, trial rows, trial columns. Record estimator=oneside-v1 and rotations=0."
+  },
+  "measurement": [
+    "V=[D,D2]. For half histories U_i, U_j define Z=U_i^dag X^e U_j with e=0,1. Average X images, conjugation images and both block orders. This gives V^dag Z V and V^dag (H Z+Z H) V/2 on real-symmetrized half paths, with no rotational projection between the halves. No many-body sector construction.",
+    "Each one-body path P=U T includes the constant change of spin basis T from +,- to up,down. S=P_i^dag X^e P_j. Form O(x,z)=S++ + x S-+ + z S+- + xz S--. Use coefficients of degree 0 and 2 on either side with one division by sqrt(10) for each degree-2 boundary. G is det O. Compute signed complementary minors M_IJ and two-column minors d_IJ in the same truncated polynomial ring as the baseline.",
+    "Only V1 contributes to a uniform external spinor pair. Left interaction insertion is sum_IJ M_IJ (1-x^2) sum_p W_Ip (d_pJ[x^0]-d_pJ[x^2]), where W_Ip uses the ordered up/down V1 projector restricted to increasing pairs. The right insertion interchanges rows/columns and x/z. Both are evaluated on the same overlap, then averaged. The field on x^a z^b contributes -h(N-a-b) times that coefficient. V0 still acts throughout propagation.",
+    "Let A_i=Re V^dag U_i V and C_i=Re V^dag U_i H V. Compute full paired means of the trial-subspace control A_i^t A_j and (C_i^t A_j + A_i^t C_j)/2 analytically across each of the 2016 distinct block pairs. Subtract the same control on the exactly four fixed residual shifts 0,128,256,384 modulo 512. Every path participates, with 2048 matched residual pairs per block pair, no self-contractions. The four mixed-grid products have weights (16,-4,-4,1)/9. Preserve the complete paired nested jackknife.",
+    "In the continuous limit E[U]=exp(-beta H/2), which commutes with H, X and rotations. The trial pair is scalar even, so the target is exactly V^dag exp(-beta H) V and V^dag H exp(-beta H) V. At finite dt neither the approximate rotation symmetry nor commutation with H is assumed. The removed projection and moving H can change both systematic and statistical errors. No samplewise identity with the old measurements is claimed."
+  ],
+  "nonlinear_estimator": [
+    "G,K are unbiased for bilinears of the discretized mean. For a simple generalized eigenvalue lambda_i, in the G-orthonormal eigenbasis set A=dK-lambda_i*dG. Second order gives delta lambda_i = A_ii + sum_(j!=i) |A_ji|^2/(lambda_i-lambda_j) - A_ii dG_ii + higher orders. The quadratic expectation need not vanish.",
+    "Let T be each raw ordered GEVP root, T_i from omitting block i and T_ij from omitting i and j. With B=64 use C=B*T-(B-1)*mean_i(T_i). For every outer replica recompute C_i=(B-1)*T_i-(B-2)*mean_(j!=i)(T_ij) using 2016 distinct double deletions in addition to the 64 singles and full estimate. Gap equals corrected E1 minus corrected E0 at each level. Averages of single deletions recover their parent G,K by pair counting, so those are carried through unchanged.",
+    "For a smooth expansion of E[T_B] in 1/B, this removes the 1/B bias. Variance and joint covariance are (B-1)/B times the sum over centered outer products of C_i, preserving all shared samples and levels. Raw estimate, its ordinary SE, estimated bias T-C and SE of the paired correction are diagnostic. Only raw roots have a GEVP residual. Corrected energies are statistical estimators.",
+    "No guaranteed residual bias bound or exact t coverage. Small first variation can produce nearly degenerate quadratic statistics and asymmetric fluctuations. For a pure mean-zero degenerate order-two U-statistic, the ordinary jackknife variance has expected ratio 2(B-1)/(B-2) to the true variance. This identity is a caution, not a variance adjustment. The independent reference comparison still governs acceptance."
+  ],
+  "checks": {
+    "deterministic": "Inherited deterministic tests plus independent explicit composition and DFT/Wick contraction of noncommuting manufactured paths, both endpoint placements, X and conjugation images, exact singular and free limits, trial controls, synthetic sharding, all block deletions and paired no-loss positive/negative checks. Require --check 5 on afdet, analysis.py, compare.py and paired.py before replay.",
+    "raw": "Require finite records, metadata and exact shapes. The Frobenius norm of each 2N-square one-particle matrix must be <= (1+1e-9) sqrt(2N) exp((h-c/N) beta/2).",
+    "gevp": "Every raw full, leave-one and leave-two estimate at both times and all levels must have gram_min>1e-8, gram_condition<=1e8, finite energies and absolute Frobenius GEVP residual <=1e-8. Corrected centers and outer replicas must be finite and ordered with positive gap. Missing or invalid prevents pass. No regularization or dropped blocks.",
+    "finite_gate": "Both times, 3 independent entries each of symmetric G and K plus E0,E1,gap. All 18 absolute MC-FuzzifiED(finite) discrepancies <= tcrit*jackknife_SE + 1e-9. tcrit is Student t df=63 upper tail 0.05/(2*18), nominal simultaneous 95% Bonferroni. Require valid MC and reference including independent residual checks in compare.py.",
+    "physical": "Primary beta 0.40 gap. Require finite gate and budget <=0.01. Budget=(abs(MC-EDfinite)+abs(EDfinite-EDtrue)+tcrit*SE)/abs(EDtrue). Also report simultaneous 1% E0 and E1 by same gate and budgets, point errors, uncertainty and projection components separately. Undefined relative targets cannot pass. Empirical validation only, not a rigorous confidence guarantee.",
+    "failure": "Single ensemble. No optional extension or selection. Preserve all incomplete/failed attempts, stdout, stderr and available raw data. Infrastructure-only retry of unchanged inputs under new attempt ID after review. No combining attempts. Physics or validation failure stops expansion.",
+    "no_loss": "Require the registered 18 finite tests and 1% primary gap and simultaneous energy gates for both methods. For each of 18 extrapolated quantities require new SE and new absolute error to matching continuous ED each <= old value + 1e-9 in the respective absolute units. At beta=0.40 require E0,E1,gap true absolute errors and absolute budgets each <= old + 1e-9 as well. Compare in paired.py after separate prediction sealing and independent review. Compute paired SE from the same block deletions of the difference. This stringent descriptive check concerns the given ensemble only. Failure does not imply larger population variance. Failure stops this direction with no increase, rerun, substitution or tuning."
+  },
+  "resources": {
+    "host": "ResearchCluster epyc9755 nodes with available physical cores, one OpenMP worker per node. Worker counts can differ. Fix actual node list, ordered core counts, offsets and sum TOTAL in parent launch manifest. OMP_DYNAMIC=false, stack 65536 KiB, OMP_STACKSIZE=32M, single-thread Python BLAS.",
+    "build": "GCC 11 g++ -std=c++17 -O3 -march=native -fopenmp -fno-math-errno -c afdet.cpp, then link libpthread and libgomp as in parent snapshot. No fast-math.",
+    "solve": [
+      "./afdet --reuse 5",
+      "./afdet --worker 5 OFFSET THREADS TOTAL",
+      "./afdet --merge 5 TOTAL OFFSET0 OFFSET1 ...",
+      "python -I -B analysis.py raw.bin estimate.json 5"
+    ],
+    "compare_only_after_lock": "python -I -B paired.py OLD_DIR NEW_DIR REFERENCE_JSON PREVIOUS_COMPARISON 5",
+    "cost": "Record preparation wall time, worker load/control/projection/wall and peak RSS per process, merge wall and peak RSS, and single analysis wall and peak RSS. Longest worker time and sum of worker RSS peaks are descriptive, not exact job elapsed time or simultaneous peak. Record allocation, end-to-end time and integrity hashes externally."
+  },
+  "parallel_execution": [
+    "Use one leader --reuse 5 on the isolated read-only link to raw.bin.paths. Workers and merge retain the par03 contiguous 16128-task schedule, unique offsets, 80-byte header with distinct estimator tag, atomic progress and payload checks. Do not share shards with another estimator. Each worker reports its own wall time and peak RSS.",
+    "After independent seal and review, run paired.py OLD_DIR NEW_DIR REFERENCE_JSON PREVIOUS_COMPARISON 5 in an isolated directory. Reuse the sealed old comparison after checking old estimate and reference SHA-256, point, sample counts, beta order and rules. Recover old deleted replicates only for paired uncertainties and consistency. Compare only the new estimate to ED once. Technical failure exits abnormally; scientific failure is a normal paired.json verdict. Record replay time separately."
+  ],
+  "source": "Original estimator refs/snapshots/mc01:mc. Parallel layout and inherited tests refs/snapshots/par03:mc. Require identical raw.bin.paths across methods and distinct, isolated execution directories.",
+  "propagation_mode": "Read-only replay. Propagation information below describes the existing histories. No path generation entry point."
+}

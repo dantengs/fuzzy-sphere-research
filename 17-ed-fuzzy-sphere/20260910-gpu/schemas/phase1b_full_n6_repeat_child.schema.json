@@ -1,0 +1,655 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1b full N=6 BlockLanczos repeat child component",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "batch", "sector", "mode", "repeat_index",
+    "backend_id", "namespace", "environment", "input_identity", "memory_preflight",
+    "row", "repeat_identity", "published_evidence", "failures"
+  ],
+  "properties": {
+    "schema_version": {"const": "phase1b-full-n6-repeat-child-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "batch": {"type": "string", "pattern": "^N6_(00p|00m|10p|10m|20p|20m|11m)_full_n6_repeat$"},
+    "sector": {"$ref": "#/$defs/sector"},
+    "mode": {"$ref": "#/$defs/mode"},
+    "repeat_index": {"$ref": "#/$defs/repeat_index"},
+    "backend_id": {"$ref": "#/$defs/backend_id"},
+    "namespace": {"$ref": "#/$defs/namespace"},
+    "environment": {"anyOf": [{"$ref": "#/$defs/environment"}, {"$ref": "#/$defs/empty_object"}]},
+    "input_identity": {"anyOf": [{"$ref": "#/$defs/sector_identity"}, {"$ref": "#/$defs/empty_object"}]},
+    "memory_preflight": {"anyOf": [{"$ref": "#/$defs/memory_preflight"}, {"$ref": "#/$defs/empty_object"}]},
+    "row": {"anyOf": [{"$ref": "#/$defs/row"}, {"type": "null"}]},
+    "repeat_identity": {"$ref": "#/$defs/repeat_identity"},
+    "published_evidence": {"$ref": "#/$defs/evidence_set"},
+    "failures": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "environment": {
+            "allOf": [
+              {"$ref": "#/$defs/environment"},
+              {"properties": {"cuda_functional": {"const": true}, "scalar_indexing_disabled": {"const": true}}}
+            ]
+          },
+          "input_identity": {"$ref": "#/$defs/sector_identity"},
+          "memory_preflight": {"$ref": "#/$defs/memory_preflight"},
+          "row": {"$ref": "#/$defs/row"},
+          "published_evidence": {"$ref": "#/$defs/complete_evidence_set"},
+          "failures": {"maxItems": 0}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "failed"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "environment": {"$ref": "#/$defs/empty_object"},
+          "input_identity": {"$ref": "#/$defs/empty_object"},
+          "memory_preflight": {"$ref": "#/$defs/empty_object"},
+          "row": {"type": "null"},
+          "published_evidence": {"$ref": "#/$defs/empty_object"},
+          "failures": {"minItems": 1}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "empty_object": {"type": "object", "additionalProperties": false, "maxProperties": 0},
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "git_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "timestamp": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"},
+    "nonempty_string": {"type": "string", "minLength": 1},
+    "sector": {"enum": ["00p", "00m", "10p", "10m", "20p", "20m", "11m"]},
+    "mode": {"enum": ["analytic", "default_like"]},
+    "repeat_index": {"type": "integer", "minimum": 1, "maximum": 3},
+    "backend_id": {"const": "fuzzified-1.3.0-cuda-cusparse-krylovkit-blocklanczos-adapter-fp64-v1"},
+    "namespace": {"const": "phase1b/o5-vector-highest-weight-v1/blocklanczos-cusparse-fp64-v1/full-n6-repeats-v1"},
+    "process_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pid", "started_utc", "ended_utc", "invocation_uuid", "cuda_uuid"],
+      "properties": {
+        "pid": {"type": "integer", "minimum": 1},
+        "started_utc": {"$ref": "#/$defs/timestamp"},
+        "ended_utc": {"$ref": "#/$defs/timestamp"},
+        "invocation_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "cuda_uuid": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "source_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "path", "sha256"],
+      "properties": {
+        "label": {"$ref": "#/$defs/nonempty_string"},
+        "path": {"$ref": "#/$defs/nonempty_string"},
+        "sha256": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "source_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "entries"],
+      "properties": {
+        "schema_version": {"const": "phase1b-full-n6-source-manifest-v1"},
+        "entries": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/source_entry"}}
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["julia", "FuzzifiED", "CUDA", "KrylovKit"],
+      "properties": {
+        "julia": {"const": "1.10.12"},
+        "FuzzifiED": {"const": "1.3.0"},
+        "CUDA": {"const": "5.11.3"},
+        "KrylovKit": {"const": "0.10.4"}
+      }
+    },
+    "project_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_sha256", "phase1_o5_contract_sha256", "source_manifest_sha256",
+        "git_head", "git_branch", "git_status", "project_sha256", "manifest_sha256",
+        "local_preferences_sha256"
+      ],
+      "properties": {
+        "contract_sha256": {"$ref": "#/$defs/sha"},
+        "phase1_o5_contract_sha256": {"$ref": "#/$defs/sha"},
+        "source_manifest_sha256": {"$ref": "#/$defs/sha"},
+        "git_head": {"$ref": "#/$defs/git_sha"},
+        "git_branch": {"$ref": "#/$defs/nonempty_string"},
+        "git_status": {"type": "array", "items": {"type": "string"}},
+        "project_sha256": {"$ref": "#/$defs/sha"},
+        "manifest_sha256": {"$ref": "#/$defs/sha"},
+        "local_preferences_sha256": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "memory_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_bytes", "free_bytes", "pool_reserved_bytes", "pool_used_bytes",
+        "allocator_status_sha256", "julia_working_set_bytes", "julia_peak_working_set_bytes"
+      ],
+      "properties": {
+        "total_bytes": {"type": "integer", "minimum": 1},
+        "free_bytes": {"type": "integer", "minimum": 0},
+        "pool_reserved_bytes": {"type": "integer", "minimum": 0},
+        "pool_used_bytes": {"type": "integer", "minimum": 0},
+        "allocator_status_sha256": {"$ref": "#/$defs/sha"},
+        "julia_working_set_bytes": {"type": "integer", "minimum": 0},
+        "julia_peak_working_set_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "in_process_memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["before", "after", "pinned_host_allocation_bytes"],
+      "properties": {
+        "before": {"$ref": "#/$defs/memory_snapshot"},
+        "after": {"$ref": "#/$defs/memory_snapshot"},
+        "pinned_host_allocation_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cuda_functional", "scalar_indexing_disabled", "cuda_uuid", "cuda_toolchain_stdio", "process_identity",
+        "source_manifest", "versions", "project_provenance", "in_process_memory"
+      ],
+      "properties": {
+        "cuda_functional": {"type": "boolean"},
+        "scalar_indexing_disabled": {"type": "boolean"},
+        "cuda_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "cuda_toolchain_stdio": {"const": "file_redirect_stdin_devnull_no_pipe_v2"},
+        "process_identity": {"$ref": "#/$defs/process_identity"},
+        "source_manifest": {"$ref": "#/$defs/source_manifest"},
+        "versions": {"$ref": "#/$defs/versions"},
+        "project_provenance": {"$ref": "#/$defs/project_provenance"},
+        "in_process_memory": {"$ref": "#/$defs/in_process_memory"}
+      }
+    },
+    "sector_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "N", "sector", "q1", "q2", "parity", "ry", "dimension", "configuration_count",
+        "matrix_nnz", "active_basis_structure_sha256", "active_basis_full_sha256",
+        "configuration_sha256", "hamiltonian_terms_sha256", "hamiltonian_matrix_sha256",
+        "comparison_state_limit", "solve_states", "krylovdim"
+      ],
+      "properties": {
+        "N": {"const": 6},
+        "sector": {"$ref": "#/$defs/sector"},
+        "q1": {"type": "integer"},
+        "q2": {"type": "integer"},
+        "parity": {"type": "integer"},
+        "ry": {"type": "integer", "enum": [-1, 1]},
+        "dimension": {"type": "integer", "minimum": 1},
+        "configuration_count": {"type": "integer", "minimum": 1},
+        "matrix_nnz": {"type": "integer", "minimum": 1},
+        "active_basis_structure_sha256": {"$ref": "#/$defs/sha"},
+        "active_basis_full_sha256": {"$ref": "#/$defs/sha"},
+        "configuration_sha256": {"$ref": "#/$defs/sha"},
+        "hamiltonian_terms_sha256": {"$ref": "#/$defs/sha"},
+        "hamiltonian_matrix_sha256": {"$ref": "#/$defs/sha"},
+        "comparison_state_limit": {"type": "integer", "minimum": 1, "maximum": 96},
+        "solve_states": {"type": "integer", "minimum": 1, "maximum": 104},
+        "krylovdim": {"type": "integer", "minimum": 1, "maximum": 208}
+      }
+    },
+    "memory_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conservative_total_bytes", "full_csc_bytes", "krylov_and_state_bytes", "workspace_safety_bytes"],
+      "properties": {
+        "conservative_total_bytes": {"type": "integer", "minimum": 0},
+        "full_csc_bytes": {"type": "integer", "minimum": 0},
+        "krylov_and_state_bytes": {"type": "integer", "minimum": 0},
+        "workspace_safety_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "memory_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline_used_bytes", "baseline_used_gib", "estimated_bytes", "estimated_gib",
+        "projected_total_used_bytes", "projected_total_used_gib", "limit_gib", "pass"
+      ],
+      "properties": {
+        "baseline_used_bytes": {"type": "integer", "minimum": 0},
+        "baseline_used_gib": {"type": "number", "minimum": 0},
+        "estimated_bytes": {"type": "integer", "minimum": 0},
+        "estimated_gib": {"type": "number", "minimum": 0},
+        "projected_total_used_bytes": {"type": "integer", "minimum": 0},
+        "projected_total_used_gib": {"type": "number", "minimum": 0},
+        "limit_gib": {"const": 7.2},
+        "pass": {"type": "boolean"}
+      }
+    },
+    "memory_preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimate", "gate"],
+      "properties": {
+        "estimate": {"$ref": "#/$defs/memory_estimate"},
+        "gate": {"$ref": "#/$defs/memory_gate"}
+      }
+    },
+    "initialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode", "seed", "seed_sha256", "seed_role", "raw_payload_sha256",
+        "post_qr_payload_sha256", "rank", "minimum_singular", "rank_tolerance",
+        "post_qr_gram_operator_norm"
+      ],
+      "properties": {
+        "mode": {"$ref": "#/$defs/mode"},
+        "seed": {"$ref": "#/$defs/nonempty_string"},
+        "seed_sha256": {"$ref": "#/$defs/sha"},
+        "seed_role": {"$ref": "#/$defs/nonempty_string"},
+        "raw_payload_sha256": {"$ref": "#/$defs/sha"},
+        "post_qr_payload_sha256": {"$ref": "#/$defs/sha"},
+        "rank": {"const": 8},
+        "minimum_singular": {"type": "number", "exclusiveMinimum": 0},
+        "rank_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "post_qr_gram_operator_norm": {"type": "number", "minimum": 0}
+      }
+    },
+    "convergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["converged", "normres", "numiter", "numops"],
+      "properties": {
+        "converged": {"type": "integer", "minimum": 0},
+        "normres": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"type": "number", "minimum": 0}},
+        "numiter": {"type": "integer", "minimum": 0},
+        "numops": {"type": "integer", "minimum": 0}
+      }
+    },
+    "excluded_cutoff_cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first_state", "last_state", "rank", "energy_minimum", "energy_maximum", "reason"],
+      "properties": {
+        "first_state": {"type": "integer", "minimum": 1},
+        "last_state": {"type": "integer", "minimum": 1},
+        "rank": {"type": "integer", "minimum": 1},
+        "energy_minimum": {"type": "number"},
+        "energy_maximum": {"type": "number"},
+        "reason": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "cutoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comparison_state_limit", "cutoff_action", "energy_cluster_tolerance", "published_state_count", "excluded_cutoff_cluster"],
+      "properties": {
+        "comparison_state_limit": {"type": "integer", "minimum": 1, "maximum": 96},
+        "cutoff_action": {"enum": ["retained-closed-boundary", "excluded-straddling-cluster"]},
+        "energy_cluster_tolerance": {"const": 1e-9},
+        "published_state_count": {"type": "integer", "minimum": 1, "maximum": 96},
+        "excluded_cutoff_cluster": {"anyOf": [{"$ref": "#/$defs/excluded_cutoff_cluster"}, {"type": "null"}]}
+      }
+    },
+    "refinement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clusters_resolved", "energy_cluster_tolerance", "l2_cluster_tolerance",
+        "max_h_residual", "max_l2_residual", "max_c2_residual", "gram_operator_norm",
+        "minimum_cluster_singular"
+      ],
+      "properties": {
+        "clusters_resolved": {"type": "integer", "minimum": 0},
+        "energy_cluster_tolerance": {"const": 1e-9},
+        "l2_cluster_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "max_h_residual": {"type": "number", "minimum": 0},
+        "max_l2_residual": {"type": "number", "minimum": 0},
+        "max_c2_residual": {"type": "number", "minimum": 0},
+        "gram_operator_norm": {"type": "number", "minimum": 0},
+        "minimum_cluster_singular": {"type": "number", "minimum": 0}
+      }
+    },
+    "cpu_solve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actual_returned_states", "convergence_info", "cutoff", "eigensolve_seconds",
+        "operator_symmetric_exact", "issymmetric_api_keyword_unsupported",
+        "published_prefix_payload_sha256", "raw_payload_sha256", "oversolve_payload_sha256",
+        "raw_h_residuals", "raw_max_h_residual", "raw_gram_operator_norm", "raw_gram_limit",
+        "refinement"
+      ],
+      "properties": {
+        "actual_returned_states": {"type": "integer", "minimum": 1, "maximum": 256},
+        "convergence_info": {"$ref": "#/$defs/convergence"},
+        "cutoff": {"$ref": "#/$defs/cutoff"},
+        "eigensolve_seconds": {"type": "number", "minimum": 0},
+        "operator_symmetric_exact": {"type": "boolean"},
+        "issymmetric_api_keyword_unsupported": {"type": "boolean"},
+        "published_prefix_payload_sha256": {"$ref": "#/$defs/sha"},
+        "raw_payload_sha256": {"$ref": "#/$defs/sha"},
+        "oversolve_payload_sha256": {"$ref": "#/$defs/sha"},
+        "raw_h_residuals": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"type": "number", "minimum": 0}},
+        "raw_max_h_residual": {"type": "number", "minimum": 0},
+        "raw_gram_operator_norm": {"type": "number", "minimum": 0},
+        "raw_gram_limit": {"const": 1e-10},
+        "refinement": {"$ref": "#/$defs/refinement"}
+      }
+    },
+    "gpu_solve": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actual_returned_states", "convergence_info", "cutoff", "eigensolve_seconds",
+        "operator_symmetric_exact", "issymmetric_api_keyword_unsupported",
+        "published_prefix_payload_sha256", "raw_payload_sha256", "oversolve_payload_sha256",
+        "raw_h_residuals", "raw_max_h_residual", "raw_gram_operator_norm", "raw_gram_limit",
+        "refinement", "actual_eigenvalue_relative_error", "applied_gpu_residual_limit"
+      ],
+      "properties": {
+        "actual_returned_states": {"type": "integer", "minimum": 1, "maximum": 256},
+        "convergence_info": {"$ref": "#/$defs/convergence"},
+        "cutoff": {"$ref": "#/$defs/cutoff"},
+        "eigensolve_seconds": {"type": "number", "minimum": 0},
+        "operator_symmetric_exact": {"type": "boolean"},
+        "issymmetric_api_keyword_unsupported": {"type": "boolean"},
+        "published_prefix_payload_sha256": {"$ref": "#/$defs/sha"},
+        "raw_payload_sha256": {"$ref": "#/$defs/sha"},
+        "oversolve_payload_sha256": {"$ref": "#/$defs/sha"},
+        "raw_h_residuals": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"type": "number", "minimum": 0}},
+        "raw_max_h_residual": {"type": "number", "minimum": 0},
+        "raw_gram_operator_norm": {"type": "number", "minimum": 0},
+        "raw_gram_limit": {"const": 1e-10},
+        "refinement": {"$ref": "#/$defs/refinement"},
+        "actual_eigenvalue_relative_error": {"type": "number", "minimum": 0},
+        "applied_gpu_residual_limit": {"type": "number", "minimum": 0}
+      }
+    },
+    "labelled_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["c2", "ell", "l2", "principal_sine", "rank", "union_rank"],
+      "properties": {
+        "c2": {"type": "number"},
+        "ell": {"type": "integer", "minimum": 0},
+        "l2": {"type": "number", "minimum": 0},
+        "principal_sine": {"type": "number", "minimum": 0, "maximum": 1},
+        "rank": {"type": "integer", "minimum": 1},
+        "union_rank": {"type": "integer", "minimum": 1}
+      }
+    },
+    "projector_cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["energy_minimum", "energy_diameter", "rank", "labelled_blocks"],
+      "properties": {
+        "energy_minimum": {"type": "number"},
+        "energy_diameter": {"type": "number", "minimum": 0},
+        "rank": {"type": "integer", "minimum": 1},
+        "labelled_blocks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/labelled_block"}}
+      }
+    },
+    "projector_comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clusters", "energy_cluster_tolerance", "label_tolerance", "max_principal_sine"],
+      "properties": {
+        "clusters": {"type": "array", "minItems": 1, "maxItems": 96, "items": {"$ref": "#/$defs/projector_cluster"}},
+        "energy_cluster_tolerance": {"const": 1e-9},
+        "label_tolerance": {"type": "number", "exclusiveMinimum": 0},
+        "max_principal_sine": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "which", "symmetric_operator", "tol", "qr_tol", "maxiter", "orthogonalizer", "eager", "verbosity", "krylovdim", "symmetry_assertion_sha256"],
+      "properties": {
+        "algorithm": {"const": "BlockLanczos"},
+        "which": {"const": ":SR"},
+        "symmetric_operator": {"const": true},
+        "tol": {"const": 1e-8},
+        "qr_tol": {"const": 1e-12},
+        "maxiter": {"const": 100},
+        "orthogonalizer": {"const": "ModifiedGramSchmidt2"},
+        "eager": {"const": false},
+        "verbosity": {"const": 0},
+        "krylovdim": {"type": "integer", "minimum": 1, "maximum": 208},
+        "symmetry_assertion_sha256": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "cpu_device": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind"], "properties": {"kind": {"const": "cpu"}}
+    },
+    "gpu_device": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "ordinal", "cuda_uuid", "runtime_version"],
+      "properties": {
+        "name": {"const": "NVIDIA GeForce RTX 4070"},
+        "ordinal": {"type": "integer", "minimum": 0},
+        "cuda_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "runtime_version": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "artifact_common": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm", "backend_id", "namespace", "contract_sha256", "phase1_o5_contract_sha256",
+        "sector", "mode", "repeat_index", "block_size", "block_rank", "comparison_state_limit",
+        "requested_states", "published_state_count", "matrix_sha256", "initial_raw_sha256",
+        "initial_post_qr_sha256", "initialization_algorithm", "seed", "seed_sha256", "seed_role",
+        "published_payload_sha256", "raw_payload_sha256", "oversolve_payload_sha256", "convergence",
+        "cuda_toolchain_stdio", "cache_io", "device"
+      ],
+      "properties": {
+        "algorithm": {"$ref": "#/$defs/algorithm"},
+        "backend_id": {"$ref": "#/$defs/backend_id"},
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "contract_sha256": {"$ref": "#/$defs/sha"},
+        "phase1_o5_contract_sha256": {"$ref": "#/$defs/sha"},
+        "sector": {"$ref": "#/$defs/sector"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "repeat_index": {"$ref": "#/$defs/repeat_index"},
+        "block_size": {"const": 8},
+        "block_rank": {"const": 8},
+        "comparison_state_limit": {"type": "integer", "minimum": 1, "maximum": 96},
+        "requested_states": {"type": "integer", "minimum": 1, "maximum": 104},
+        "published_state_count": {"type": "integer", "minimum": 1, "maximum": 96},
+        "matrix_sha256": {"$ref": "#/$defs/sha"},
+        "initial_raw_sha256": {"$ref": "#/$defs/sha"},
+        "initial_post_qr_sha256": {"$ref": "#/$defs/sha"},
+        "initialization_algorithm": {"$ref": "#/$defs/nonempty_string"},
+        "seed": {"$ref": "#/$defs/nonempty_string"},
+        "seed_sha256": {"$ref": "#/$defs/sha"},
+        "seed_role": {"$ref": "#/$defs/nonempty_string"},
+        "published_payload_sha256": {"$ref": "#/$defs/sha"},
+        "raw_payload_sha256": {"$ref": "#/$defs/sha"},
+        "oversolve_payload_sha256": {"$ref": "#/$defs/sha"},
+        "cuda_toolchain_stdio": {"const": "file_redirect_stdin_devnull_no_pipe_v2"},
+        "convergence": {
+          "type": "object", "additionalProperties": false,
+          "required": ["converged", "returned", "max_normres", "numiter", "numops"],
+          "properties": {
+            "converged": {"type": "integer", "minimum": 0},
+            "returned": {"type": "integer", "minimum": 0},
+            "max_normres": {"type": "number", "minimum": 0},
+            "numiter": {"type": "integer", "minimum": 0},
+            "numops": {"type": "integer", "minimum": 0}
+          }
+        },
+        "cache_io": {"const": "prohibited"},
+        "device": {}
+      }
+    },
+    "cpu_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_common"},
+        {"properties": {"device": {"$ref": "#/$defs/cpu_device"}}}
+      ]
+    },
+    "gpu_artifact": {
+      "allOf": [
+        {"$ref": "#/$defs/artifact_common"},
+        {"properties": {"device": {"$ref": "#/$defs/gpu_device"}}}
+      ]
+    },
+    "artifact_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cpu", "gpu"],
+      "properties": {"cpu": {"$ref": "#/$defs/cpu_artifact"}, "gpu": {"$ref": "#/$defs/gpu_artifact"}}
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_size", "mode", "status", "cpu_initialization", "gpu_initialization", "cpu", "gpu",
+        "cpu_gpu_labelled_projector_comparison", "artifact_identity", "cache_policy"
+      ],
+      "properties": {
+        "block_size": {"const": 8},
+        "mode": {"$ref": "#/$defs/mode"},
+        "status": {"const": "computed_unvalidated"},
+        "cpu_initialization": {"$ref": "#/$defs/initialization"},
+        "gpu_initialization": {"$ref": "#/$defs/initialization"},
+        "cpu": {"$ref": "#/$defs/cpu_solve"},
+        "gpu": {"$ref": "#/$defs/gpu_solve"},
+        "cpu_gpu_labelled_projector_comparison": {"$ref": "#/$defs/projector_comparison"},
+        "artifact_identity": {"$ref": "#/$defs/artifact_identity"},
+        "cache_policy": {"const": "no cache reads or writes; receipt-only fail-closed evidence"}
+      }
+    },
+    "repeat_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sector", "mode", "repeat_index", "backend_id", "namespace", "contract_sha256",
+        "phase1_o5_contract_sha256", "pid", "started_utc", "ended_utc", "invocation_uuid", "cuda_uuid"
+      ],
+      "properties": {
+        "sector": {"$ref": "#/$defs/sector"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "repeat_index": {"$ref": "#/$defs/repeat_index"},
+        "backend_id": {"$ref": "#/$defs/backend_id"},
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "contract_sha256": {"$ref": "#/$defs/sha"},
+        "phase1_o5_contract_sha256": {"$ref": "#/$defs/sha"},
+        "pid": {"type": "integer", "minimum": 1},
+        "started_utc": {"$ref": "#/$defs/timestamp"},
+        "ended_utc": {"$ref": "#/$defs/timestamp"},
+        "invocation_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "cuda_uuid": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "binary_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_kind", "role", "N", "sector", "q1", "q2", "parity", "ry", "backend_id",
+        "namespace", "contract_sha256", "phase1_o5_contract_sha256", "active_basis_structure_sha256",
+        "active_basis_full_sha256", "configuration_sha256", "hamiltonian_terms_sha256",
+        "hamiltonian_matrix_sha256", "mode", "repeat_index", "cuda_uuid", "block_size",
+        "comparison_state_limit", "solve_states", "krylovdim", "published_state_count"
+      ],
+      "properties": {
+        "payload_kind": {"enum": ["cpu_published", "gpu_published", "cpu_raw", "gpu_raw", "cpu_oversolve", "gpu_oversolve"]},
+        "role": {"enum": ["cpu", "gpu"]},
+        "N": {"const": 6},
+        "sector": {"$ref": "#/$defs/sector"},
+        "q1": {"type": "integer"},
+        "q2": {"type": "integer"},
+        "parity": {"type": "integer"},
+        "ry": {"type": "integer", "enum": [-1, 1]},
+        "backend_id": {"$ref": "#/$defs/backend_id"},
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "contract_sha256": {"$ref": "#/$defs/sha"},
+        "phase1_o5_contract_sha256": {"$ref": "#/$defs/sha"},
+        "active_basis_structure_sha256": {"$ref": "#/$defs/sha"},
+        "active_basis_full_sha256": {"$ref": "#/$defs/sha"},
+        "configuration_sha256": {"$ref": "#/$defs/sha"},
+        "hamiltonian_terms_sha256": {"$ref": "#/$defs/sha"},
+        "hamiltonian_matrix_sha256": {"$ref": "#/$defs/sha"},
+        "mode": {"$ref": "#/$defs/mode"},
+        "repeat_index": {"$ref": "#/$defs/repeat_index"},
+        "cuda_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "block_size": {"const": 8},
+        "comparison_state_limit": {"type": "integer", "minimum": 1, "maximum": 96},
+        "solve_states": {"type": "integer", "minimum": 1, "maximum": 104},
+        "krylovdim": {"type": "integer", "minimum": 1, "maximum": 208},
+        "published_state_count": {"type": "integer", "minimum": 1, "maximum": 96}
+      }
+    },
+    "binary_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "file_sha256", "byte_count", "payload_sha256", "dimension", "count", "format", "format_version", "identity_digest", "identity", "convergence_info"],
+      "properties": {
+        "path": {"$ref": "#/$defs/nonempty_string"},
+        "file_sha256": {"$ref": "#/$defs/sha"},
+        "payload_sha256": {"$ref": "#/$defs/sha"},
+        "byte_count": {"type": "integer", "minimum": 1, "maximum": 209715200},
+        "format": {"enum": ["O5N6EV1", "O5N6OS1"]},
+        "format_version": {"const": 1},
+        "count": {"type": "integer", "minimum": 1, "maximum": 256},
+        "dimension": {"type": "integer", "minimum": 1},
+        "identity_digest": {"$ref": "#/$defs/sha"},
+        "identity": {"$ref": "#/$defs/binary_identity"},
+        "convergence_info": {"anyOf": [{"$ref": "#/$defs/convergence_summary"}, {"type": "null"}]}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "identity": {"properties": {"payload_kind": {"enum": ["cpu_raw", "gpu_raw"]}}}
+            }
+          },
+          "then": {"properties": {"convergence_info": {"$ref": "#/$defs/convergence_summary"}}},
+          "else": {"properties": {"convergence_info": {"type": "null"}}}
+        }
+      ]
+    },
+    "convergence_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["converged", "numiter", "numops", "normres", "residual_count", "residual_payload_sha256"],
+      "properties": {
+        "converged": {"type": "integer", "minimum": 0},
+        "numiter": {"type": "integer", "minimum": 0},
+        "numops": {"type": "integer", "minimum": 0},
+        "normres": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"type": "number", "minimum": 0}},
+        "residual_count": {"type": "integer", "minimum": 1, "maximum": 256},
+        "residual_payload_sha256": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "evidence_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu_published": {"allOf": [{"$ref": "#/$defs/binary_evidence"}, {"properties": {"format": {"const": "O5N6EV1"}, "identity": {"properties": {"payload_kind": {"const": "cpu_published"}, "role": {"const": "cpu"}}}}}]},
+        "gpu_published": {"allOf": [{"$ref": "#/$defs/binary_evidence"}, {"properties": {"format": {"const": "O5N6EV1"}, "identity": {"properties": {"payload_kind": {"const": "gpu_published"}, "role": {"const": "gpu"}}}}}]},
+        "cpu_raw": {"allOf": [{"$ref": "#/$defs/binary_evidence"}, {"properties": {"format": {"const": "O5N6EV1"}, "identity": {"properties": {"payload_kind": {"const": "cpu_raw"}, "role": {"const": "cpu"}}}}}]},
+        "gpu_raw": {"allOf": [{"$ref": "#/$defs/binary_evidence"}, {"properties": {"format": {"const": "O5N6EV1"}, "identity": {"properties": {"payload_kind": {"const": "gpu_raw"}, "role": {"const": "gpu"}}}}}]},
+        "cpu_oversolve": {"allOf": [{"$ref": "#/$defs/binary_evidence"}, {"properties": {"format": {"const": "O5N6OS1"}, "identity": {"properties": {"payload_kind": {"const": "cpu_oversolve"}, "role": {"const": "cpu"}}}}}]},
+        "gpu_oversolve": {"allOf": [{"$ref": "#/$defs/binary_evidence"}, {"properties": {"format": {"const": "O5N6OS1"}, "identity": {"properties": {"payload_kind": {"const": "gpu_oversolve"}, "role": {"const": "gpu"}}}}}]}
+      }
+    },
+    "complete_evidence_set": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence_set"},
+        {"required": ["cpu_published", "gpu_published", "cpu_raw", "gpu_raw", "cpu_oversolve", "gpu_oversolve"]}
+      ]
+    }
+  }
+}

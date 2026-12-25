@@ -1,0 +1,96 @@
+2026-11-08 independent scientific review
+
+Scope: QA only. No manuscript, author data, source snapshots, online project or
+cluster state was edited. No interacting bootstrap agreement was used to choose
+a normalization. No crossing-equation count/version equivalence was examined.
+
+VERDICT: PASS for the requested conversion arithmetic and currently reviewed
+publication cells; CONDITIONAL for a claim of universally fixed mixed phases or
+byte-identical historical block backend. Those stronger claims are not supported.
+
+Decisive checks
+1. Independently constructed SO(5) vv singlet, 14 symmetric-traceless and 10
+   antisymmetric bases, verified isometry and completeness. The positive-zonal
+   vvt component is 2/sqrt(5). The TTT trace tensor has isometry norm squared
+   27/20 and positive-zonal CG 1/sqrt(3), matching the signed scalar route.
+   The tv-to-v permutation factor sqrt(5/14) cancels the corresponding G
+   change. G must use the original source leg ordering or a properly recoupled
+   isometric coefficient, never a newly relabelled pair with unchanged iso.
+2. Independently integrated the Y20 tensor component with 80-point Gaussian
+   quadrature. M20/M00 = sqrt(2/15) f. Thus c2=sqrt(15/2) belongs to extraction
+   and is applied once. It is distinct from the exchanged-spin block factor.
+3. Re-ran the existing exact free-scalar block check against the actual 53 saved
+   convolved block files. Even/odd residuals are 4.83e-17 / 2.63e-17; adding the
+   old h_l^2 gives 0.10467 / 0.04356. This supports beta=G lambda_iso for these
+   generated blocks. A mixed Wick log with nonzero residual cannot certify all
+   relative mixed phases. Historical binary/cache hashes remain unavailable.
+4. Replayed actual ver4 raw EFM_SE -> parsed Spectrum prefactor and all 141
+   AB_C squares with the saved read-only check. The stress parsed value is
+   -0.20306432596013932, not the raw EFM_SE coefficient of order 1e-10. It is
+   already in solver units and must not acquire another h2 or G. Its provisional
+   rank/Ward qualification is independent of the FS correction.
+
+FS publication checks
+- Seven unique stress observations replayed independently from me/Z/CG:
+  phi phi T, N10/N11/N12: 0.254 / 0.264 / 0.273;
+  ssT, N11/N12: 1.933 / 1.899; ttT: 1.005 / 1.000.
+  These appear in nine table cells because N11/N12 phi phi T are repeated.
+- All six scalar ratio routes at N10/N11/N12 (18 ratios) were replayed from
+  original matrix-element records and equal the saved scalar_OPE_routes.
+  Retain the established signed diagonal scalar path, its insertion route,
+  denominator and signed Z_s. Alternative paths remain moduli.
+- M6pi via phi and t insertion, and M8pi via t insertion, were directly
+  replayed at N10/N11/N12. They are scalar exchange: no spin correction.
+- N12 blind current ME/Z/c1/CG gives lambda_iso=1.078123899460343 and
+  beta=0.8574003792250015. The adopted two-route finite-window identity remains.
+  This audit did not recompute the current from binary eigenvectors.
+- A worker draft accidentally selected the rep10 spin-one b2 at Delta~3.161
+  for the manuscript's Delta~4.509 row. This was reported and corrected to
+  T0066/b3; current CSV gives 0.04902396458... and three-decimal 0.049.
+- Conditional extrapolation is explicitly the core f_phi_phi_t under the
+  existing prescribed N<=11 model/window protocol, with N12 diagnostics.
+  It is an independent convention and cannot be silently relabelled beta or
+  globally multiplied by G. No new fit or extrapolated result is certified here.
+
+Archive audit
+687 observations: 509 from the 76 retained N5-11 routes, all 177 source rows of
+the strict N12 catalogue, and 1 separately adopted N12 blind current. Every
+original row pointer and identity was checked; no omissions or duplicate source
+rows. The 76 low-N routes split into 45 accessible and 31 outside-system routes.
+396 observations may be aligned (40 saved signed diagonal, 356 magnitudes);
+291 remain outside the scalar external system and have no new beta. These are
+observations, not 396 independent CFT structures. Conjugate routes and symmetry
+copies must remain linked. No promotion of primary identity follows from this
+normalization audit. Missing N12 entries stay missing.
+
+Evidence: independent_checks.py/json and check_worker.py/worker_audit.json.
+The latter records the exact worker-output hashes to which its result applies.
+All 53 candidate publication cells were independently recomputed from their
+original claimed source anchors, and all 53 old displays checked against the
+actual original TeX lines. Five missing cells remain missing.
+
+Final archive review: PASS_WITH_EXPLICIT_SCOPE
+All 36,844 v0.3.4 raw rows, 845 N12 reviewed rows, 37,689 v0.5.5 raw rows,
+and 699 v0.5.5 series are accounted for without missing or duplicated source
+rows. The respective raw converted-component counts are 2,159, 94 and 2,253.
+There are 272 converted series containing 1,744 recorded size values. These
+are component conversions, not new acceptance, individual state pairing or
+independent fits. Original series fit columns are unchanged.
+
+An intermediate raw-archive draft converted entries explicitly forbidden by
+physical parity, and entries with unverified odd tensor insertion. This was
+reported and fixed. Final files retain those diagnostics with beta blank and
+explicit status. Their physical-parity rule is PX*PZ=INS_P, without an invented
+additional (-1)^ell. All permitted converted paths independently match the
+formal 15x5 table and scalar internal-leg reorientation.
+
+The v0.5.5 files are a separately retained release, not extra independent
+measurement evidence: they share the low-N identities and numerically equal
+isoscalar coefficients with the older archive. Do not sum the layer counts as
+new data or use the two layers as independent agreement checks.
+
+FINAL_REVIEW.json records the hashes of all 15 frozen worker files (including
+every output CSV and four QA JSONs), verifies their input hashes, and records
+the hashes of independent audit scripts/results. Its output hashes are the
+precise scope of this final PASS; stronger mixed-phase and historical-binary
+claims remain outside the evidence.

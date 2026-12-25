@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase2_half_csc_poc_receipt.schema.json",
+  "title": "Phase 2 resident half-CSC PoC receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "validation_stage", "backend_selector",
+    "contract_sha256", "backend_id", "namespace", "precision", "index_types",
+    "matrix_identities", "environment", "provenance", "coverage",
+    "execution_attestation", "timings", "memory", "comparisons", "failures"
+  ],
+  "properties": {
+    "schema_version": {"const": "phase2-half-csc-poc-receipt-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "validation_stage": {"enum": ["P2-F0", "P2-F1", "P2-N4", "P2-N6"]},
+    "backend_selector": {"enum": ["cpu", "upstream_cuda", "half_csc_cuda"]},
+    "contract_sha256": {"$ref": "#/$defs/sha256"},
+    "backend_id": {"type": "string"},
+    "namespace": {"type": "string"},
+    "precision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value_type", "input_type", "output_type", "arithmetic"],
+      "properties": {
+        "value_type": {"const": "Float64"}, "input_type": {"const": "Float64"},
+        "output_type": {"const": "Float64"}, "arithmetic": {"const": "FP64"}
+      }
+    },
+    "index_types": {
+      "type": "object", "additionalProperties": false,
+      "required": ["colptr", "rowid", "origin"],
+      "properties": {"colptr": {"const": "UInt64"}, "rowid": {"const": "UInt32"}, "origin": {"const": 1}}
+    },
+    "matrix_identities": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/matrix_identity"}},
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["julia_version", "cuda_jl_version", "fuzzified_version", "krylovkit_version", "cuda_driver_runtime", "cuda_functional", "device"],
+      "properties": {
+        "julia_version": {"type": "string", "minLength": 1},
+        "cuda_jl_version": {"type": "string", "minLength": 1},
+        "fuzzified_version": {"type": "string", "minLength": 1},
+        "krylovkit_version": {"type": "string", "minLength": 1},
+        "cuda_driver_runtime": {"type": "string", "minLength": 1},
+        "cuda_functional": {"type": "boolean"},
+        "device": {
+          "type": "object", "additionalProperties": false,
+          "required": ["name", "uuid", "compute_capability"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "uuid": {"type": "string", "minLength": 1},
+            "compute_capability": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["git_branch", "git_head", "git_status", "source_manifest_sha256", "project_sha256", "manifest_sha256", "test_command", "stdout_sha256", "stderr_sha256", "artifact_sha256", "process"],
+      "properties": {
+        "git_branch": {"type": "string", "minLength": 1},
+        "git_head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "git_status": {"type": "array", "items": {"type": "string"}},
+        "source_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "project_sha256": {"$ref": "#/$defs/sha256"},
+        "manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "test_command": {"type": "string", "minLength": 1},
+        "stdout_sha256": {"$ref": "#/$defs/sha256"},
+        "stderr_sha256": {"$ref": "#/$defs/sha256"},
+        "artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "process": {
+          "type": "object", "additionalProperties": false,
+          "required": ["pid", "invocation_uuid", "started_utc", "ended_utc"],
+          "properties": {
+            "pid": {"type": "integer", "minimum": 1},
+            "invocation_uuid": {"type": "string", "minLength": 1},
+            "started_utc": {"type": "string", "format": "date-time"},
+            "ended_utc": {"type": "string", "format": "date-time"}
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["completed_stages", "fixture_ids", "sector_tags", "vector_case_count", "bilinear_case_count", "repeat_count", "comparison_count", "exact_structure_pass"],
+      "properties": {
+        "completed_stages": {"type": "array", "uniqueItems": true, "items": {"enum": ["P2-F0", "P2-F1", "P2-N4", "P2-N6"]}},
+        "fixture_ids": {"type": "array", "uniqueItems": true, "items": {"enum": ["diagonal-4", "offdiagonal-2", "tridiagonal-5", "empty-columns-6", "zero-3"]}},
+        "sector_tags": {"type": "array", "uniqueItems": true, "items": {"enum": ["00p", "00m", "10p", "10m", "20p", "20m", "11m"]}},
+        "vector_case_count": {"type": "integer", "minimum": 1},
+        "bilinear_case_count": {"type": "integer", "minimum": 1},
+        "repeat_count": {"type": "integer", "minimum": 1},
+        "comparison_count": {"type": "integer", "minimum": 1},
+        "exact_structure_pass": {"type": "boolean"}
+      }
+    },
+    "execution_attestation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["executed_backend", "scalar_indexing", "unified_memory_fallback", "host_compute_fallback", "full_matrix_materialized", "cache_io"],
+      "properties": {
+        "executed_backend": {"enum": ["cpu", "upstream_cuda", "half_csc_cuda"]},
+        "scalar_indexing": {"type": "boolean"},
+        "unified_memory_fallback": {"type": "boolean"},
+        "host_compute_fallback": {"type": "boolean"},
+        "full_matrix_materialized": {"type": "boolean"},
+        "cache_io": {"type": "boolean"}
+      }
+    },
+    "timings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["setup_seconds", "h2d_seconds", "kernel_seconds", "d2h_seconds", "total_seconds"],
+      "properties": {
+        "setup_seconds": {"$ref": "#/$defs/nonnegative"}, "h2d_seconds": {"$ref": "#/$defs/nonnegative"},
+        "kernel_seconds": {"$ref": "#/$defs/nonnegative"}, "d2h_seconds": {"$ref": "#/$defs/nonnegative"},
+        "total_seconds": {"$ref": "#/$defs/nonnegative"}
+      }
+    },
+    "memory": {
+      "type": "object", "additionalProperties": false,
+      "required": ["external_peak_total_used_mib", "limit_mib", "target_pid_sample_count", "pass"],
+      "properties": {
+        "external_peak_total_used_mib": {"$ref": "#/$defs/nonnegative"},
+        "limit_mib": {"const": 7372.8},
+        "target_pid_sample_count": {"type": "integer", "minimum": 0},
+        "pass": {"type": "boolean"}
+      }
+    },
+    "comparisons": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/comparison"}},
+    "failures": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [
+    {
+      "oneOf": [
+        {"properties": {"backend_selector": {"const": "cpu"}, "backend_id": {"const": "julia-sparsearrays-full-csc-cpu-fp64-reference-v1"}, "namespace": {"const": "phase2/o5-vector-highest-weight-v1/cpu-full-csc-fp64-v1"}, "execution_attestation": {"properties": {"executed_backend": {"const": "cpu"}}}, "comparisons": {"additionalProperties": {"properties": {"reference_backend": {"const": "dense_cpu_oracle"}, "candidate_backend": {"const": "cpu"}}}}}},
+        {"properties": {"backend_selector": {"const": "upstream_cuda"}, "backend_id": {"const": "cuda-jl-5.11.3-cusparse-full-csc-fp64-reference-v1"}, "namespace": {"const": "phase2/o5-vector-highest-weight-v1/upstream-full-csc-cuda-fp64-v1"}, "execution_attestation": {"properties": {"executed_backend": {"const": "upstream_cuda"}}}, "comparisons": {"additionalProperties": {"properties": {"reference_backend": {"const": "cpu"}, "candidate_backend": {"const": "upstream_cuda"}}}}}},
+        {"properties": {"backend_selector": {"const": "half_csc_cuda"}, "backend_id": {"const": "project-resident-lower-half-csc-cuda-atomic-fp64-v1"}, "namespace": {"const": "phase2/o5-vector-highest-weight-v1/resident-lower-half-csc-cuda-atomic-fp64-v1"}, "execution_attestation": {"properties": {"executed_backend": {"const": "half_csc_cuda"}}}, "comparisons": {"additionalProperties": {"properties": {"reference_backend": {"enum": ["cpu", "upstream_cuda"]}, "candidate_backend": {"const": "half_csc_cuda"}}}}}}
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "status": {"const": "computed_unvalidated"},
+            "failures": {"maxItems": 0},
+            "coverage": {"properties": {"exact_structure_pass": {"const": true}}},
+            "execution_attestation": {"properties": {"scalar_indexing": {"const": false}, "unified_memory_fallback": {"const": false}, "host_compute_fallback": {"const": false}, "cache_io": {"const": false}}},
+            "timings": {"properties": {"setup_seconds": {"exclusiveMinimum": 0}, "kernel_seconds": {"exclusiveMinimum": 0}, "total_seconds": {"exclusiveMinimum": 0}}},
+            "memory": {"properties": {"external_peak_total_used_mib": {"maximum": 7372.8}, "pass": {"const": true}}},
+            "comparisons": {"additionalProperties": {"properties": {"matvec_relative_error": {"maximum": 1e-12}, "hermiticity_bilinear_defect": {"maximum": 1e-12}, "repeat_relative_spread": {"maximum": 1e-12}, "pass": {"const": true}}}},
+            "provenance": {"properties": {"git_status": {"maxItems": 0}}}
+          }
+        },
+        {"properties": {"status": {"const": "failed"}, "failures": {"minItems": 1}}}
+      ]
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "backend_selector": {"enum": ["upstream_cuda", "half_csc_cuda"]}}, "required": ["status", "backend_selector"]},
+      "then": {"properties": {"environment": {"properties": {"cuda_functional": {"const": true}}}, "memory": {"properties": {"target_pid_sample_count": {"minimum": 1}}}, "timings": {"properties": {"h2d_seconds": {"exclusiveMinimum": 0}, "d2h_seconds": {"exclusiveMinimum": 0}}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "backend_selector": {"const": "half_csc_cuda"}}, "required": ["status", "backend_selector"]},
+      "then": {"properties": {"execution_attestation": {"properties": {"full_matrix_materialized": {"const": false}}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "validation_stage": {"const": "P2-F0"}}, "required": ["status", "validation_stage"]},
+      "then": {"properties": {"backend_selector": {"const": "cpu"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "validation_stage": {"enum": ["P2-F1", "P2-N4", "P2-N6"]}}, "required": ["status", "validation_stage"]},
+      "then": {"properties": {"backend_selector": {"enum": ["upstream_cuda", "half_csc_cuda"]}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "validation_stage": {"const": "P2-F0"}}, "required": ["status", "validation_stage"]},
+      "then": {"properties": {"coverage": {"properties": {"completed_stages": {"const": ["P2-F0"]}, "fixture_ids": {"const": ["diagonal-4", "offdiagonal-2", "tridiagonal-5", "empty-columns-6", "zero-3"]}, "sector_tags": {"maxItems": 0}, "vector_case_count": {"const": 8}, "bilinear_case_count": {"const": 3}, "repeat_count": {"const": 3}, "comparison_count": {"const": 40}}}, "matrix_identities": {"minProperties": 5, "maxProperties": 5, "propertyNames": {"pattern": "^(diagonal-4|offdiagonal-2|tridiagonal-5|empty-columns-6|zero-3)$"}, "additionalProperties": {"properties": {"basis_sha256": {"const": "not-applicable"}}}}, "comparisons": {"minProperties": 40, "maxProperties": 40, "propertyNames": {"pattern": "^(diagonal-4|offdiagonal-2|tridiagonal-5|empty-columns-6|zero-3)\\|(random-1|random-2|random-3|zeros|ones|alternating-sign|first-basis|last-basis)$"}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "validation_stage": {"const": "P2-F1"}}, "required": ["status", "validation_stage"]},
+      "then": {"properties": {"coverage": {"properties": {"completed_stages": {"const": ["P2-F0", "P2-F1"]}, "fixture_ids": {"const": ["diagonal-4", "offdiagonal-2", "tridiagonal-5", "empty-columns-6", "zero-3"]}, "sector_tags": {"maxItems": 0}, "vector_case_count": {"const": 8}, "bilinear_case_count": {"const": 3}, "repeat_count": {"const": 3}, "comparison_count": {"const": 40}}}, "matrix_identities": {"minProperties": 5, "maxProperties": 5, "propertyNames": {"pattern": "^(diagonal-4|offdiagonal-2|tridiagonal-5|empty-columns-6|zero-3)$"}, "additionalProperties": {"properties": {"basis_sha256": {"const": "not-applicable"}}}}, "comparisons": {"minProperties": 40, "maxProperties": 40, "propertyNames": {"pattern": "^(diagonal-4|offdiagonal-2|tridiagonal-5|empty-columns-6|zero-3)\\|(random-1|random-2|random-3|zeros|ones|alternating-sign|first-basis|last-basis)$"}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "validation_stage": {"const": "P2-N4"}}, "required": ["status", "validation_stage"]},
+      "then": {"properties": {"coverage": {"properties": {"completed_stages": {"const": ["P2-F0", "P2-F1", "P2-N4"]}, "fixture_ids": {"const": ["diagonal-4", "offdiagonal-2", "tridiagonal-5", "empty-columns-6", "zero-3"]}, "sector_tags": {"const": ["00p", "00m", "10p", "10m", "20p", "20m", "11m"]}, "vector_case_count": {"const": 8}, "bilinear_case_count": {"const": 3}, "repeat_count": {"const": 3}, "comparison_count": {"const": 56}}}, "matrix_identities": {"minProperties": 7, "maxProperties": 7, "propertyNames": {"pattern": "^N4-(00p|00m|10p|10m|20p|20m|11m)$"}, "additionalProperties": {"properties": {"basis_sha256": {"$ref": "#/$defs/sha256"}}}}, "comparisons": {"minProperties": 56, "maxProperties": 56, "propertyNames": {"pattern": "^N4-(00p|00m|10p|10m|20p|20m|11m)\\|(random-1|random-2|random-3|zeros|ones|alternating-sign|first-basis|last-basis)$"}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}, "validation_stage": {"const": "P2-N6"}}, "required": ["status", "validation_stage"]},
+      "then": {"properties": {"coverage": {"properties": {"completed_stages": {"const": ["P2-F0", "P2-F1", "P2-N4", "P2-N6"]}, "fixture_ids": {"const": ["diagonal-4", "offdiagonal-2", "tridiagonal-5", "empty-columns-6", "zero-3"]}, "sector_tags": {"const": ["00p", "00m", "10p", "10m", "20p", "20m", "11m"]}, "vector_case_count": {"const": 8}, "bilinear_case_count": {"const": 3}, "repeat_count": {"const": 3}, "comparison_count": {"const": 56}}}, "matrix_identities": {"minProperties": 7, "maxProperties": 7, "propertyNames": {"pattern": "^N6-(00p|00m|10p|10m|20p|20m|11m)$"}, "additionalProperties": {"properties": {"basis_sha256": {"$ref": "#/$defs/sha256"}}}}, "comparisons": {"minProperties": 56, "maxProperties": 56, "propertyNames": {"pattern": "^N6-(00p|00m|10p|10m|20p|20m|11m)\\|(random-1|random-2|random-3|zeros|ones|alternating-sign|first-basis|last-basis)$"}}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonnegative": {"type": "number", "minimum": 0},
+    "matrix_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dimension", "stored_nnz", "directed_nnz", "basis_sha256", "full_matrix_sha256", "half_payload_sha256"],
+      "properties": {
+        "dimension": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "stored_nnz": {"type": "integer", "minimum": 0, "maximum": 18446744073709551614},
+        "directed_nnz": {"type": "integer", "minimum": 0, "maximum": 18446744073709551614},
+        "basis_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"const": "not-applicable"}]},
+        "full_matrix_sha256": {"$ref": "#/$defs/sha256"},
+        "half_payload_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "comparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reference_backend", "candidate_backend", "matvec_relative_error", "hermiticity_bilinear_defect", "repeat_relative_spread", "pass"],
+      "properties": {
+        "reference_backend": {"enum": ["dense_cpu_oracle", "cpu", "upstream_cuda"]},
+        "candidate_backend": {"enum": ["cpu", "upstream_cuda", "half_csc_cuda"]},
+        "matvec_relative_error": {"$ref": "#/$defs/nonnegative"},
+        "hermiticity_bilinear_defect": {"$ref": "#/$defs/nonnegative"},
+        "repeat_relative_spread": {"$ref": "#/$defs/nonnegative"},
+        "pass": {"type": "boolean"}
+      }
+    }
+  }
+}

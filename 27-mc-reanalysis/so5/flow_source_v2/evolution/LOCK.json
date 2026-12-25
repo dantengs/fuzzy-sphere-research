@@ -1,0 +1,31 @@
+{
+  "run": "E1_01",
+  "utc": "2026-12-19T14:40:46.772708+00:00",
+  "source": "https://arxiv.org/src/2612.27410v1",
+  "isolation": "Native figures only. Before plan lock a tick filter incidentally exposed a few unconverted coordinates, recorded in PLAN.md and REPORT.md. No external answer or comparison.",
+  "status": "sealed for independent review",
+  "sha256": {
+    "PLAN.lock.json": "5a03dc7818275b15ee21666f54f00c98d553a93cf18907f1974a3ef46622c7e2",
+    "PLAN.md": "edd6973e4581a9d9f7c66bb7295c3189ffd07ce8e73e609af7bec8647ae9c40f",
+    "REPORT.md": "01f9f9f0bee22e53680492f0cc658cbc392d0dc011902dd34adc0537efc2af9a",
+    "RESULTS.lock.json": "d46bcbd2f34276d4037f0e42a3fc24f275dc5bba457da35c8f18d19e56657fe4",
+    "RUN.lock.json": "04df6135e4dfb4df8cdc4f47a121eb774114ea2dee900ab777c3b9426f28900c",
+    "audit.json": "aa7859c601c9f3df8f7802c383dc3b1e8dec8eb195a3f8c059ead2b90745b586",
+    "audit.py": "2bf61d6d85aaf024ea6dbd1d0af16b38f284e978c4cfa83d0dbdf7844fc2d868",
+    "branches.csv": "9292fef31c2f71d2c3c2e8586040546a5ae9c38a2f3a0e3304edba0e63b63924",
+    "check.py": "318ccde82fe1cbd23faea25a4bdeee7eeaca1bc739afd73e00c5079ee311167f",
+    "checks.json": "953acd61ad100c725ecbb45182b9e42dcf4a383e1d64f79c6ff1ca9036a6de2f",
+    "extract.py": "c6c1efe8dbd2ac2bbf989c91f426130e233af260368ec25090fe9293d7560d61",
+    "extraction.json": "46841b2707a6d146890dc332a27b5513d3d3fc99dd3478c72eb76d66cc8244f6",
+    "fig2.pdf": "cbdfe29aa985a61844bf399a8df147ba04be0895f878922119fbc0ada0b88d54",
+    "figs2.pdf": "38fce4439398675e57da5949fe48839c38de17a5419da04d35683da82903021a",
+    "fit.py": "0ad1b81327bb7e23ff8bffdc9a1e586a7a448fcff187c7ddd4415e76b4fbe6d0",
+    "flow.py": "85721b4c061e09f9ce9e141244a206d9d7eae157f576b964315a72a9793fe2d6",
+    "input.csv": "24108ad568cd230850a968fb440f266372c125002068953afbc154298b7c929c",
+    "progress.txt": "5fa30329a51bd99a4547316e8e0a55d203dfed806e5a08116a29e0cccd586047",
+    "results.json": "cd00ef7dfcf8d3320a50fa187baf5cf0c5a649102632ab0554d7b2fa9bc836e1",
+    "source.tar": "4925299602e40276f5cc2aae708cab25abfe359d395c287339665eaaa7641e8a",
+    "trials.jsonl": "9e6fa1ae5d27d972aecae4935f6bd36aae8bc8a021dae0bffb179304f47de48d",
+    "windows.csv": "8d6287855b73a121248279369e222f9cd20fcb62767e2f8b440d31c874782fbb"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "orbit-rb-n5-fixed-v1",
+  "scope": "Only archived N5 initialization cases 43290 zero and 43291 Gaussian, g=1 dt=.04 200 layers and 12 centered pairs. No RNG draws, sampler updates, chain data, predictions or spectra.",
+  "source_seals": ["cb5ffbf676e25fe68d70f49279489e356b59cca342db65749b4085ba9137af00","fa35ea0772457825daf1f06c9f2a9ec9b7cf8cf0553819c814d06db9ea61e228"],
+  "operation": "Flip both x,y channels at every forward and backward quadrature visit in slices 0..99. Equivalent path transformation B_l -> eta B_l eta at l<100, eta=I_n tensor tau_z. Fixed trial and all three unmodified midpoint bridges. Physical w is the identity branch, W=w0+.125*(w1+w2).",
+  "estimator": "Store separate numerator (w A+w' A')/(W+W') and denominator (w+w')/(W+W') with scaled weights. A = every ordered V0,V2,V4 early/late/two entry, the three J components and their mean, and midpoint energy. Connected subtractions are outside scope.",
+  "checks": "Both representatives (explicit sign-reversed fields and transformed layers), involution and unchanged Gaussian norm. Reproduce original weights, layers, Green blocks and observables. Check physical guards and explicit dense reconstruction. Verify all branch weights by forward QR and midpoint det[I+(U_h eta-I) D_up]; stable production midpoint QR for actual estimator. Verify full flipped V, J and H by independent contractions. Check orbit exchange invariance, coefficient, conditional and numerator/denominator identities, singleton limit for zeros, and nontrivial Gaussian flip.",
+  "limits": {"strict_scaled":2e-8,"strict_absolute_log":2e-8,"nontrivial_min":1e-10},
+  "scaling": "Maximum abs(value-reference)/max(1,abs(reference)) for arrays, absolute errors for logarithms. No relative division by zero. Bytewise original replay and exact involution required.",
+  "failure": "Retain every attempt, stop on failure, no other samples or changed thresholds. Further offline tests require separate admission."
+}

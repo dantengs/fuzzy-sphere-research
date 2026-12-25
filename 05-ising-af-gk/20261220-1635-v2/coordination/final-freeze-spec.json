@@ -1,0 +1,94 @@
+{
+  "mc": {
+    "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-v2",
+    "commit": "392708389f66d4f1803faee8b9750f1491b70ed2",
+    "files": [
+      "experiments/ising_af_gk/model.py",
+      "experiments/ising_af_gk/sampler.py",
+      "experiments/ising_af_gk/estimator.py",
+      "experiments/ising_af_gk/spectrum.py",
+      "experiments/ising_af_gk/transport.py",
+      "experiments/ising_af_gk/workflow.py",
+      "experiments/ising_af_gk/supervisor.py"
+    ],
+    "entry": "workflow.py"
+  },
+  "ed": {
+    "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-ed-v2",
+    "commit": "aab9fc9d17fa743fa10d328251aacb8aa9907bd3",
+    "files": [
+      "experiments/ising_af_gk_reference/reference.py",
+      "experiments/ising_af_gk_reference/sealed.py",
+      "experiments/ising_af_gk_reference/sector_contract.py"
+    ],
+    "entry": "sealed.py"
+  },
+  "audit": {
+    "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-v2",
+    "commit": "392708389f66d4f1803faee8b9750f1491b70ed2",
+    "files": [
+      "experiments/ising_af_gk/model.py",
+      "experiments/ising_af_gk/spectrum.py",
+      "experiments/ising_af_gk/transport.py",
+      "experiments/ising_af_gk/supervisor.py",
+      "experiments/ising_af_gk/evidence.py",
+      "experiments/ising_af_gk/audit.py"
+    ]
+  },
+  "synthetic_tests": {
+    "mc": {
+      "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-v2",
+      "commit": "392708389f66d4f1803faee8b9750f1491b70ed2",
+      "files": [
+        "experiments/ising_af_gk/test_synthetic.py"
+      ]
+    },
+    "ed": {
+      "repo": "E:/AntigravityFiles/DQCP_PQMC/.worktrees/ising-af-gk-ed-v2",
+      "commit": "aab9fc9d17fa743fa10d328251aacb8aa9907bd3",
+      "files": [
+        "experiments/ising_af_gk_reference/test_sealed.py",
+        "experiments/ising_af_gk_reference/test_sector_contract.py"
+      ]
+    }
+  },
+  "reference": {
+    "mc_path": "experiments/ising_af_gk/REFERENCE.md",
+    "ed_expected_sha256": "f3170a2d5ff0aeec819df86b865817c2c8a5d35839f458f0e801d815ba818d99"
+  },
+  "plan_path": "experiments/ising_af_gk/PLAN.md",
+  "runtime_inventory": "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v2-20261220/runtime-inventory.json",
+  "reviews": [
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v2-20261220/source-clearance.md",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v2-20261220/ops-infrastructure-review.md",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v2-20261220/CUSTODY_SCOPE.md",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v2-20261220/INFRASTRUCTURE_SHA256SUMS",
+    "E:/AntigravityFiles/DQCP_PQMC/.coordination/ising-af-gk-v2-20261220/DEPLOYMENT_BUDGET.md"
+  ],
+  "deployment_resources": {
+    "mc": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "4G",
+      "walltime": "12:00:00"
+    },
+    "ed": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "walltime": "01:00:00"
+    },
+    "audit": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "walltime": "01:00:00"
+    },
+    "preflight": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "walltime": "00:10:00"
+    }
+  }
+}

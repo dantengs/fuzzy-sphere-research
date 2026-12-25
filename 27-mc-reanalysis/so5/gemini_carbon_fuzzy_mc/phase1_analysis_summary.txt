@@ -1,0 +1,88 @@
+=== PHASE 1B QUANTITATIVE AUDIT SUMMARY (arXiv:2612.27410v1, SO(5) / Sp(2)) ===
+[1] EXTRACTION & CALIBRATION (raw/eprint_src/fig2.pdf, sha256=cbdfe29aa985a618...):
+  - Panel 2a points extracted: 128 (sizes=[7, 13, 25, 49, 69, 97, 137, 193], 16 couplings pi/32..255pi/512)
+  - Max tick calibration residual: 2a_x=1.28e-15, 2a_y=3.33e-16, 2b_x=1.04e-15, 2b_y=1.57e-08
+  - Max theta grid snap residual: 5.48e-11 rad | Max errorbar midpoint asymmetry: 4.49e-07 pt
+  - Cross-figure check |Q_fig2a - Q_figs1|: None
+  - Panel 2b series extracted: []
+
+[2] REPLICATION OF PAPER FLOW ESTIMATORS (Eq. 5 fd & Eq. 6 fit):
+  - Eq.(5) 96 finite-diff points max |recomputed - plotted|: d_gbar=0.000e+00, d_beta=0.000e+00, d_sigma=0.000e+00
+  - Eq.(6) 16 fit points variant comparison: {}
+  - Eq.(6) log-linear fit chi2/dof across 16 couplings: mean=3.845, max=15.036, count(>2)=9
+  - Window sensitivity of shallowest beta^fit: {"N_orb>=7": {"shallowest_beta": -0.08435096414473511, "at_gbar_av": 0.5441841550744762, "sigma": 0.001802968648635604}, "N_orb>=13": {"shallowest_beta": -0.0540414827926891, "at_gbar_av": 0.08716497014558361, "sigma": 0.0015703608536877679}, "N_orb>=25": {"shallowest_beta": -0.041240730986413524, "at_gbar_av": 0.07319673924406, "sigma": 0.0012673842925897782}, "N_orb>=49": {"shallowest_beta": -0.02668239298700624, "at_gbar_av": 0.5283027348930212, "sigma": 0.011370033309544048}, "N_orb>=69": {"shallowest_beta": -0.02322580571006984, "at_gbar_av": 0.5257675089162632, "sigma": 0.018195260491841145}}
+
+[3] CONTINUUM EXTRAPOLATION UNDER UNKNOWN FSE EXPONENT eta IN [0.15, 3.0] (GLS with exact pair covariance):
+  * Cut all_pairs_(N>=7):
+    gbar=0.20: best_eta=3.00, beta_inf=-0.0520+/-0.0022 | eta=1.0 -> 0.1346+/-0.0052 | unknown-eta 95% profile CI=[-0.0563, -0.0477], crosses_0=False
+    gbar=0.25: best_eta=3.00, beta_inf=-0.0593+/-0.0024 | eta=1.0 -> 0.1104+/-0.0055 | unknown-eta 95% profile CI=[-0.0639, -0.0546], crosses_0=False
+    gbar=0.30: best_eta=3.00, beta_inf=-0.0545+/-0.0028 | eta=1.0 -> 0.1325+/-0.0063 | unknown-eta 95% profile CI=[-0.0600, -0.0490], crosses_0=False
+    gbar=0.35: best_eta=3.00, beta_inf=-0.0527+/-0.0042 | eta=1.0 -> 0.1195+/-0.0081 | unknown-eta 95% profile CI=[-0.0608, -0.0431], crosses_0=False
+    gbar=0.40: best_eta=3.00, beta_inf=-0.0416+/-0.0035 | eta=1.0 -> 0.1190+/-0.0077 | unknown-eta 95% profile CI=[-0.0485, -0.0319], crosses_0=False
+    gbar=0.45: best_eta=3.00, beta_inf=-0.0419+/-0.0035 | eta=1.0 -> 0.0839+/-0.0078 | unknown-eta 95% profile CI=[-0.0487, -0.0327], crosses_0=False
+    gbar=0.50: best_eta=3.00, beta_inf=-0.0448+/-0.0060 | eta=1.0 -> 0.0651+/-0.0123 | unknown-eta 95% profile CI=[-0.0566, -0.0097], crosses_0=False
+    gbar=0.54: best_eta=2.60, beta_inf=-0.0560+/-0.0100 | eta=1.0 -> 0.0221+/-0.0202 | unknown-eta 95% profile CI=[-0.0804, 1.0037], crosses_0=True
+  * Cut mid_large_pairs_(N>=13):
+    gbar=0.20: best_eta=3.00, beta_inf=-0.1005+/-0.0040 | eta=1.0 -> -0.0972+/-0.0095 | unknown-eta 95% profile CI=[-0.1164, -0.0775], crosses_0=False
+    gbar=0.25: best_eta=3.00, beta_inf=-0.1107+/-0.0037 | eta=1.0 -> -0.0953+/-0.0086 | unknown-eta 95% profile CI=[-0.1180, -0.0859], crosses_0=False
+    gbar=0.30: best_eta=3.00, beta_inf=-0.1058+/-0.0048 | eta=1.0 -> -0.0931+/-0.0108 | unknown-eta 95% profile CI=[-0.1153, -0.0564], crosses_0=False
+    gbar=0.35: best_eta=3.00, beta_inf=-0.0956+/-0.0068 | eta=1.0 -> -0.0796+/-0.0151 | unknown-eta 95% profile CI=[-0.1200, 0.2309], crosses_0=True
+    gbar=0.40: best_eta=3.00, beta_inf=-0.0764+/-0.0068 | eta=1.0 -> -0.0661+/-0.0160 | unknown-eta 95% profile CI=[-0.1673, 0.2039], crosses_0=True
+    gbar=0.45: best_eta=0.15, beta_inf=0.2929+/-0.0715 | eta=1.0 -> -0.0230+/-0.0120 | unknown-eta 95% profile CI=[-0.0715, 0.4330], crosses_0=True
+    gbar=0.50: best_eta=0.15, beta_inf=0.2607+/-0.1440 | eta=1.0 -> -0.0232+/-0.0239 | unknown-eta 95% profile CI=[-0.0781, 0.5430], crosses_0=True
+  * Cut large_pairs_(N>=25):
+    gbar=0.20: best_eta=0.15, beta_inf=-0.3374+/-0.0837 | eta=1.0 -> -0.1411+/-0.0142 | unknown-eta 95% profile CI=[-0.5013, -0.1058], crosses_0=False
+    gbar=0.25: best_eta=3.00, beta_inf=-0.1349+/-0.0088 | eta=1.0 -> -0.1561+/-0.0187 | unknown-eta 95% profile CI=[-0.5540, -0.1175], crosses_0=False
+    gbar=0.30: best_eta=3.00, beta_inf=-0.1307+/-0.0097 | eta=1.0 -> -0.1522+/-0.0204 | unknown-eta 95% profile CI=[-0.5738, -0.1117], crosses_0=False
+    gbar=0.35: best_eta=3.00, beta_inf=-0.1111+/-0.0149 | eta=1.0 -> -0.1199+/-0.0313 | unknown-eta 95% profile CI=[-0.5531, 0.1543], crosses_0=True
+    gbar=0.40: best_eta=3.00, beta_inf=-0.0961+/-0.0128 | eta=1.0 -> -0.1135+/-0.0272 | unknown-eta 95% profile CI=[-0.5714, 0.0411], crosses_0=True
+    gbar=0.45: best_eta=0.15, beta_inf=0.2812+/-0.1436 | eta=1.0 -> -0.0123+/-0.0256 | unknown-eta 95% profile CI=[-0.0702, 0.5627], crosses_0=True
+    gbar=0.50: best_eta=3.00, beta_inf=-0.0271+/-0.0255 | eta=1.0 -> 0.0095+/-0.0502 | unknown-eta 95% profile CI=[-0.1927, 0.8840], crosses_0=True
+  * Zero & slope drift vs assumed eta (N>=13): [{"eta": 0.25, "max_extrap_beta_inf": 0.14446468290713924, "quad_disc": 0.5765389690121419, "real_zeros_in_0.05_0.95": [0.34472], "slopes_at_zeros": [0.7593]}, {"eta": 0.35, "max_extrap_beta_inf": 0.08080871247660963, "quad_disc": 0.554573625536678, "real_zeros_in_0.05_0.95": [0.39013], "slopes_at_zeros": [0.7447]}, {"eta": 0.5, "max_extrap_beta_inf": 0.03299935946520503, "quad_disc": 0.5282071267539392, "real_zeros_in_0.05_0.95": [0.4342], "slopes_at_zeros": [0.72678]}, {"eta": 0.75, "max_extrap_beta_inf": -0.004298041516935083, "quad_disc": 0.5010718744390328, "real_zeros_in_0.05_0.95": [0.47771], "slopes_at_zeros": [0.70786]}, {"eta": 1.0, "max_extrap_beta_inf": -0.023040918674412436, "quad_disc": 0.48473803012318084, "real_zeros_in_0.05_0.95": [0.50392], "slopes_at_zeros": [0.69623]}, {"eta": 1.5, "max_extrap_beta_inf": -0.04051099462945546, "quad_disc": 0.4656939078273941, "real_zeros_in_0.05_0.95": [0.53442], "slopes_at_zeros": [0.68242]}, {"eta": 2.0, "max_extrap_beta_inf": -0.04931535180132781, "quad_disc": 0.4547042081785315, "real_zeros_in_0.05_0.95": [0.55185], "slopes_at_zeros": [0.67432]}]
+
+[4] GLOBAL RG-TRAJECTORY ODE MODEL SELECTION (Raw independent data, N_orb >= 25):
+  - Unified_Anchored_Cubic_-g(a0+a1*g+a2*g^2) (FSE=False): chi2/dof=386.64/77 (5.021, p=0.000), AIC=424.64, BIC=473.36, params=[0.9062, -2.2567, 1.3811] | disc=0.0861, roots=[0.710755004427516, 0.9231800195178222]
+  - H1a_InRange_RealFixedPoint (FSE=False): chi2/dof=556.26/77 (7.224, p=0.000), AIC=594.26, BIC=642.98, params=[0.57, 0.8074, 1.4338]
+  - H1b_OutOfRange_RealFixedPoint (FSE=False): chi2/dof=477.50/77 (6.201, p=0.000), AIC=515.50, BIC=564.22, params=[0.5984, 0.7286, 1.2079]
+  - H2_ComplexFP_Walking_Quadratic (FSE=False): chi2/dof=2027.32/77 (26.329, p=0.000), AIC=2065.32, BIC=2114.04, params=[0.0761, 0.0001, 0.15]
+  - H3_Monotonic_Saturating_SlowFlow (FSE=False): chi2/dof=1380.75/78 (17.702, p=0.000), AIC=1416.75, BIC=1462.91, params=[1.9361, 19.0752]
+  - H4_MarginalCollision_DoubleZero (FSE=False): chi2/dof=6354.57/78 (81.469, p=0.000), AIC=6390.57, BIC=6436.73, params=[0.1452, 0.85]
+  - Unified_Anchored_Cubic_-g(a0+a1*g+a2*g^2) (FSE=True): chi2/dof=210.68/74 (2.847, p=0.000), AIC=254.68, BIC=311.09, params=[1.276, -4.1559, 3.7307] fse=[0.018, -0.1, 0.291] | disc=-1.7700, roots=[0.5569766697067635, 0.17830202146654786]
+  - H1a_InRange_RealFixedPoint (FSE=True): chi2/dof=402.01/74 (5.433, p=0.000), AIC=446.01, BIC=502.42, params=[0.5267, 0.9941, 1.7317] fse=[-0.047, 0.4, 1.307]
+  - H1b_OutOfRange_RealFixedPoint (FSE=True): chi2/dof=417.93/74 (5.648, p=0.000), AIC=461.93, BIC=518.35, params=[0.57, 0.7668, 1.2713] fse=[-0.001, 0.027, 2.943]
+  - H2_ComplexFP_Walking_Quadratic (FSE=True): chi2/dof=1874.53/74 (25.332, p=0.000), AIC=1918.53, BIC=1974.95, params=[0.0881, 0.0001, 0.15] fse=[-0.018, 0.068, 0.794]
+  - H3_Monotonic_Saturating_SlowFlow (FSE=True): chi2/dof=454.51/75 (6.060, p=0.000), AIC=496.51, BIC=550.37, params=[2.3995, 12.0351] fse=[-0.031, -0.3, 0.478]
+  - H4_MarginalCollision_DoubleZero (FSE=True): chi2/dof=2034.35/75 (27.125, p=0.000), AIC=2076.35, BIC=2130.20, params=[0.0383, 0.85] fse=[0.137, 0.208, 0.549]
+
+[4b] HOLDOUT PREDICTION (Train N_orb in [13..97] -> Predict N_orb in {137, 193}):
+  - Unified_Anchored_Cubic_-g(a0+a1*g+a2*g^2) (FSE=False): train_chi2/dof=8.274, holdout_MSE_chi2_per_pt=10.995
+  - H1a_InRange_RealFixedPoint (FSE=False): train_chi2/dof=40.708, holdout_MSE_chi2_per_pt=10.183
+  - H1b_OutOfRange_RealFixedPoint (FSE=False): train_chi2/dof=13.974, holdout_MSE_chi2_per_pt=15.846
+  - H2_ComplexFP_Walking_Quadratic (FSE=False): train_chi2/dof=26.891, holdout_MSE_chi2_per_pt=52.542
+  - H3_Monotonic_Saturating_SlowFlow (FSE=False): train_chi2/dof=21.728, holdout_MSE_chi2_per_pt=31.985
+  - H4_MarginalCollision_DoubleZero (FSE=False): train_chi2/dof=123.290, holdout_MSE_chi2_per_pt=203.789
+  - Unified_Anchored_Cubic_-g(a0+a1*g+a2*g^2) (FSE=True): train_chi2/dof=5.255, holdout_MSE_chi2_per_pt=8.292
+  - H1a_InRange_RealFixedPoint (FSE=True): train_chi2/dof=10.161, holdout_MSE_chi2_per_pt=13.882
+  - H1b_OutOfRange_RealFixedPoint (FSE=True): train_chi2/dof=9.881, holdout_MSE_chi2_per_pt=13.248
+  - H2_ComplexFP_Walking_Quadratic (FSE=True): train_chi2/dof=21.660, holdout_MSE_chi2_per_pt=46.569
+  - H3_Monotonic_Saturating_SlowFlow (FSE=True): train_chi2/dof=9.332, holdout_MSE_chi2_per_pt=16.339
+  - H4_MarginalCollision_DoubleZero (FSE=True): train_chi2/dof=23.150, holdout_MSE_chi2_per_pt=62.523
+
+[5] EXPONENTS (Delta_phi, Delta_s, omega) IDENTIFIABILITY & R_A CROSSING DRIFT:
+  - Fraction of (theta, size-step) with Delta_phi_eff decreasing as N_orb grows: 0.9464
+  - theta_max=255pi/512 Delta_phi_eff(N_orb): {7: [0.9194, 0.00249], 13: [0.82611, 0.0065], 25: [0.7389, 0.00623], 49: [0.69584, 0.00514], 69: [0.6691, 0.01342], 97: [0.66337, 0.0057], 137: [0.67561, 0.02104], 193: [0.64374, 0.01291]}
+  - Cross-observable Delta_phi_eff at N_orb=193: {}
+  - Fig. S2 (N_orb=193) chord-distance power-law tail Delta_phi_eff: {}
+  - R_A apparent crossing drift across size pairs: []
+  - Forced 2D critical FSS fits on Q_{7/8,3/8} (theta >= pi/4):
+    N>=7 [unconstrained_Q*]: chi2/dof=2.807, theta_c=1.054+/-0.051 (in_range=True), Delta_phi=0.498+/-0.022, Delta_s=2.570+/-0.040, omega=1.057+/-0.051, cond(J)=7.6e+02, corr(Q*,om)=-0.843
+    N>=7 [unitary_Delta_phi>=0.5]: chi2/dof=2.808, theta_c=1.059+/-0.051 (in_range=True), Delta_phi=0.500+/-0.022, Delta_s=2.571+/-0.040, omega=1.062+/-0.051, cond(J)=7.6e+02, corr(Q*,om)=-0.840
+    N>=13 [unconstrained_Q*]: chi2/dof=1.883, theta_c=1.687+/-0.222 (in_range=False), Delta_phi=0.594+/-0.017, Delta_s=2.731+/-0.057, omega=1.173+/-0.122, cond(J)=1.9e+03, corr(Q*,om)=-0.636
+    N>=13 [unitary_Delta_phi>=0.5]: chi2/dof=1.883, theta_c=1.687+/-0.222 (in_range=False), Delta_phi=0.594+/-0.017, Delta_s=2.731+/-0.057, omega=1.173+/-0.122, cond(J)=1.9e+03, corr(Q*,om)=-0.636
+    N>=25 [unconstrained_Q*]: chi2/dof=1.653, theta_c=2.310+/-0.676 (in_range=False), Delta_phi=0.505+/-0.217, Delta_s=2.828+/-0.074, omega=2.033+/-0.613, cond(J)=8.5e+03, corr(Q*,om)=0.376
+    N>=25 [unitary_Delta_phi>=0.5]: chi2/dof=1.653, theta_c=2.310+/-0.676 (in_range=False), Delta_phi=0.505+/-0.217, Delta_s=2.828+/-0.074, omega=2.033+/-0.613, cond(J)=8.5e+03, corr(Q*,om)=0.376
+    N>=49 [unconstrained_Q*]: chi2/dof=1.030, theta_c=1.277+/-0.668 (in_range=True), Delta_phi=0.537+/-0.315, Delta_s=2.647+/-0.135, omega=0.747+/-1.358, cond(J)=3.8e+03, corr(Q*,om)=-0.928
+    N>=49 [unitary_Delta_phi>=0.5]: chi2/dof=1.030, theta_c=1.277+/-0.668 (in_range=True), Delta_phi=0.537+/-0.315, Delta_s=2.647+/-0.135, omega=0.747+/-1.358, cond(J)=3.8e+03, corr(Q*,om)=-0.928
+
+[6] SYNTHETIC INJECTION-RECOVERY STATISTICAL POWER AUDIT (120 MC trials on Fig 2a noise grid):
+  - {"n_trials": 120, "truth_A_unitary_realFP_with_omega0.55_FSE": {"g_star_true": 0.54, "Delta_phi_true": 0.684, "Delta_s_true": 2.25, "omega_true": 0.55, "noiseless_max_beta_fd_97_193": -0.04530539884065826, "prob_all_beta_fd_97_193_negative": 0.9416666666666667, "pure_walking_H2_fit_mean_chi2_dof": 130.32920061657697, "prob_pure_walking_H2_unrejected_p_gt_0.05": 0.0}, "truth_B_complexFP_walking": {"eps_true": 0.07613159753682155, "kappa_true": 0.00010000000303179169, "gm_true": 0.15000000118611787, "realFP_plus_FSE_fit_mean_chi2_dof": 1.0727123733846764, "prob_realFP_plus_FSE_unrejected_p_gt_0.05": 0.9}}

@@ -1,0 +1,497 @@
+[meta]
+title = "DQCP C++ 生产扫描计算台账"
+page_title = "DQCP 扫描台账"
+updated = "2026-12-12 23:30"
+queue_checked = "2026-12-12 23:30，Slurm 与落盘交叉检查。只剩 28451、28452、28453 三个普通作业，分别占用 EPYC 9755 的 0、1、2 号机，3、4 号机已释放。"
+note = "仅计算 N=8、12。旧五机数组、自动扩批、核验和汇总均已停止。新计划在三台机器内部排队，每台最多 240 条链，无额外 Slurm 子作业。仅记录 DQCP 任务。"
+
+[[workstream]]
+id = "W0"
+title = "历史基线"
+goal = "以前的 N=8、12 全通道及电流数据和 C++ 回归作为参照，不作为本轮独立样本。"
+
+[[batch]]
+id = "B-history"
+ws = "W0"
+kind = "history"
+title = "既有 ED 比较与 C++ 回归"
+date = "2026-12-12"
+status = "history"
+summary = "旧数据尚存在窗口、投影和热化未闭合问题。"
+docs = ["results/so5_ed_audit_20261212/REPORT.md", "dqcp_standalone/README.md"]
+
+[[workstream]]
+id = "W1"
+title = "固定耦合与尺寸扫描"
+goal = "40 个 (N,g) 点各 1024 条生产链，先实测资源并验证投影与热化。"
+
+[[batch]]
+id = "B-benchmark"
+ws = "W1"
+kind = "cluster"
+title = "独立快照标杆"
+date = "2026-12-12"
+status = "done"
+summary = "使用新冻结快照的回归和物理标杆，63 项测试通过，日志退出码为零。"
+outputs = ["/scratch/researcher/dqcp_production_20261212.oCWNFh"]
+points = ["快照摘要 63a16e6f2ad77427d5b92ebd50134143dea202b5976b57c16ececec46610ebc1"]
+
+[[batch.job]]
+id = "23870"
+name = "冻结快照 benchmark"
+node = "epyc7j13-256-1"
+res = "1 CPU, 4 GiB, 4 h"
+status = "done"
+note = "日志及审计 exit=0，63 项测试通过。"
+
+[[batch]]
+id = "B-timing"
+ws = "W1"
+kind = "cluster"
+title = "15 个代表点短测"
+date = "2026-12-12"
+status = "done"
+summary = "五个尺寸乘三个耦合，单链测时及排错；15 项 audit exit=0，不能用作物理结论。"
+outputs = ["/scratch/researcher/dqcp_production_20261212.oCWNFh/timing"]
+docs = ["campaigns/production_scan_20261212/README.md"]
+
+[[batch.job]]
+id = "23913–23927"
+name = "15 点代表性短测"
+node = "epyc7j13-256-1"
+res = "每链 1 CPU, 4 GiB, 4 h"
+status = "done"
+after = ["23870"]
+note = "按 timing_plan.json 顺序；15 项 audit exit=0。N24 g3 100 扫耗时 3224 秒。"
+
+[[batch]]
+id = "B-pilot-release"
+ws = "W1"
+kind = "cluster"
+title = "长 pilot 冻结与标杆"
+date = "2026-12-12"
+status = "done"
+summary = "包含 320 配置的新快照；标杆通过，5120 条流计划通过预检。"
+outputs = ["/scratch/researcher/dqcp_pilot_20261212.vARv0M/release"]
+points = ["冻结清单 SHA256 6e2ca4e33f644d0d476720a49d4987447b3e289e306afd2cddd7fe875fdf2280"]
+
+[[batch.job]]
+id = "24034"
+name = "长 pilot 快照标杆"
+node = "epyc7j13-256-1"
+res = "1 CPU, 4 GiB, 72 h"
+status = "done"
+note = "标杆和审计日志 exit=0。"
+
+[[batch]]
+id = "B-pilot-first"
+ws = "W1"
+kind = "cluster"
+title = "长 pilot 首批 N8/N12 g1"
+date = "2026-12-12"
+status = "done"
+summary = "16 配置各 16 条独立链，共 256 条；三档投影、冷热和半步长，非 1024 链生产。"
+outputs = ["/scratch/researcher/dqcp_pilot_20261212.vARv0M/pilot_first"]
+points = ["预注册计划子集 SHA256 791fd4c91c3438c201166ea9e9e2bd9d69bb0c3202f345aa387914c2358f2bbc", "首批 256 链已完成，全部通过输入、作业身份和分块和复核。"]
+
+[[batch.job]]
+id = "24035–24038/24094–24105"
+name = "16 组 pilot 数组"
+node = "epyc7j13-256-1"
+res = "每链 1 CPU, 4 GiB, 72 h"
+status = "done"
+after = ["24034"]
+note = "16 组各 16 链完成。物理收敛仍需评估。"
+
+[[batch]]
+id = "B-pilot-remaining"
+ws = "W1"
+kind = "cluster"
+title = "其余 38 点长 pilot"
+date = "2026-12-12"
+status = "partial"
+summary = "19 批共 304 组、4864 条链；与首批核对随机流和链号不重复。"
+outputs = ["/scratch/researcher/dqcp_pilot_20261212.vARv0M/pilot_remaining"]
+docs = ["/scratch/researcher/dqcp_pilot_20261212.vARv0M/pilot_remaining_batches", "campaigns/production_scan_20261212/pause_2117/checkpoint_index.json", "campaigns/production_scan_20261212/pause_2117/after.json"]
+points = ["两批 5120 条中，1504 条日志和退出记录均成功，含 21:02 后新增的 32 条待逐链复核。另有 64 条热化对照。", "3555 条原排队链已 hold，61 条运行链已 requeuehold。60 条有最新已提交断点，24260_12 需从头开始。日志备份在 pause_2117/logs_before_resume.tar.gz。"]
+
+[[batch.job]]
+id = "pilot-batches-01-19"
+name = "其余 304 个数组"
+node = "epyc7j13-256-2"
+res = "每链 1 CPU, 4 GiB, 72 h"
+status = "unknown"
+after = ["24034"]
+note = "21:18 的 hold 记录已归档。22 时复查，原任务不在队列，Slurm 没有历史记账。N12 缺少的 544 条按原配置从头执行，原断点仍在。"
+
+[[batch]]
+id = "B-precision"
+ws = "W1"
+kind = "cluster"
+title = "N24 g3 真实场高精度抽查"
+date = "2026-12-12"
+status = "waiting"
+summary = "从已成功的短链中选取条件数最大的测量场，重放核对后以 50/70 位直接计算。"
+outputs = ["/scratch/researcher/dqcp_production_20261212.oCWNFh/analysis_check_20261212/precision_n24g3_result"]
+
+[[batch.job]]
+id = "25253"
+name = "独立 mpmath 单场抽查"
+node = "epyc7j13-256-1"
+res = "1 CPU, 8 GiB, 48 h"
+status = "unknown"
+after = ["23913–23927"]
+note = "21:17 已 requeuehold，22 时复查旧作业号已无效，未重启。旧 status.json 仍写 RUNNING。50 位逐层计算没有中间断点。"
+
+[[batch]]
+id = "B-third-node"
+ws = "W1"
+kind = "cluster"
+title = "第三节点冻结库标杆"
+date = "2026-12-12"
+status = "done"
+summary = "首次标杆因隔离子进程无法找到运行库失败；RPATH 修复版通过完整标杆。"
+
+[[batch.job]]
+id = "24943"
+name = "冻结库初版标杆"
+node = "epyc7j13-256-0"
+status = "failed"
+note = "子进程未继承运行库路径，exit=1。"
+replaced_by = "25235"
+
+[[batch.job]]
+id = "25235"
+name = "RPATH 修复版标杆"
+node = "epyc7j13-256-0"
+res = "1 CPU, 4 GiB, 20 min"
+status = "done"
+replaces = "24943"
+note = "17:41 audit exit=0、63 项单测和整体 benchmark 通过；核心二进制哈希与原快照不同，历史 Python 对比存在报告注明的既有差异。"
+
+[[batch]]
+id = "B-thermal-3200"
+ws = "W1"
+kind = "cluster"
+title = "N8 异常点长热化对照"
+date = "2026-12-12"
+status = "done"
+summary = "g=0.5、Theta=18.4 与 g=1、Theta=13.76，冷热各16条，共64条新独立链，热化3200扫。"
+outputs = ["/scratch/researcher/dqcp_thermal3200_20261212.on2_qi48/production"]
+points = ["冻结清单 SHA256 3b95e4315409bc5dbbe3285459b66ec179e4aba306f048cff2d1c18cd05a977d；核心及 BLAS 与原 pilot 相同。", "新流与原5120个初态逐一查重；选择由前期数据提示，不是独立盲选。"]
+
+[[batch.job]]
+id = "25640"
+name = "热化对照冻结快照 benchmark"
+node = "epyc7j13-256-2"
+status = "done"
+note = "标准 benchmark 通过，exit=0。"
+
+[[batch.job]]
+id = "25658–25661"
+name = "四组长热化对照"
+node = "epyc7j13-256-1"
+res = "各16条链"
+status = "done"
+after = ["25640"]
+note = "64条链均 audit exit=0；不与旧组混算成相同参数样本。"
+
+[[batch.job]]
+id = "25793"
+name = "g=0.5 长热化对照分析"
+status = "done"
+after = ["25658–25661"]
+note = "新旧冷热四组各16条；数据驱动选点，仅作探索诊断。"
+
+[[batch.job]]
+id = "25799"
+name = "g=1 长热化对照分析"
+status = "done"
+after = ["25658–25661"]
+note = "新旧冷热四组各16条；冷热差变化约1.53 SE，未证明热化收敛。"
+
+[[batch]]
+id = "B-fullobs-archive"
+ws = "W1"
+kind = "analysis"
+title = "全观测归档与清理前验证"
+date = "2026-12-12"
+status = "partial"
+summary = "单条360测量归档逐数组与全场摘要重放通过；16链副本兼容和 dummy 中断恢复通过，真实 checkpoint 均保留。"
+docs = ["campaigns/production_scan_20261212/CHECKPOINT_RETENTION_AND_RECOVERY.md", "campaigns/production_scan_20261212/N8_COMPLETED_GROUP_REVIEW.md", "campaigns/production_scan_20261212/ENVIRONMENT_SNAPSHOT_AUDIT.md"]
+outputs = ["/archive/dqcp_pilot_runtime_20261212_3nsoqfnx", "/archive/dqcp_python_environment_20261212_gznsb7qw"]
+points = ["用户已授权确认无误后删除对应 checkpoint，必须保留每条链的身份和复现信息。", "N8五个已审查点均未通过全部探索性对照筛查；5%尺度对J以外通道是事后扩展。", "登录节点 mergerfs 和计算节点 NFS 锁域不同；不得仅依赖一端 flock。"]
+
+[[batch.job]]
+id = "25633"
+name = "真实360测量单链归档核验"
+status = "done"
+note = "观测逐数组一致，360个测量场与终场摘要重放通过；原链未修改。"
+
+[[batch.job]]
+id = "25641"
+name = "16链副本归档兼容核验"
+status = "done"
+note = "15条原始链副本加一条归档副本，组分析结果逐项一致；原链未修改。"
+
+[[batch.job]]
+id = "25734"
+name = "修复数组身份绑定后的单链归档核验"
+status = "done"
+note = "提交回执、数组与子任务 ID 匹配，360次观测及场哈希重放通过；真实 checkpoint 未删除。"
+
+[[batch.job]]
+id = "25778"
+name = "NAS 运行时副本恢复与场重放"
+status = "done"
+note = "恢复副本 decoder 核验360次场摘要和终场；依赖已记录接受位，不是重新采样。"
+
+[[batch.job]]
+id = "25800"
+name = "恢复运行时从头重算单链"
+status = "done"
+note = "同节点使用恢复核心和BLAS从头重采样2320扫；55项原始数组类型、形状与SHA一致。仅N8单链，使用现有系统库。"
+
+[[batch]]
+id = "B-integrity-2057"
+ws = "W1"
+kind = "analysis"
+title = "冻结版复编、链身份与原始测量复核"
+date = "2026-12-12"
+status = "done"
+summary = "1472 条试算与 64 条长热化对照去重后 1536 条。逐链重建输入并复算观测分块和。7 份旧报告的 1534 个数字最大绝对差 7.64e-15 以内。"
+outputs = ["/scratch/researcher/dqcp_read_audit_20261212.Yziymukb"]
+docs = ["campaigns/production_scan_20261212/audit_2057/REPORT.md", "campaigns/production_scan_20261212/audit_2057/update2102/chain_index.csv", "campaigns/production_scan_20261212/audit_2057/grid_ed.csv"]
+
+[[batch.job]]
+id = "26130"
+name = "复编首次尝试"
+status = "failed"
+note = "计算节点缺 g++。在原编译环境使用冻结 Makefile 复编成功，二进制 SHA-256 与运行版一致。"
+
+[[batch.job]]
+id = "26162"
+name = "逐链复核初版"
+status = "failed"
+replaced_by = "26167"
+note = "误把数组母号日志中的多行作业记录判为歧义。93 条第 15 号链重查时均可唯一匹配。"
+
+[[batch.job]]
+id = "26167"
+name = "逐链重建输入和分块观测"
+status = "done"
+replaces = "26162"
+note = "20:47 快照 1503 条全部通过，含 64 条长热化。"
+
+[[batch.job]]
+id = "26192"
+name = "新增三组的复查"
+status = "done"
+note = "核验 39 条，15 条重叠记录的身份与分块数组完全一致，新增 24 条。"
+
+[[batch.job]]
+id = "26200"
+name = "N12 g0.9 零场组增量复查"
+status = "done"
+note = "16 条全组通过，7 条重叠记录与分块数组一致，新增 9 条。"
+
+[[batch]]
+id = "B-9755-check"
+ws = "W1"
+kind = "cluster"
+title = "EPYC 9755 跨机器及新旧代码验证"
+date = "2026-12-12"
+status = "done"
+summary = "固定 NumPy 与 OpenBLAS 的运算路径，原阈值下五台均通过。C++ 仅改失败构型留存。两条旧机完整链与六组短链的 55 个数组逐字节相同。"
+docs = ["campaigns/epyc9755_n8_n12_20261212/REPORT.md", "campaigns/epyc9755_n8_n12_20261212/final_pins.json", "campaigns/epyc9755_n8_n12_20261212/evidence9755.tar.gz"]
+outputs = ["/scratch/researcher/dqcp_9755_n8n12_20261212.bqfuoUxE/frozen"]
+points = ["Git 4e4e742，二进制 381710ed，快照 25d95360。旧快照 6e2ca4e3 与新快照分开。", "只在集群运行副本调整启动环境、资源、Python 3.9 兼容。采样、测量、测试阈值未改。"]
+
+[[batch.job]]
+id = "26248"
+name = "旧二进制跨处理器复现实验"
+status = "done"
+note = "OPENBLAS_CORETYPE=Zen 与 NPY_DISABLE_CPU_FEATURES=AVX512F 同时启用。"
+
+[[batch.job]]
+id = "26249–26253"
+name = "第一版五节点全测试"
+status = "failed"
+note = "数值标杆通过，Python 3.9 匿名分析测试失败。"
+replaced_by = "26259–26263"
+
+[[batch.job]]
+id = "26254–26256"
+name = "两条 2320 扫回放与六组新旧对照"
+status = "done"
+note = "纵跨 N=8、12 的完整链为 g=1、Θ=13.76、高斯 0 号链，回放不计入产量。"
+
+[[batch.job]]
+id = "26257"
+name = "文件读写兼容验证"
+status = "failed"
+note = "还需预加载 scipy.linalg 和 scipy.optimize。"
+
+[[batch.job]]
+id = "26258"
+name = "匿名分析读写和预加载兼容验证"
+status = "done"
+
+[[batch.job]]
+id = "26259–26263"
+name = "最终快照五节点测试"
+node = "example-node-384-[0-4]"
+status = "done"
+replaces = "26249–26253"
+note = "各 113 项单测通过，完整运行退出码 0。与 C++ 固定参考的最大缩放差为 0.25 ε，固定场为 0.380 ε。"
+
+[[batch]]
+id = "B-9755-n8n12"
+ws = "W1"
+kind = "cluster"
+title = "历史五机数组批次（已由三机队列接替）"
+date = "2026-12-12"
+status = "partial"
+summary = "本批曾提交 6048 条，取消前保留完整链 984 条。取消时有 5063 条在排队或运行，另有 1 条早先因条件数检查失败。未完成部分由三机队列接替。"
+docs = ["campaigns/epyc9755_n8_n12_20261212/REPORT.md","campaigns/epyc9755_n8_n12_20261212/streams.json","campaigns/epyc9755_n8_n12_20261212/startup-27453.json"]
+outputs = ["/scratch/researcher/dqcp_9755_n8n12_20261212.bqfuoUxE"]
+points = ["主链热化 3200 扫，Θ=23.04，Δτ=0.04，各 360 测量。对照分别改为热化 6400、Θ=30.72、Δτ=0.02。", "原始链和断点全部保留。已通过的 16 链子组只说明数据完整，物理收敛须独立检查。"]
+
+[[batch.job]]
+id = "26264–26268/26344–26366/26462–26467"
+name = "N12 试算补链 34 组"
+status = "superseded"
+node = "example-node-384-[0-4]"
+after = ["26259–26263"]
+res = "1 CPU, 2 GiB, 8 h / chain"
+note = "g=0.9 半步长 32 条，1.1、1.2、1.5、3.0 各 128 条。"
+
+[[batch.job]]
+id = "26468–26492/26588–26594"
+name = "主链首段 32 组"
+status = "superseded"
+after = ["26259–26263"]
+note = "每种初态 0–15，合计 512 条。新种子 202612129755，任务前缀 dq9755bqfuoUxE。"
+
+[[batch.job]]
+id = "26595–26620/26716–26751/26846–26879"
+name = "单项改变热化、投影、步长的 96 组"
+status = "superseded"
+after = ["26259–26263"]
+note = "每组 16 条，全部独立于主链。"
+
+[[batch.job]]
+id = "27285/27288"
+name = "旧 N12 g=0.9 深投影冷热两组补验"
+status = "done"
+note = "32 条均通过。两次执行复核同批链，27288 另导出压缩分块和。附带的长主机名 sbatch 试探失败，后用短名通过。"
+
+[[batch.job]]
+id = "27286"
+name = "计算节点内提交路径预检"
+status = "done"
+note = "五节点预检，sbatch --test-only 使用 Slurm 短主机名通过。"
+
+[[batch.job]]
+id = "27290–27321/27322–27355/27356–27407/27409–27452"
+name = "162 个数组的独立核验及主链接续"
+status = "superseded"
+note = "同组首段通过后依次扩至 16–143、144–271、272–399、400–511。只在该组完整、数值和回执核验成功且可用空间充足时提交下一段。"
+
+[[batch.job]]
+id = "27453"
+name = "全计划随机流和启动输入核验"
+status = "done"
+note = "核对首批在跑的 915 条输入，61 个中断重启输入与旧记录一致。"
+
+[[batch.job]]
+id = "27497–27512"
+name = "16 个物理点合并报告的初始依赖"
+status = "cancelled"
+note = "每种初态保留独立结果，合并时按初态分层删链，不把对照加入主链。"
+
+[[batch.job]]
+id = "27513"
+name = "首个真实自动扩批 N8 g=0.7 零初态"
+status = "cancelled"
+after = ["27299"]
+note = "链号 16–143。后续每组作业号见 wave*/组名/jobs.json 和 review 目录。"
+
+[[batch.job]]
+id = "27573/27575/27576/27592"
+name = "N8 另四个初态组通过整组校验并扩批"
+status = "cancelled"
+note = "依次为 g=0.7 高斯、1.0 高斯、0.5 高斯、0.5 零场。五个扩批合计 640 条排队。作业状态及分块和见 stageB.json 及 stageB.tar.gz。"
+
+[[batch]]
+id = "B-9755-pool3"
+ws = "W1"
+kind = "cluster"
+title = "三台 9755 内部排队续算 N=8、12"
+date = "2026-12-12"
+status = "running"
+summary = "旧批次的 984 条完整链在原目录通过复核。重新排队 17480 条，其中主链 15936、对照 1352、补试算 192。912 条有可用断点，另外 16568 条从头运行。"
+outputs = ["/scratch/researcher/dqcp_9755_n8n12_20261212.bqfuoUxE/pool3"]
+docs = ["campaigns/epyc9755_n8_n12_20261212/pool3/REPORT.md","campaigns/epyc9755_n8_n12_20261212/pool3/counts.json","campaigns/epyc9755_n8_n12_20261212/pool3/queues.json","campaigns/epyc9755_n8_n12_20261212/pool3/registry.json"]
+points = ["沿用 25d95360 冻结快照、原始链号和随机种子。三个队列独立，三机不再递交数组，末台在作业内汇总。", "N=12 g=1.5 深投影零场链 7 从 1440 扫断点接续，再次触发条件数检查。保留失败日志和原阈值，缺链分组不报告完整估计。", "进度仅在该目录运行 python3 -B status.py 读取。三台节点的 240 个工作进程各绑一个物理核。"]
+
+[[batch.job]]
+id = "28451"
+name = "内部队列 0"
+node = "example-node-384-0"
+res = "240 物理核，260 GiB，最长 7 天"
+status = "running"
+note = "5827 条待算，含 304 条断点链。另只读复核 328 条。1 条深投影对照重复触发条件数检查。"
+
+[[batch.job]]
+id = "28452"
+name = "内部队列 1"
+node = "example-node-384-1"
+res = "240 物理核，260 GiB，最长 7 天"
+status = "running"
+note = "5827 条待算，含 304 条断点链。另只读复核 328 条。"
+
+[[batch.job]]
+id = "28453"
+name = "内部队列 2"
+node = "example-node-384-2"
+res = "240 物理核，260 GiB，最长 7 天"
+status = "running"
+note = "5826 条待算，含 304 条断点链。另只读复核 328 条。"
+
+[[todo]]
+id = "T01"
+ws = "W1"
+title = "代表点计时和稳定性短测"
+status = "done"
+blocked_by = []
+detail = "15 个点，40 热化扫仅用于测时和排错；不作为物理结果。"
+
+[[todo]]
+id = "T02"
+ws = "W1"
+title = "深度、冷热、步长和拟合窗口验证"
+status = "blocked"
+blocked_by = ["28451", "28452", "28453"]
+detail = "N=8、12 正在按新计划检查，其他尺寸维持暂停。待整组冷热、块漂移、独立对照及窗口均审查后再判断收敛。"
+
+[[todo]]
+id = "T03"
+ws = "W1"
+title = "40 点每点 1024 链生产及分析"
+status = "blocked"
+blocked_by = ["T02"]
+detail = "本次仅授权重新启动 N=8、12，已安排 16 点生产和对照。其余 24 点暂停。"
+
+[[todo]]
+id = "T04"
+ws = "W1"
+title = "N=12 深投影对照数值异常复查"
+status = "ready"
+blocked_by = []
+detail = "对照作业 26750_7 和 28451 的同一流失败记录。原阈值、原随机流及失败日志保留，未解决前该组不可计为完整。"
+
+
+
+
+

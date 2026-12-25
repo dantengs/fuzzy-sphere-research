@@ -1,0 +1,13 @@
+#!/nfs/work/researcher/venv_dqcp_v2/bin/python -S
+"""Get Linux wait4 RSS of the same unmodified binary; no GNU time needed."""
+import os
+import sys
+
+child=os.fork()
+if not child:
+    os.execv("orbit_rb/job-43310/orbit",["orbit",*sys.argv[1:]])
+_,status,usage=os.wait4(child,0)
+if status:
+    raise SystemExit(os.waitstatus_to_exitcode(status))
+with open(os.environ["ORBIT_RSS"],"a") as output:
+    print(usage.ru_maxrss,file=output)

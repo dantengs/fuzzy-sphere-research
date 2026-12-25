@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1 O(5) validation receipt",
+  "type": "object",
+  "required": ["schema_version", "status", "component_reports", "command", "exit_code", "logs", "provenance", "memory_policy"],
+  "properties": {
+    "schema_version": {"const": "phase1-receipt-v1"}, "status": {"enum": ["computed_unvalidated", "failed"]},
+    "component_reports": {"type": "object"}, "command": {"type": "string"}, "exit_code": {"type": "integer"},
+    "logs": {"type": "object", "required": ["stdout", "stderr", "nvidia_smi"]},
+    "provenance": {"type": "object", "required": ["contract_sha256", "source_sha256", "git_branch", "git_head", "git_status"]},
+    "memory_policy": {"type": "object", "required": ["device_memory_limit_gib", "external_nvidia_smi_required"]}
+  }
+}

@@ -1,0 +1,6 @@
+name = "SO5DQCP"
+uuid = "18b6402e-a055-4d1e-9e74-091b186dce41"
+version = "0.3.0"
+[deps]
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+FuzzySphereCore = "f6216081-12b7-41b7-8966-7e5d83282715"

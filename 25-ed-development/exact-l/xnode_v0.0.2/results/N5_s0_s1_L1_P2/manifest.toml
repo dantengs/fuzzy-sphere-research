@@ -1,0 +1,38 @@
+format = "xnode-0.0.2"
+global_length = 62
+julia_version = "1.10.12"
+mode = "row1"
+ranks = 2
+symmetry_reduced = false
+vector_slots = 74
+workers = 2
+xnode_source_sha256 = "ded52ba056fb1141d2b4eedb1dc1d659ef641cd1c173bd3d3d1ac173df895a5b"
+
+[provenance]
+L = 1
+N = 5
+Tcc = "0.2.7"
+Tcc_tree_digest = "5da4202f25c0137fc4a98d9849ed3560fc7f104823c5c5f037b59a4a0d675dd6"
+g = 0.8
+krylovdim = 20
+nev = 3
+prepare_configuration = "X:\\research\\fuzzy sphere计算优化\\xnode_v0.0.2\\example_N5.toml"
+rank_budget_bytes = 2147483648
+runtime_reserve_bytes = 268435456
+sA = 0
+sB = 1
+
+[[shards]]
+file = "rank_0000.jls"
+file_bytes = 38270
+local_length = 31
+payload_bytes = 23984
+rank = 0
+sha256 = "b476e9a957bd722a8776d07042b316c04d3dba050c30fd60383e2631bb84cb46"
+[[shards]]
+file = "rank_0001.jls"
+file_bytes = 38270
+local_length = 31
+payload_bytes = 23984
+rank = 1
+sha256 = "5524d00b1873e8ee36223b69a046c26ed153841157219fa8ed4004b9fb73cea0"

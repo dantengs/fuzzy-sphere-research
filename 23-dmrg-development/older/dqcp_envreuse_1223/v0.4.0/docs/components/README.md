@@ -1,0 +1,55 @@
+# v0.4.0 组件库
+
+开发前同时核对 [v0.3.0 组件库](../../../../../main/v0.3.0/docs/components/README.md) 和 [可开发项目](../可开发项目.md)。轨道站点有四个费米子模式，局域 Fock 空间维数 16。这里的约化只适用于半填充、总 Spin(5) 单态和总轨道磁量子数为零的实双根。
+
+| 需求 | 可复用入口 | 本版验证及限制 |
+|---|---|---|
+| 模型、规范及费米符号 | 旧版 [model](../../../../../main/v0.3.0/fsdmrg/model.py)、[spin5](../../../../../main/v0.3.0/fsdmrg/spin5.py) 和 [channels](../../../../dqcp_dmrg_joint/v0.4.0/spin_dmrg/channels.py) | 旧版固定位形依赖显式半链构型。本版按前后缀维护二体项和互补算符，C₂ 在单态内消失 |
+| 单轨道融合与换树 | [fusion](../../spin_dmrg/fusion.py) 的 channels、irreps、fuse、recouple | 用有理递推固定 Spin(4) 分支归一化。双占据的标量通道先于矢量，简并时保留全部通道。见 [test_fusion](../../../../../main/v0.4.0/tests/test_fusion.py) |
+| 约化算符递推 | [environment](../../spin_dmrg/environment.py) 的 Block.grow 是小规模参考，[fastenv](../../spin_dmrg/fastenv.py) 的 grow 为实算 | frames 同时投影两腿，inputs 只投影输入。原始算符通道按站和方向缓存，溢出区独立。见 [test_fastenv](../../../../../main/v0.4.0/tests/test_fastenv.py) |
+| 物理作用及局部解 | [action](../../spin_dmrg/action.py) 的 prepare、image，旧版 [native_gemm.Plan](../../../../../main/v0.3.0/tests/native_gemm.py)，[davidson](../../spin_dmrg/davidson.py) | 复用 block2 的 Olsen 求解器和 MKL 路径，另算两次实际残差。image 会保留两轨道可达的全部输出。见 [test_action](../../../../../main/v0.4.0/tests/test_action.py) |
+| 双根截断与扩充 | [truncate.select](../../spin_dmrg/truncate.py)、[expand.directions](../../spin_dmrg/expand.py) | 参考旧版 native_basis、residual_spaces。直接做奇异值分解，记录每根损失。残差捕获量属于局部窗口，不能代替全态测量 |
+| 初态与整扫 | [seed](../../spin_dmrg/seed.py)、[sweep](../../spin_dmrg/sweep.py) 的 Sweeps、transport、end_sites | 随机、投影满壳层、投影满壳层及其物理响应。保留可达扇区以防两站局部更新无法访问。见 [test_seed](../../../../../main/v0.4.0/tests/test_seed.py)、[test_response](../../../../../main/v0.4.0/tests/test_response.py) |
+| 运行与恢复 | [run](../../../../../main/v0.4.0/spin_dmrg/run.py)、[checkpoint](../../spin_dmrg/checkpoint.py) | 复用旧版摘要和代次工具，单写入者。只在扫完后发布，可换截断上限，禁止静默换模型、源代码、初态、线程数和扩充配置。[test_resume](../../../../../main/v0.4.0/tests/test_resume.py) 包括重启及损坏回退 |
+| 全态核验与公开比较 | [verify](../../../../../main/v0.4.0/spin_dmrg/verify.py)、[stream_verify](../../../../../main/v0.4.0/spin_dmrg/stream_verify.py)、[baseline](../../../../../main/v0.4.0/tests/baseline.py)、[compare_scan](../../../../../main/v0.4.0/tools/compare_scan.py) | 无截断分回双 SU(2)，使用旧版 verify_reduced 与物理 H、L²、C₂、粒子空穴算符。校验在独立进程完成，比较器不参与求解。见 [判据](../../../../../main/v0.4.0/docs/benchmark.md) |
+| J 和应力张量 T 的独立能级 | 单根作业入口（原附件 run.py）、Slurm 作业（原附件 job.sbatch） | 使用 v0.3.0 双 SU(2) 扇区，不走本版原生双根。J 直接解 H，T 解 H + 8 C₂，再分别量 H、L²、C₂。N=6 已通过独立占据基底对照，N=10 首轮能隙与 ED 相差 41.75、32.59 ppm，未通过严格全态验收。详见作业与验收记录（原附件 README.md） |
+| 小尺寸能隙收敛 | 双初态取样（原附件 sample.py）、校准与回放（原附件 assess.py） | 双 SU(2) 单根，N=6、7 校准，N=8 留出。能隙目标与全态验收分开，见反例和成本（原附件 README.md） |
+| 两端定标与确认 | 冷启动（原附件 states.py）、矩阵元（原附件 project.py）、求根（原附件 predict.py）、ED 评分（原附件 score.py） | 复用双 SU(2) 分块、SciPy 的三次 Hermite 和广义本征求解，N=6 完成三种方法对照（原附件 README.md）。未用于 N=10 新耦合求解 |
+| 旧检查点的配对项与截断诊断 | 固定态测量（原附件 observe.py）、数据整理（原附件 response_table.py） | 复用原生 Spin(5) 环境、双 SU(2) 测量和旧版线性外推。仅支持开放样本 N=6、10。核对源散列与指定代次，见斜率和外推误判（原附件 README.md） |
+
+保留 v0.3.0 的依赖与来源标注。源码直接导入旧版，发布时须同时提供对应的旧版组件。缓存重放诊断 fastenv_replay（原附件 README.md） 对应集成之前的版本，脚本会在独立进程内切换实验选项。
+
+## 成本研究
+
+在联合试验分支查看 [时间分布、规模与复现说明](../../../../../main/v0.4.0/docs/cost_audit.md)。三个诊断入口只读使用历史快照，输出到独立目录。
+
+| 用途 | 可复用工具 | 限制 |
+|---|---|---|
+| 比较相同母空间的罚项求解和严格 L=0 子空间 | [cost_joint](../../../../../main/v0.4.0/tools/cost_joint.py) | 中央两站与固定两腿各一组。N=8、10 的固定基底只得到两个严格方向。完整两站先检查工作区 |
+| 重放末次单向扫与独立全态核验 | [cost_replay](../../../../../main/v0.4.0/tools/cost_replay.py) | P0 a11 公开检查点，按 N=6、8、10 使用原线程数，内部计时与外层分开统计 |
+| 复用现有 C++ 执行器计算矩形双根作用 | [cost_image](../../../../../main/v0.4.0/tools/cost_image.py) | 输入输出用互斥键，不补厄米路径。N=10 对照仅记录该环节，仍用旧输出推进 |
+
+## 性能分支组件
+
+[多核对照](../../../../../main/v0.4.0/docs/多核效率.md) 复用 [thread_profile](../../../../../main/v0.4.0/tools/thread_profile.py) 和 [verify_profile](../../../../../main/v0.4.0/tools/verify_profile.py)。装配可显式选择 native1、native2、native4、native8、native16。只改对应内核线程数，受作业分配的物理核数限制。
+
+见 [计算流程](../../../../../main/v0.4.0/docs/计算流程与代码结构.md) 和 [实测与复现](../../../../../main/v0.4.0/docs/核验优化.md)。以下入口只对公开检查点开放，保留原始求解器和全态验证器作为对照。
+
+| 用途 | 入口 | 复用与边界 |
+|---|---|---|
+| 环境批处理 | [Batch](../../../../../main/v0.4.0/tools/env_batch/benchmark.py) 和 [project](../../../../../main/v0.4.0/tools/env_batch/project.cpp) | 复用 fastenv 遍历、能量和相位约定，输出块独占，大项回退 |
+| 双根求解的方块、切片与系数共用 | [Advancing](../../spin_dmrg/env_share.py)、[Views](../../tools/env_reuse/views.py)、[冷启动](../../tools/env_reuse/bench.py)和[末两扫](../../tools/env_reuse/roundtrip.py) | 限常规预扩充，按通道和换基条件复用 H 与 H + 8L² 的共同矩阵，局部换基失败沿路径回退。参见[实现](../双环境共用.md)和[作业记录](../../results_cluster/env_reuse/README.md) |
+| 双根预扩充与临时方块 | [directions](../../spin_dmrg/expand.py)、[select](../../spin_dmrg/truncate.py)、[grow](../../spin_dmrg/fastenv.py) 和 [check](../../tools/env_reuse/check.py) | [完整来态支撑复用和丢弃侧方向筛选](../局部方向与预扩充复用.md)相互独立。带方向标记的临时方块只供当前局部求解 |
+| 双根定标的环境和边界 | [限额再耦合](../../spin_dmrg/fastenv.py)、[作用表](../../spin_dmrg/action.py)、[独立入口](../../tools/env_profile/worker.py) 和 [收据核对](../../tools/env_profile/audit.py) | [保留两端物理块](../双根定标环境优化.md)，新点单独加载，保持原始模型和许可。部署见复算记录（原附件 README.md） |
+| 核验装配和计数 | [verify_profile](../../../../../main/v0.4.0/tools/verify_profile.py)、[verify_join](../../../../../main/v0.4.0/tools/verify_join.py) 和 [join](../../../../../main/v0.4.0/tools/verify_native/join.cpp) | 复用 stream_verify 的分扇区、通道、QR 和残差，分开测纯计数、原版、Python 缓存、单线程及并行装配 |
+| 两种优化合用 | [perf_pair](../../../../../main/v0.4.0/tools/perf_pair.py) 和 [convergence](../../../../../main/v0.4.0/tools/convergence.py) | 复用 a11 的 Sweeps、检查点与历史判据。区分末次往返、冷启动日程和同预算收敛诊断 |
+
+[独立复核](../../../../../main/v0.4.0/tools/check_cold.py) 以原验证器读取加速版冷启动末态。[逐代复核](../../../../../main/v0.4.0/tools/cold_history.py) 读取同一冷启动作业的指定检查点，报告累计求解时间和该次全态核验耗时。
+
+## 真空与 S 的单根试验
+
+保留原双根默认入口。独立整扫可用 [Exclusion 与 single_solve](../../spin_dmrg/exclusion.py) 排除已求出的真空，每刀共享环境可用同文件的 two_singles。完整冷启、各代读数与只读重叠核验见 [试验代码](../../tools/split_roots) 和 [N=6、8、10 证据](../../results_cluster/split_roots/README.md)。这条分支的 single 是布尔值，不可直接替换新 J、T 试验的带量子数边界参数。
+
+## 联合约化试验入口
+
+从分支 `feature/dqcp-dmrg-v0.4.0-joint` 的 `docs/joint_benchmark.md` 与 `docs/joint_kernel.md` 查 P1 原型。新增 `spin_dmrg/joint.py`、`tests/joint_sweep.py` 与 `tests/joint_compare.py`。完整小空间的 S/T 控制在 `tests/joint_st.py`，不适用于直接在受限空间识别 T。N=7 的联合路线时间和内存均高于对照，因此没有引入 P0 默认求解路径。

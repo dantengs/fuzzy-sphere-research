@@ -1,0 +1,17 @@
+{
+  "id": "legacy12_one_archive",
+  "scope": "Historical central fits only. No new Markov chain, ED, labels, covariance or inference of significance.",
+  "project": "/nfs/work/researcher/DQCP_PQMC_20261130",
+  "source": "so5_sphere_qmc/correlators.py",
+  "source_sha256": "fa95bfb4480d0092a4d69b3c3f813eff27103a3f936bc8310238fa683982cac4",
+  "archive": "results/cluster_epyc9755/A2_N12_g100.json",
+  "archive_sha256": "3192f0fdcaa261e71fea5e8fa754826a6a8ada51aa277f1f59eb2b871bbd3421",
+  "task_id": "A2_N12_g100",
+  "t0": 0.05,
+  "common": [0.10, 0.15, 0.20, 0.25],
+  "methods": ["gevp_ps_raw", "gevp_ps_diff"],
+  "replay": "Reuse the archived _fit_exp_amp_gap, valid_idx and tf, cf, ef, wl statements. Require absolute agreement with both stored gaps within 1e-12. Keep actual archived floating point times, using 1e-12 only to check against the predefined grid.",
+  "controls": "Both curves on the four common times, first with each original inverse squared relative error, then with the same unit weights. Reuse any identical fit. No other windows.",
+  "contrasts": "Differences are diff minus raw. Original contrast equals common equal-weight contrast plus the change from equal to historical weighting at fixed times plus the change from common weighted to historical windows.",
+  "job": "One non-requeued normal EPYC9755 job on one physical core, excluding hosts 2 and 4. Historical interpreter path. Verify source and input before and after."
+}

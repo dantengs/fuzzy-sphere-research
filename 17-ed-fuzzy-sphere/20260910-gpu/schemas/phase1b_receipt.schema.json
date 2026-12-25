@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1b BlockLanczos CUDA receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "component", "command", "exit_code", "logs", "provenance", "memory_policy", "cache_policy"],
+  "properties": {
+    "schema_version": {"const": "phase1b-receipt-v2"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "component": {"type": "object", "additionalProperties": false, "required": ["path", "sha256", "byte_count", "schema_version", "status"], "properties": {"path": {"type": "string"}, "sha256": {"pattern": "^[0-9a-f]{64}$"}, "byte_count": {"type": "integer", "minimum": 1}, "schema_version": {"const": "phase1b-component-v2"}, "status": {"enum": ["computed_unvalidated", "failed"]}}},
+    "command": {"type": "string"}, "exit_code": {"type": "integer"},
+    "logs": {"type": "object", "required": ["stdout", "stderr", "nvidia_smi"], "properties": {"stdout": {"$ref": "#/$defs/file"}, "stderr": {"$ref": "#/$defs/file"}, "nvidia_smi": {"type": "object", "required": ["path", "sha256", "samples", "peak_total_used_mib", "limit_mib", "pass"]}}},
+    "provenance": {"type": "object", "required": ["contract_sha256", "source_sha256", "git_branch", "git_head", "git_status", "original_workspace_path", "effective_launch_workspace_path"]},
+    "memory_policy": {"type": "object", "required": ["device_memory_limit_gib", "unified_memory_fallback", "host_fallback", "external_nvidia_smi_required"]},
+    "cache_policy": {"const": "no cache reads or writes; receipt-only fail-closed evidence"}
+  },
+  "$defs": {"file": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string"}, "sha256": {"pattern": "^[0-9a-f]{64}$"}}}}
+}

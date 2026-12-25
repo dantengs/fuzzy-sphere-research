@@ -1,0 +1,20 @@
+Additive CG bridge audit, 2026-10-12
+
+Source arXiv:2310.08343 Appendix A Eq(A1): T^r=P_r/sqrt(dim r), with P_r=sum_n C^n_ij C^n_kl and isometric CG sum_ij C^n_ij C^m_ij=delta_nm.
+Given physical three-point coefficient a_r C^n_ij, the corresponding four-point coefficient is a_r^2 P_r. Matching to lambda_r^2 T^r for the same spacetime exchange block gives lambda_r=dim(r)^(1/4) a_r.
+
+SO(5) scalar singlet: C^S_ij=delta_ij/sqrt5. Physical f_vvS delta_ij therefore gives a_S=sqrt5 f_vvS; lambda_vvS=sqrt5 f_vvS.
+SO(5) scalar tensor: choose orthonormal STF matrices E^a_ij, sum_a E^a_ij E^a_kl=P_STF. Paper <t_ij t_kl>=P_STF and <vv t_kl>=f_vvt P_STF imply physical component t_a=E^a_ij t_ij is unit normalized and has a_t=f_vvt. Thus lambda_vvt=14^(1/4) f_vvt.
+Hence lambda_vvS/lambda_vvt=(sqrt5/14^(1/4))*(f_vvS/f_vvt). The factor sqrt5/14^(1/4)=1.1559871147906977 follows exactly for this ratio.
+
+Spacetime stress is internal SO(5) singlet, not the 14-dimensional scalar tensor. Its internal group factor is sqrt5; no intrinsic14 exists for an absolute vv-stress coefficient.
+The earlier proven Lorentz conversion remains lambda_I=2 f_H. For a mixed bootstrap exchange block defined to equal the canonical-I exchange block, lambda_mixed_stress=2 sqrt5 f_H. If the bootstrap stress block is rescaled g_boot=b_2*g_I, replace this by 2 sqrt5 f_H/sqrt(b_2). Eq(A1) alone does not specify b_2.
+In that canonical-I block convention, the stress/tensor-scalar ratio is lambda_mixed_stress/lambda_vvt=2*(sqrt5/14^(1/4))*(f_H/f_vvt).
+If a field or reporting convention globally sets lambda_vvt=1, a 14^(1/4) denominator enters ratios. The present f_H was directly sqrt15/8*abs(amp)/phi_norm, with no f_vvt denominator, so the claimed direct factor cannot be derived from the supplied A1 CG normalization.
+
+For N12 f_H=.13651088871767753, merely applying the user-supplied direct factor produces .15780482838626206. This arithmetic is correct but its identification as an absolute mixed-bootstrap OPE is unsupported without an additional global normalization and a stress-block convention.
+N12 scalar bridge: lambdaS=.448826620907203, lambdat=2.309663178809595, ratio=.19432557310738663 (assuming same scalar spacetime block).
+Conditional canonical-I stress in isometric-singlet-CG coefficient: .6104952536832721; ratio over lambdat=.2643222004335379.
+
+The local bootstrap_lambda19_parameters.csv contains reported ratios. Its fuzzy vvs_over_vvt=.189210950081 equals .235/1.242, with no CG bridge, and should not be interpreted as proof that the physical-fixed-component and EqA1 ratio conventions were already matched.
+No production files or earlier reports were overwritten.

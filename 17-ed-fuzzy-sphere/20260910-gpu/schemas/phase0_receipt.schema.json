@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 0 validation receipt",
+  "type": "object",
+  "required": ["schema_version", "status", "gates", "versions", "device", "commands", "logs", "metrics", "memory_policy"],
+  "properties": {
+    "schema_version": {"const": "phase0-receipt-v1"},
+    "status": {"const": "computed_unvalidated"},
+    "gates": {"type": "object", "required": ["0A", "0B", "0C"]},
+    "versions": {"type": "object"},
+    "device": {"type": "object"},
+    "commands": {"type": "object"},
+    "logs": {"type": "object"},
+    "metrics": {"type": "object"},
+    "memory_policy": {"type": "object"}
+  }
+}

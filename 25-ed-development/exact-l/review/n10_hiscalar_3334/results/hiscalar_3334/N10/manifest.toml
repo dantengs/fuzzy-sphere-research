@@ -1,0 +1,92 @@
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+julia = "1.11.7"
+tcc_version = "0.1.13"
+git_commit = ""
+code_tree = "f6782c6a020110ffaf0eb793b763d02fa35aaa88a653445843f21d4eae196a31"
+physics_digest = "330fd3f27504307cf90c9878bf6535c632518dc4a3b2fd35004ae50f39eb6190"
+
+[physics]
+exchange = "true"
+g = "tuned"
+lmax = "0"
+tune = "Dict{String, Any}(\"start\" => 0.9437, \"bounds\" => [0.85, 1.1])"
+N = "10"
+blocks = "[[0, 0, 0], [0, 1, 1]]"
+nev = "12"
+parity_nev = "Dict{String, Any}(\"s0_s0_L0\" => [200, 8])"
+
+[stages.summary]
+summary = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/hiscalar_3334/N10/summary.tsv"
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+g = 0.9437
+status = "done"
+physics_report = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/hiscalar_3334/N10/physics_report.toml"
+wall_s = 1.3568000793457031
+stage_digest = "0be1ff9616c95b94b52b57076fff51704d1f6405d9cd945dfae0806756399410"
+finished = "1791727388"
+peak_rss_gib = 0.6688728332519531
+
+[stages.tune]
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+points = 2
+g = 0.9437
+status = "done"
+wall_s = 214.76605701446533
+finished = "1791723374"
+F = -2.3496611194495642e-6
+peak_rss_gib = 5.035087585449219
+
+[stages.kk]
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+status = "done"
+alpha = 0.6157798463994426
+projected_states = 178
+wall_s = 149.77039194107056
+finished = "1791725295"
+peak_rss_gib = 15.528430938720703
+coefficients = [-678.8481390009325, 647.4376803695155]
+
+[stages.targets]
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+status = "done"
+targets = 2
+wall_s = 1499.5646920204163
+solved = 1
+finished = "1791725145"
+peak_rss_gib = 15.528430938720703
+
+[stages.basis]
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+sha256 = "9b7b4b991619f800011743b60053e22bac11deea28df424e0c5bf875dba10728"
+status = "done"
+segment_checkpoint = "/nfs/work/researcher/Zhou_v005_ParallelTune_20261006/inputs/N10/segment_spaces.ckpt"
+wall_s = 0.009837865829467773
+finished = "1791723159"
+peak_rss_gib = 0.6582450866699219
+
+[stages.spectrum]
+max_C2_residual = 1.1486399574931031e-9
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+residency = "all"
+status = "done"
+max_H_residual = 7.096530194929764e-10
+wall_s = 271.20982098579407
+concurrency = 1
+states = 220
+finished = "1791723645"
+peak_rss_gib = 6.194629669189453
+
+[stages.ope]
+config_digest = "55f5de7130e2f6b9c5744cd8a820e700522323a1efd153da479612b1e1bbb8cf"
+status = "done"
+wall_s = 9.829606056213379
+finished = "1791725304"
+peak_rss_gib = 15.528430938720703
+
+    [stages.ope.edges]
+    g = 0.9437
+    density_normalization = 0.26132676975245084
+    interpretation = "raw finite-N estimates; no continuum extrapolation; not certified CFT OPE data"
+    N = 10
+    tower_rows = 320
+    radius_squared = 10

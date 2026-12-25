@@ -1,0 +1,44 @@
+changed curves: 102 | by source: {'half_exact_blind_vectors': 102} | by route: {'phi': 52, 'T': 30, 'S': 20}
+status transitions: {('insufficient_points', 'partial_main_window'): 4, ('partial_main_window', 'ok'): 83, ('partial_main_window', 'partial_main_window'): 15}
+nN transitions: {(2, 3): 4, (3, 4): 2, (4, 5): 6, (5, 6): 7, (6, 7): 2, (7, 8): 81}
+|d intercept|: median 0.0041, max 0.0422; |d|/err_v median 0.19, max 1.47
+route  rank X_blind_name Z_blind_name  nN_v  iso_intercept_z  iso_intercept_v  iso_err_main_v    ratio
+  phi     1 14|L0|P+1|b2 35|L1|P-1|b4     4         0.742220         0.759051        0.011485 1.465382
+  phi     1 30|L0|P-1|b1 81|L1|P+1|b3     5         0.051142         0.048790        0.001657 1.419475
+    T     0 30|L0|P-1|b1 35|L0|P-1|b1     5         0.586254         0.591472        0.003849 1.355806
+  phi     0 14|L0|P+1|b2 35|L0|P-1|b1     5         0.410402         0.413828        0.002594 1.320665
+    T     0  5|L0|P-1|b1 35|L0|P-1|b1     5         0.037605         0.040947        0.002608 1.281504
+  phi     0 14|L0|P+1|b1 35|L0|P-1|b1     5         0.054026         0.055435        0.001102 1.277612
+    T     0  5|L0|P-1|b2 35|L0|P-1|b1     5         0.614915         0.607874        0.006019 1.169633
+    T     0 14|L0|P+1|b2 14|L0|P+1|b1     8         1.164064         1.168027        0.004456 0.889511
+
+phi-phi-J candidates (X = 5|L0|P-1, Z in rep 10 at L1, rank 1):
+zero
+route X_blind_name Z_blind_name                   source  nN  lambda_iso_N10  lambda_iso_N11  lambda_iso_N12      iso_fit_status  iso_intercept  iso_err_main  iso_quadratic_intercept
+  phi  5|L0|P-1|b1 10|L1|P+1|b1 half_exact_blind_vectors   7        1.071387        1.074769             NaN partial_main_window       1.095756      0.005296                 1.115866
+  phi  5|L0|P-1|b1 10|L1|P+1|b2 half_exact_blind_vectors   7        0.272436        0.279203             NaN partial_main_window       0.318240      0.013614                 0.364835
+  phi  5|L0|P-1|b1 10|L1|P+1|b3 half_exact_blind_vectors   7        0.058095        0.061644             NaN partial_main_window       0.090377      0.005244                 0.103693
+  phi  5|L0|P-1|b1 10|L1|P+1|b4 half_exact_blind_vectors   7        0.002939        0.004864             NaN partial_main_window       0.000293      0.008593                 0.041186
+  phi  5|L0|P-1|b1 10|L1|P+1|b5 half_exact_blind_vectors   6        0.005533        0.005540             NaN partial_main_window       0.007335      0.000774                 0.003645
+  phi  5|L0|P-1|b2 10|L1|P+1|b1 half_exact_blind_vectors   7        0.013573        0.015679             NaN partial_main_window       0.032220      0.010442                 0.044716
+  phi  5|L0|P-1|b2 10|L1|P+1|b2 half_exact_blind_vectors   7        0.509172        0.507516             NaN partial_main_window       0.545569      0.054514                 0.423378
+  phi  5|L0|P-1|b2 10|L1|P+1|b3 half_exact_blind_vectors   7        0.144662        0.146748             NaN partial_main_window       0.131078      0.026193                 0.204046
+  phi  5|L0|P-1|b2 10|L1|P+1|b4 half_exact_blind_vectors   7        0.154794        0.156765             NaN partial_main_window       0.200586      0.023468                 0.156985
+  phi  5|L0|P-1|b2 10|L1|P+1|b5 half_exact_blind_vectors   6        0.699799        0.715585             NaN partial_main_window       0.915107      0.022436                 0.809837
+v9
+route X_blind_name Z_blind_name                   source  nN  lambda_iso_N10  lambda_iso_N11  lambda_iso_N12 iso_fit_status  iso_intercept  iso_err_main  iso_quadratic_intercept
+  phi  5|L0|P-1|b1 10|L1|P+1|b1 half_exact_blind_vectors   8        1.071387        1.074769        1.078124             ok       1.098106      0.007609                 1.120522
+  phi  5|L0|P-1|b1 10|L1|P+1|b2 half_exact_blind_vectors   8        0.272436        0.279203        0.285535             ok       0.323067      0.018334                 0.372173
+  phi  5|L0|P-1|b1 10|L1|P+1|b3 half_exact_blind_vectors   8        0.058095        0.061644        0.064898             ok       0.091675      0.006526                 0.105339
+  phi  5|L0|P-1|b1 10|L1|P+1|b4 half_exact_blind_vectors   8        0.002939        0.004864        0.006679             ok       0.004182      0.012160                 0.045682
+  phi  5|L0|P-1|b1 10|L1|P+1|b5 half_exact_blind_vectors   7        0.005533        0.005540        0.005521             ok       0.007048      0.001037                 0.003592
+  phi  5|L0|P-1|b2 10|L1|P+1|b1 half_exact_blind_vectors   8        0.013573        0.015679        0.017449             ok       0.032994      0.011199                 0.043776
+  phi  5|L0|P-1|b2 10|L1|P+1|b2 half_exact_blind_vectors   8        0.509172        0.507516        0.505411             ok       0.536275      0.063550                 0.422917
+  phi  5|L0|P-1|b2 10|L1|P+1|b3 half_exact_blind_vectors   8        0.144662        0.146748        0.149544             ok       0.137647      0.032610                 0.210005
+  phi  5|L0|P-1|b2 10|L1|P+1|b4 half_exact_blind_vectors   8        0.154794        0.156765        0.157926             ok       0.196502      0.027514                 0.152538
+  phi  5|L0|P-1|b2 10|L1|P+1|b5 half_exact_blind_vectors   7        0.699799        0.715585        0.727818             ok       0.907495      0.029326                 0.811644
+
+half stageB rows by N (all / with contraction_status / publishable-like exact):
+N              5     6     7     8     9     10    11   12
+rows         1098  1350  1332  1350  1350  1368  1170  504
+with_status   360   439   422   430   430   437   370  156

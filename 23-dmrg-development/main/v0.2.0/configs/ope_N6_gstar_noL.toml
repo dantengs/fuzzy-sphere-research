@@ -1,0 +1,10 @@
+N = 6
+g = 0.8614354464649371      # Tcc g*(6), cov_v0114/N6
+out = "/tmp/dmrg-example/fsrun/N6g_noL"
+scratch_root = "/tmp/dmrg-example/fsrun/N6g_noL_scratch"
+n_threads = 2
+stack_mem_gb = 2
+bond_dims = [200, 400, 800]
+sweeps_per_stage = 10
+iprint = 0
+lambda_L = 0.0

@@ -1,0 +1,78 @@
+diff --git a/src/so3lver/core/comp_operator.jl b/src/so3lver/core/comp_operator.jl
+--- a/src/so3lver/core/comp_operator.jl
++++ b/src/so3lver/core/comp_operator.jl
+@@ -47,14 +47,30 @@
+ * `cpd :: CoupleDecomps` is the list of coupling decompositions ; it must be the same one used to build `sgop`.
+ * `sgop :: Matrix{SegOperator}` is the matrix of segment operators. Facultative, if omitted, the segment operators will be automatically generated from [`BuildSegOperators`](@ref).
+ * `ltot :: Int64` is twice the total angular momentum ``2l_{\\text{tot}}`` carried by the operator. Facultative, ``0`` (a scalar) by default.
+-* `ident_seg :: Vector{Int64}`, `full_mat :: Bool`, and `num_th :: Int64` are forwarded to [`BuildSegOperators`](@ref) ; they are accepted only when `sgop` is omitted. 
++* `num_th :: Int64` bounds the spawned composite-assembly tasks; when `sgop` is omitted it is also forwarded to [`BuildSegOperators`](@ref). Nonpositive values use one assembly task when work is nonempty.
++* `ident_seg :: Vector{Int64}` and `full_mat :: Bool` are forwarded to [`BuildSegOperators`](@ref) only when `sgop` is omitted.
+ * `disp_std :: Bool`, whether or not the log shall be displayed. Facultative, `!SilentStd` by default. 
+ 
+ # Output
+ 
+ * `cpop :: CompOperator` is the resulting composite operator.
+ """
+-function BuildCompOperator(cpspd :: CompSpace{T}, cpspf :: CompSpace{T}, cpd :: CoupleDecomps, sgop :: Matrix{SegOperator}, ltot :: Int64 = 0 ; disp_std = !FuzzifiED.SilentStd) where T <: Union{Float64, ComplexF64}
++function _CompAssemblyForEach(f, nwork :: Int64, num_th :: Int64)
++    nworkers = min(max(1, num_th), nwork)
++    next_work = Threads.Atomic{Int64}(0)
++    @sync for _ = 1 : nworkers
++        Threads.@spawn begin
++            while true
++                iwork = Threads.atomic_add!(next_work, 1) + 1
++                iwork > nwork && break
++                f(iwork)
++            end
++        end
++    end
++    return nworkers
++end
++
++function BuildCompOperator(cpspd :: CompSpace{T}, cpspf :: CompSpace{T}, cpd :: CoupleDecomps, sgop :: Matrix{SegOperator}, ltot :: Int64 = 0 ; disp_std = !FuzzifiED.SilentStd, num_th :: Int64 = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64}
+     nd = length(cpd)
+     ch = [ cpd[d].ch for d = 1 : nd ]
+     coeff = [ cpd[d].coeff for d = 1 : nd ]
+@@ -64,7 +80,7 @@
+     colptr[1, :] .= 1
+     rowid = [ Int64[] for d = 1 : nd ]
+     idel = [ Matrix{Int64}(undef, np, 0) for d = 1 : nd]
+-    Threads.@threads :greedy for d = 1 : nd 
++    connectivity_workers = _CompAssemblyForEach(nd, num_th) do d
+         index = 0
+         for jsec in axes(cpspd.idsec, 2)
+             idsecj = cpspd.idsec[:, jsec]
+@@ -85,7 +101,9 @@
+ 
+     mat9j = [ Vector{Matrix{Float64}}(undef, colptr[end, d] - 1) for d = 1 : nd ]
+     wkcost = [ Vector{Int64}(undef, colptr[end, d] - 1) for d = 1 : nd ]
+-    Threads.@threads :greedy for (jsec, d) in collect(Iterators.product(axes(cpspd.idsec, 2), 1 : nd))
++    sector_channel_pairs = collect(Iterators.product(axes(cpspd.idsec, 2), 1 : nd))
++    recoupling_workers = _CompAssemblyForEach(length(sector_channel_pairs), num_th) do ipair
++        jsec, d = sector_channel_pairs[ipair]
+         idsecj = cpspd.idsec[:, jsec]
+         dimj = [ _ChannelDims(cpspd, jsec, j) for j in eachindex(cpspd.chs[jsec]) ]
+         for e = colptr[jsec, d] : colptr[jsec + 1, d] - 1
+@@ -120,16 +138,18 @@
+ 
+     wklist = [ (jsec, d, e) for d = 1 : nd for jsec in axes(cpspd.idsec, 2) for e = colptr[jsec, d] : colptr[jsec + 1, d] - 1 ]
+     sort!(wklist ; by = wk -> wkcost[wk[2]][wk[3]], rev = true)
++    @debug "COMP_OPERATOR_ASSEMBLY_WORKERS" connectivity=connectivity_workers recoupling=recoupling_workers
+     disp_std && @info "FINISH GENERATING COMP OPERATOR"
+ 
+     return CompOperator{T}(cpspd, cpspf, nd, ltot, coeff, sgop, colptr, rowid, idel, mat9j, wklist)
+ end
+ 
+-BuildCompOperator(cpspd :: CompSpace{T}, cpd :: CoupleDecomps, sgop :: Matrix{SegOperator}, ltot :: Int64 = 0) where T <: Union{Float64, ComplexF64} = BuildCompOperator(cpspd, cpspd, cpd, sgop, ltot)
++BuildCompOperator(cpspd :: CompSpace{T}, cpd :: CoupleDecomps, sgop :: Matrix{SegOperator}, ltot :: Int64 = 0 ; num_th :: Int64 = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64} = BuildCompOperator(cpspd, cpspd, cpd, sgop, ltot ; num_th)
+ 
+ function BuildCompOperator(cpspd :: CompSpace{T}, cpspf :: CompSpace{T}, cpd :: CoupleDecomps, ltot :: Int64 = 0 ; ident_seg :: Vector{Int64} = collect(1 : cpspd.np), full_mat :: Bool = false, num_th :: Int64 = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64}
+-    sgop = BuildSegOperators(cpspd.sgsp, cpspf.sgsp, cpd ; full_mat, ident_seg, num_th)
+-    return BuildCompOperator(cpspd, cpspf, cpd, sgop, ltot)
++    bounded = max(1, num_th)
++    sgop = BuildSegOperators(cpspd.sgsp, cpspf.sgsp, cpd ; full_mat, ident_seg, num_th = bounded)
++    return BuildCompOperator(cpspd, cpspf, cpd, sgop, ltot ; num_th = bounded)
+ end
+ 
+ BuildCompOperator(cpspd :: CompSpace{T}, cpd :: CoupleDecomps, ltot :: Int64 = 0 ; ident_seg :: Vector{Int64} = collect(1 : cpspd.np), full_mat :: Bool = false, num_th :: Int64 = FuzzifiED.NumThreads) where T <: Union{Float64, ComplexF64} = BuildCompOperator(cpspd, cpspd, cpd, ltot ; full_mat, ident_seg, num_th)

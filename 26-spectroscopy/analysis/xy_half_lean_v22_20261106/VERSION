@@ -1,0 +1,7 @@
+stageB-v2.2-lean v2.2.1  (2026-11-06; v2.1.0 + cheap window certificate: extra states, complement tol 1e-6, final C2 polish 1e-9)
+v2.2.0 (script 23fbee6f...) failed R3 job 6648 on the L2 C2 residual only; its outputs are in regress/N8_v220_6648
+code/xy_half_lean.jl sha256 4ee53178532c5e037dde4c89ed1ec70fba13c02accb8ab3691913cb741e85700 (LEAN_VERSION="stageB-v2.2-lean")
+base: /nfs/work/researcher/Tcc_XY_Lean_v21_20261102 v2.1.0 (xy_half_lean.jl d3ee0cd0...)
+gate: R3 jobs/regress_N8_v22.sbatch -> LEAN22_REGRESS_N8_ALL_PASS in logs/regress_N8_v22-*.out
+Tcc commit 232da369f399e6ec09574dc5f1a67df1e6352a6a
+cluster: /nfs/work/researcher/Tcc_XY_Lean_v22_20261106 (code/jobs/docs read-only; manifest lean.sha256 includes VERSION)

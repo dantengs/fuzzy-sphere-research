@@ -1,0 +1,11 @@
+{
+  "padding": 6,
+  "window": 3,
+  "pilot_chains": 4,
+  "chains": 4,
+  "warmup": 48,
+  "block_length": 40,
+  "min_snr": 3,
+  "z": 2.5,
+  "max_relative_se": 0.35
+}

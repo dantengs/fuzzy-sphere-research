@@ -1,0 +1,83 @@
+{
+  "schema": "afdet-v1",
+  "scope": "One h,V0,V1 point, fresh disjoint MC seeds by N, no pooling with earlier ensembles. N=5 first. No N=6 checks, benchmarks or runs unless N=5 passes the parent stage gate. Same sample count, beta, quadrature in time, generalized-eigenvalue estimator and 18-test acceptance rules per size.",
+  "problem": "N=Ne fuzzy-sphere Ising, h=3.16, V0=9.5, V1=2, M=0, L=0, flavor-exchange X=+1. Supported CLI N=5,6. No other scan.",
+  "trial_order": [
+    "D",
+    "D2"
+  ],
+  "conventions": [
+    "Orbital i=0,...,N-1 has m=i-(N-1)/2. Up then down. Plus and minus spinors (up +/- down)/sqrt(2). D fills the N plus columns in ascending orbital order. D2 sums the binom(N,2) replacements of two plus spinors by minus in place, divided by sqrt(binom(N,2)).",
+    "H=-h sum_i (c^dag_iu c_id+h.c.) + sum_abij U_abij c^dag_au c^dag_bd c_jd c_iu. Ordered up/down projectors U=9.5 P_(N-1) + 2 P_(N-2). No extra half or background.",
+    "For V=[D,D2], W=exp(-beta H/2)V. Unnormalized unshifted G=W^dag W, K=W^dag H W. Solve K v=E G v in ascending order E0,E1, gap=E1-E0. Compare to independent FuzzifiED at matching beta and to lowest two scalar-even energies, no rescaling or fit."
+  ],
+  "times": {
+    "diagnostic_beta": 0.2,
+    "primary_beta": 0.4,
+    "units": "inverse Hamiltonian energy",
+    "half_time_fine_steps": [
+      24,
+      48
+    ],
+    "half_time_coarse_steps": [
+      12,
+      24
+    ]
+  },
+  "propagation": [
+    "Only one-particle 2N by 2N complex double matrices, one each for fine and coarse within a path. No sector basis, spectral model, explicit configurations or many-body propagation.",
+    "Trace-orthonormal Hermitian orbital tensors F_lm from L_+^l and commutator lowering. Define C(F)=rho_up(F)+rho_down(F), S(F)=rho_up(F)-rho_down(F), rho=c^dag F c. Project U=sum_l u_l sum_m F_lm tensor F_lm. At N=5 retain b=(0,119/80,691/400,0,1/10). Otherwise set b_l=(alpha c_l-u_l)/2 with c_l expansion coefficients of P_(N-1), alpha=max_l abs(u_l)/c_l. Set a=u+b. Verify all components of opposite-spin reconstruction and annihilation of antisymmetric orbital pairs by sum (a+b) F tensor F. Vanishing rank weights below 1e-13 from rounding are removed.",
+    "H=field + 1/2 sum_(l,m)(a_l C^2+b_l S^2) + c excluding the identity charge. Scalar shift c=(N a0-sum_l (2l+1)(a_l+b_l))/2. Multiply each orbital column by exp(-c beta/(2N)), yielding exp(-c beta/2) in the determinant.",
+    "Standard symmetric half transverse steps sandwich all nonzero field rotations. Independent fair forward or reversed order each fine step, coarse order shares first fine order of each pair. Rotations exp(i sqrt(dt w) x F), sign for down reversed in S, w=a or b. Use Taylor degree 32 for bounded tabulated arguments and check unitarity.",
+    "Fine dt=1/240. Independent integer x=-3,...,3 with weights (1,9,45,70,45,9,1)/180. Coarse dt=1/120 with x=(x0+x1)/sqrt(2) from the adjacent fine steps. Both match Gaussian moments through degree seven. Order symmetrization gives weak second order. Use (4 Y_fine - Y_coarse)/3 at amplitude level. Save both raw levels, paired shifts and uncertainties. No rigorous residual step-error bound."
+  ],
+  "sampling": {
+    "paths": 32768,
+    "blocks": 64,
+    "paths_per_block": 512,
+    "rng": "std::mt19937_64, seed 0xc149e32b603f7a85 + N*0x1000000 + zero-based path ID. Uniform integer 0..179 via libstdc++, low bit of fresh word for order. Distinct seeds treated as independent pseudorandom paths. No Markov chains or thermalization.",
+    "sharing": "One fixed ensemble. Beta=0.2 is the prefix of beta=0.4. Coarse, fine, both trials, both times, every matrix and derived quantity share paths. No duplicate independent credit for pairs or symmetry images.",
+    "raw": "Little-endian C order. raw.bin.paths complex128 [path, beta, fine/coarse, up/down, orbital row, input column (N plus then N minus)]. raw.bin float64 [2016 lexicographic block pairs i<j, beta, ff/fc/cf/cc, control/residual, G/K, bra trial, ket trial]. raw.bin.json solver and seed metadata. Preserve all files, including failed attempts."
+  },
+  "measurement": [
+    "Take each propagated ket from the Slater columns Y_+(i)+zY_-(i), and an independent formal variable x after conjugating the bra. Coefficients of degree 0 and 2 in each variable give D and D2 after normalization. Accumulate in the polynomial ring truncated modulo x^3,z^3.",
+    "Use P=integral dR R (1+X)/2. With two flavors and N particles the largest orbital |M| is Lmax=floor(N^2/4) and total L is integral. Standard Euler angles with Lmax+1 equally spaced points per azimuth impose M=M'=0. Remaining d^L_00 is a Legendre polynomial. ceil((Lmax+1)/2) Gauss-Legendre nodes give exact Haar averaging in exact arithmetic. Apply X by exchanging up and down blocks with the induced signs in pair amplitudes. Average both rotated ket and its conjugate and take the real part. The scalar projector is real, so this gives the bilinear of conjugate-averaged endpoint vectors. No assumption about the dimension of the projected subspace.",
+    "For overlap S between Slater columns and ordered column pairs I,J, contract the signed complementary minor (-1)^(sum I+sum J) det S[omit I,omit J] against the two-column overlap minor divided by binom(N,2) for G. For K use the two-column wedge derivative along the transverse insertion divided by N-1 plus the sum of bra and ket pair-amplitude products. Each pair amplitude is an antisymmetrized two-column up/down product weighted by the normalized ordered pair channel. No sampled determinant inversion. Generic complementary determinant by Faddeev-LeVerrier over the truncated ring, fast paths for order 3 or 4 checked coefficient by coefficient. O(N^6) angular nodes, O(N^4) complementary minors per node with O(N^4) generic determinant arithmetic each, polynomial storage independent of full sector dimension.",
+    "T=[D,D2] is the fixed normalized trial pair only. For path endpoints y compute a=T^dag y and u=T^dag H y from unrotated trial contractions, H0=T^dag H T by analytic coherent-spin kernel. All cross-path pairs in a pair of blocks contribute G_control=a_L^t a_R and K_control=a_L^t u_R+u_L^t a_R-a_L^t H0 a_R via block means. Subtract these terms on each matched pair from the full projected determinants. This residual is the bilinear between (P-TT^dag)y at both ends. No residual channel is omitted or assumed small.",
+    "Within every one of the 2016 distinct block pairs use r_right=(r_left+d) mod 512 with all r_left and fixed d in {0,128,256,384}. These 2048 residual pair contractions replace exhaustive enumeration of 262144 residual pairs within each block pair. This deterministic design preserves one-path marginal weights exactly. Both block orders are represented by trial-index symmetrization, since the shift set is closed under reversal and the combined level weights are symmetric. All four ff,fc,cf,cc evaluations share these fixed pairs, with coefficients (16,-4,-4,1)/9 for (4Y_f-Y_c)/3 on each side. Use all 64 blocks unchanged. No claim of 2048 independent paths per block or of exhaustive residual contraction.",
+    "Under IID paths, control plus matched residual is an unbiased symmetric kernel on independent blocks. Balancing cancels additive one-path terms exactly in the difference from full pairing. For a symmetric linear bilinear element let r2 denote its residual kernel minus the two first-order conditional expectations plus the grand mean. Extra sampling variance relative to complete pairing is (1/(512*4)-1/512^2) Var(r2)/binom(64,2). The outer jackknife deletes entire blocks, retaining all sharing, so the measured SE reflects the additional sparse-pair noise. Linear and degenerate variance components of matrix estimates are also reported from an incident-block least-squares fit, allowing negative noise-corrected linear estimates; these never rescale the official SE.",
+    "Use the corrected energies and paired errors below at both beta and all levels, including for fine-to-extrapolated shifts. Time-step sensitivity is diagnostic. End-to-end finite-beta validation uses independent continuous FuzzifiED targets."
+  ],
+  "nonlinear_estimator": [
+    "G,K are unbiased for bilinears of the discretized mean. For a simple generalized eigenvalue lambda_i, in the G-orthonormal eigenbasis set A=dK-lambda_i*dG. Second order gives delta lambda_i = A_ii + sum_(j!=i) |A_ji|^2/(lambda_i-lambda_j) - A_ii dG_ii + higher orders. The quadratic expectation need not vanish.",
+    "Let T be each raw ordered GEVP root, T_i from omitting block i and T_ij from omitting i and j. With B=64 use C=B*T-(B-1)*mean_i(T_i). For every outer replica recompute C_i=(B-1)*T_i-(B-2)*mean_(j!=i)(T_ij) using 2016 distinct double deletions in addition to the 64 singles and full estimate. Gap equals corrected E1 minus corrected E0 at each level. Averages of single deletions recover their parent G,K by pair counting, so those are carried through unchanged.",
+    "For a smooth expansion of E[T_B] in 1/B, this removes the 1/B bias. Variance and joint covariance are (B-1)/B times the sum over centered outer products of C_i, preserving all shared samples and levels. Raw estimate, its ordinary SE, estimated bias T-C and SE of the paired correction are diagnostic. Only raw roots have a GEVP residual. Corrected energies are statistical estimators.",
+    "No guaranteed residual bias bound or exact t coverage. Small first variation can produce nearly degenerate quadratic statistics and asymmetric fluctuations. For a pure mean-zero degenerate order-two U-statistic, the ordinary jackknife variance has expected ratio 2(B-1)/(B-2) to the true variance. This identity is a caution, not a variance adjustment. The independent reference comparison still governs acceptance."
+  ],
+  "checks": {
+    "deterministic": "At each authorized size, afdet --check validates tensor and interaction reconstruction, Gaussian moments, unitarity, coherent-spin beta=0 and free limit, rank N-1 and N-2 singular insertions, every degree-0..2 complementary-minor coefficient against generic determinant recurrence, independent DFT and Wick evaluation on nonsingular synthetic matrices, Haar and X invariance, transposition, SIMD lanes and controls. analysis.py --check verifies all pair-deletion denominators, mixed-level extrapolation and the nested jackknife via exhaustive six-sign synthetic ratios. compare.py --check validates an artificial non-diagonal positive Gram pair with exact roots, a deliberate matrix discrepancy, a physical budget failure and a missing reference diagnostic. No physical samples in tests.",
+    "raw": "Require finite records, metadata and exact shapes. The Frobenius norm of each 2N-square one-particle matrix must be <= (1+1e-9) sqrt(2N) exp((h-c/N) beta/2).",
+    "gevp": "Every raw full, leave-one and leave-two estimate at both times and all levels must have gram_min>1e-8, gram_condition<=1e8, finite energies and absolute Frobenius GEVP residual <=1e-8. Corrected centers and outer replicas must be finite and ordered with positive gap. Missing or invalid prevents pass. No regularization or dropped blocks.",
+    "finite_gate": "Both times, 3 independent entries each of symmetric G and K plus E0,E1,gap. All 18 absolute MC-FuzzifiED(finite) discrepancies <= tcrit*jackknife_SE + 1e-9. tcrit is Student t df=63 upper tail 0.05/(2*18), nominal simultaneous 95% Bonferroni. Require valid MC and reference including independent residual checks in compare.py.",
+    "physical": "Primary beta 0.40 gap. Require finite gate and budget <=0.01. Budget=(abs(MC-EDfinite)+abs(EDfinite-EDtrue)+tcrit*SE)/abs(EDtrue). Also report simultaneous 1% E0 and E1 by same gate and budgets, point errors, uncertainty and projection components separately. Undefined relative targets cannot pass. Empirical validation only, not a rigorous confidence guarantee.",
+    "failure": "Single ensemble. No optional extension or selection. Preserve all incomplete/failed attempts, stdout, stderr and available raw data. Infrastructure-only retry of unchanged inputs under new attempt ID after review. No combining attempts. Physics or validation failure stops expansion."
+  },
+  "resources": {
+    "host": "ResearchCluster epyc9755 nodes with available physical cores, one OpenMP worker per node. Worker counts can differ. Fix actual node list, ordered core counts, offsets and sum TOTAL in parent launch manifest. OMP_DYNAMIC=false, stack 65536 KiB, OMP_STACKSIZE=32M, single-thread Python BLAS.",
+    "build": "GCC 11 g++ -std=c++17 -O3 -march=native -fopenmp -fno-math-errno -c afdet.cpp, then link libpthread and libgomp as in parent snapshot. No fast-math.",
+    "solve": [
+      "./afdet --prepare N",
+      "./afdet --worker N OFFSET THREADS TOTAL (concurrent, one invocation per node)",
+      "./afdet --merge N TOTAL OFFSET0 OFFSET1 ...",
+      "python -I -B analysis.py raw.bin estimate.json N"
+    ],
+    "compare_only_after_lock": "python -I -B compare.py estimate.json reference.json comparison.json N",
+    "cost": "Record preparation wall time, worker load/control/projection/wall and peak RSS per process, merge wall and peak RSS, and single analysis wall and peak RSS. Longest worker time and sum of worker RSS peaks are descriptive, not exact job elapsed time or simultaneous peak. Record allocation, end-to-end time and integrity hashes externally."
+  },
+  "parallel_execution": [
+    "Scheduling-only fork of refs/snapshots/mc01:mc at efc45e514686c8f0cd7b62738204d5c3f025f877. All original scientific parameters, tests, statistical rules, random seeds and compare.py retained. Never modify, reuse outputs from, or replace an already frozen execution. N=6 remains conditional on a released N=5 gate.",
+    "Use a fresh shared execution directory. One leader generates the same 32768 physical histories as mc01 in path order. Each node reads raw.bin.paths, recomputes deterministic controls, and writes its own contiguous tiles. Node offsets are increasing prefix sums of physical thread counts, starting at zero. For T total threads, a node with offset s and t threads receives [floor(16128*s/T),floor(16128*(s+t)/T)). The flat task order is lexicographic in block pair, beta, bra level and ket level. Each task computes one 128-byte record with the same sequence of double additions over p and d. No sampling depends on ownership, thread count or task completion order.",
+    "Per-node raw.bin.part.OFFSET includes a fixed 80-byte header finalized only upon complete write. Header and payload integrity are checked during merge against the path fingerprint and expected offsets, counts, shape and seed. Internal FNV-1a byte checks catch accidental mismatches; the parent retains the external artifact hashes. progress.OFFSET is an atomic completed/assigned count with no measured values. Preserve all attempts and isolated shards. After all workers succeed, merge verifies exact coverage and copies records to raw.bin without floating-point reductions. Keep all .json sidecars for one analysis and compare by the unchanged protocol.",
+    "Only run checks for a size already authorized by the stage gate. ./afdet --check N also compares a full synthetic two-block edge from the original code against all sharded time-level records by memcmp, with 512 paths per block, the same four matchings, a deterministic two-rotation test grid and uneven emulated worker partitions. It checks complete production-size index coverage without any production data. analysis.py --check N adds layout and rejection tests with synthetic metadata. These tests support equivalence on the synthetic inputs and do not establish byte equality of unrun physical data."
+  ]
+}

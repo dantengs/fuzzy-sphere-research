@@ -1,0 +1,52 @@
+=== PHASE 1A EXTRACTION SUMMARY (2612.27410v1) ===
+CWD: E:\CodeXFiles\DQCP_vstmixing\gemini_carbon_fuzzy_mc
+Python: 3.14.6 | Packages: {'numpy': True, 'scipy': True, 'fitz': True, 'pypdf': False, 'pdfplumber': True, 'h5py': False, 'matplotlib': True, 'pandas': True}
+
+[1] DOWNLOADS:
+  - abs: OK (43558 bytes, type=text/html, sha256=0bb3b3220af3de57...)
+  - api: OK (3262 bytes, type=application/atom+xml, sha256=dcb841eea0285273...)
+  - pdf: OK (716787 bytes, type=application/pdf, sha256=8dd5dedccf6f6932...)
+  - eprint: OK (773984 bytes, type=application/gzip, sha256=4925299602e40276...)
+
+[2] E-PRINT UNPACK: tar_extracted (11 files)
+  * raw\eprint_src\00README.json
+  * raw\eprint_src\fig1.pdf
+  * raw\eprint_src\fig2.pdf
+  * raw\eprint_src\fig3.pdf
+  * raw\eprint_src\fige1.pdf
+  * raw\eprint_src\fige2.pdf
+  * raw\eprint_src\figs1.pdf
+  * raw\eprint_src\figs2.pdf
+  * raw\eprint_src\main.bbl
+  * raw\eprint_src\mainNotes.bib
+  * raw\eprint_src\main.tex
+
+[3] ARXIV API TITLE: Deconfined quantum critical points on the fuzzy sphere: absence of symmetric fixed points in the SO(5) nonlinear sigma model with Wess-Zumino-Witten term
+[3b] ARXIV ABSTRACT: Deconfined quantum criticality describes continuous quantum phase transitions between states that spontaneously break different symmetries and are therefore incompatible with the conventional Landau paradigm. Its archetypal realization is the Néel antiferromagnet to valence bond solid (VBS) transition, whose putative continuity remains unresolved despite compelling signatures of approximate scale invariance and an emergent $\mathrm{SO}(5)$ symmetry unifying the Néel and VBS order parameters. Among the leading field-theory candidates for the Néel--VBS transition is the nonlinear sigma model with a Wess--Zumino--Witten term. Here, we study its $ \mathrm{SO}(5) \cong \mathrm{Sp}(2)/\mathbb{Z}_2$ realization, relevant to the Néel--VBS transition, together with its extension to a family of $\mathrm{Sp}(N)$ models. Using a fuzzy-sphere regularization and hybrid Monte Carlo, we access large sys
+
+[4] TEX FIGURES (7 found):
+  Fig#1 files=['fig1.pdf'] labels=['fig: figure 1'] | \textit{Possible critical behavior of the N\'eel--VBS transition.} (a) Schematic phase diagrams with $g$ and $\lambda$ indicating the local symmetry-preserving and anisotropy directions, cf. Eq.~\eqref{eq: NLSM WZW}. (b) Schematic profiles of $\beta_g(g)$. The
+  Fig#2 files=['fig2.pdf'] labels=['fig: figure 2'] | \textit{Critical behavior of $Sp(2)$}. (a) Dimensionless correlator, cf. Eq.~\eqref{eq: dimensionless ratio coupling}, for $U = \cos{\theta}$, $V/N = \sin{\theta}$. (b) Corresponding finite-difference beta function, cf. Eq.~\eqref{eq: beta finite difference}, 
+  Fig#3 files=['fig3.pdf'] labels=['fig: figure 3'] | \textit{Evolution of the beta function with flavor number $N$.} Finite-difference beta function estimates $\beta_{\bar{g}}^{\rm fd}$ for $\mathrm{Sp}(10)$ and $\mathrm{Sp}(4)$ for $(\Norb,\Norb') = (19,21)$ and fitted beta function $\beta_{\bar{g}}^{\rm fit}$ 
+  Fig#4 files=['fige1.pdf'] labels=['fig: figure e1'] | \textit{Structure-factor ratios for $Sp(2)$}. (a) Correlation ratios (i) $R_A$, cf. Eq.~\eqref{eq: correlation ratio}, (ii) $R_{012}$, cf.~Eq.~\eqref{eq: Q012} and (iii) $R_{0123}$, cf. Eq.~\eqref{eq: Q0123}. (b) Corresponding numerical beta function estimator
+  Fig#5 files=['fige2.pdf'] labels=['fig: figure e2'] | \textit{Critical behavior of $Sp(N)$.} (a) Dimensionless correlator, cf. Eq.~\eqref{eq: dimensionless ratio coupling}, where $U = 1$ is the energy unit. (b) Finite-difference beta function $\beta_{\bar{g}}^{\rm fd}$ for $\bar{g} \equiv 1- Q_{7/8,1/2}$. Dashed 
+  Fig#6 files=['figs1.pdf'] labels=['fig: figure s1'] | \textit{Comparison of correlation ratios.} (a) Different correlation ratios $Q_{\gamma,\gamma'}$ and (b) corresponding finite-difference beta function $\beta_{\bar{g}}^{\rm fd}$ (circles) and fitted beta function $\beta_{\bar{g}}^{\rm fit}$ (squares) for $\bar
+  Fig#7 files=['figs2.pdf'] labels=['fig: figure s2'] | \textit{Normalized two-point correlator for $\mathrm{Sp}(2)$.} All data are obtained from the same simulations used in Fig.~\ref{fig: figure 2} of the main text.
+
+[5] AUTHOR URLS IN BODY (2 in TeX, 2 in PDF body):
+  - https://github.com/ALF-QMC/ALF  (ctx: kage~\cite{bercxALFAlgorithmsLattice2017,assaadALFAlgorithmsLattice2022}. ALF is available at~\href{https://github.com/ALF-QMC/ALF}[https://)
+  - https://github.com/ALF-QMC/ALF  (ctx: tice2017,assaadALFAlgorithmsLattice2022}. ALF is available at~\href{https://github.com/ALF-QMC/ALF}[https://github.com/ALF-QMC/ALF]. The WIG)
+  - [PDF] https://arxiv.org/abs/2605.03700
+  - [PDF] https://github.com/ALF-
+
+[6] PDF & VECTOR EXTRACTION: extractor=fitz, pages=14, standalone_fig_pdfs=7
+  - raw\eprint_src\fig1.pdf (96607 B, streams=1, fitz_drawings=121)
+  - raw\eprint_src\fig2.pdf (120091 B, streams=18, fitz_drawings=622)
+  - raw\eprint_src\fig3.pdf (86485 B, streams=7, fitz_drawings=183)
+  - raw\eprint_src\fige1.pdf (135566 B, streams=30, fitz_drawings=1540)
+  - raw\eprint_src\fige2.pdf (105578 B, streams=23, fitz_drawings=824)
+  - raw\eprint_src\figs1.pdf (166415 B, streams=29, fitz_drawings=2259)
+  - raw\eprint_src\figs2.pdf (111710 B, streams=17, fitz_drawings=749)
+
+[7] DATA FILES DISCOVERED (1):
+  - raw\eprint_src\00README.json (297 B, shape=None)

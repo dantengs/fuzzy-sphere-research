@@ -1,0 +1,1790 @@
+--- /dev/null
++++ b/cluster/run_cpp_bracket_spectroscopy.py
+@@ -0,0 +1,305 @@
++"""Frozen-FSS bracket spectroscopy. Planning never reads ED or submits jobs."""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import math
++from pathlib import Path
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++from cluster import run_cpp_high_rank_spectrum as hr
++from cluster.run_cpp_g_calibration import geometry, validate_geometry, load_campaign_result
++
++SUITES = {
++    "bracket_smoke": ([4, 5], "calibration"),
++    "bracket_onebody": ([12, 16, 20, 24, 32], "onebody_towers"),
++    "bracket_full": ([12, 16, 20, 24], "calibration"),
++    "bracket_large": ([16, 24, 32, 48], "onebody_towers"),
++}
++BRANCHES = ("minus", "center", "plus")
++
++
++def validate_bracket(values):
++    if not isinstance(values, (list, tuple)) or len(values) != 3:
++        raise ValueError("gc_bracket must contain exactly three couplings")
++    if any(isinstance(x, bool) or not isinstance(x, (float, int)) or not math.isfinite(x) for x in values):
++        raise ValueError("gc_bracket must contain finite numbers")
++    lo, mid, hi = map(float, values)
++    if not 0 < lo < mid < hi <= 4:
++        raise ValueError("require 0 < g_minus < g_center < g_plus <= 4")
++    return [lo, mid, hi]
++
++
++def load_frozen_fss(path):
++    """Validate the freeze gate before using any coupling from a report."""
++    path = Path(path)
++    raw = path.read_bytes()
++    report = json.loads(raw)
++    if not isinstance(report, dict) or report.get("tuning_frozen") is not True or report.get("ed_used") is not False:
++        raise ValueError("frozen FSS requires tuning_frozen is True and ed_used is False")
++    summary = report.get("summary", {})
++    if not isinstance(summary, dict) or summary.get("status") != "ok":
++        raise ValueError("frozen FSS summary status must be ok")
++    validate_bracket(summary.get("gc_bracket"))
++    dg = summary.get("dg")
++    if isinstance(dg, bool) or not isinstance(dg, (int, float)) or not math.isfinite(dg) or dg <= 0:
++        raise ValueError("frozen FSS dg must be positive and finite")
++    return {"path": str(path.resolve()), "sha256": hashlib.sha256(raw).hexdigest(),
++            "summary": summary, "tuning_frozen": True, "ed_used": False}
++
++
++def resolve_source(frozen_fss=None, couplings=None, allow_manual_couplings=False,
++                   suite="bracket_onebody", local_test_reason=None):
++    if (frozen_fss is None) == (couplings is None):
++        raise ValueError("specify exactly one of --frozen-fss or --couplings")
++    if frozen_fss is not None:
++        if allow_manual_couplings or local_test_reason:
++            raise ValueError("manual flags cannot accompany --frozen-fss")
++        return load_frozen_fss(frozen_fss)
++    if not allow_manual_couplings:
++        raise ValueError("manual couplings require --allow-manual-couplings")
++    if suite != "bracket_smoke" and not (local_test_reason and local_test_reason.strip()):
++        raise ValueError("manual production-sized plans require --local-test-reason justification")
++    gs = validate_bracket(couplings)
++    summary = {"status": "ok", "gc_bracket": gs, "gc": gs[1],
++               "dg": max(gs[1]-gs[0], gs[2]-gs[1]), "gc_stat": None}
++    return {"path": None, "sha256": hr.fingerprint(summary, []), "summary": summary,
++            "manual_local_test": True, "local_test_reason": local_test_reason or "bracket_smoke",
++            "tuning_frozen": True, "ed_used": False}
++
++
++def build_suite(suite="bracket_onebody", couplings=None, workers=1, chains=8,
++                sweeps=None, warmup=None, batch_sweeps=50, sizes=None, preset=None,
++                c_theta=None, dt=.04, dual_dt=False, dual_dt_n=(), n_anchors=None,
++                fss_lmax=None, source_digest="", frozen_fss_source=None):
++    if suite not in SUITES:
++        raise ValueError("unknown suite")
++    gs = validate_bracket(couplings)
++    ns = list(SUITES[suite][0] if sizes is None else sizes)
++    if not ns or len(set(ns)) != len(ns) or any(type(n) is not int or n < 3 for n in ns):
++        raise ValueError("sizes must be distinct integers >=3")
++    ns.sort()
++    preset = preset or SUITES[suite][1]
++    if preset not in ("calibration", "onebody_towers"):
++        raise ValueError("unsupported operator preset")
++    anchors = (2 if suite == "bracket_smoke" else 8) if n_anchors is None else n_anchors
++    sweeps = (4 if suite == "bracket_smoke" else 800) if sweeps is None else sweeps
++    warmup = (2 if suite == "bracket_smoke" else 250) if warmup is None else warmup
++    for key, val, minimum in (("workers", workers, 1), ("chains", chains, 2),
++            ("sweeps", sweeps, 1), ("warmup", warmup, 0), ("batch_sweeps", batch_sweeps, 1),
++            ("n_anchors", anchors, 1)):
++        if type(val) is not int or val < minimum:
++            raise ValueError(key + " out of range")
++    projection_factor = 2.6 if c_theta is None else c_theta
++    if not math.isfinite(dt) or dt <= 0 or not math.isfinite(projection_factor) or projection_factor <= 0:
++        raise ValueError("dt and c_theta must be positive finite values")
++    if anchors % 2:
++        raise ValueError("n_anchors must be even for the fixed 0.04 reflection-symmetric grid")
++    stride = round(.04 / dt)
++    if stride < 1 or not math.isclose(stride*dt, .04, abs_tol=1e-12):
++        raise ValueError("dt must divide the common physical lag stride 0.04")
++    if fss_lmax is not None and (type(fss_lmax) is not int or fss_lmax < 1):
++        raise ValueError("fss_lmax must be >=1")
++    if set(dual_dt_n)-set(ns):
++        raise ValueError("dual-dt-n must belong to selected sizes")
++    tasks = []
++    for n in ns:
++        slices = 2*round((.64 if suite == "bracket_smoke" and c_theta is None else projection_factor*math.sqrt(n))/(2*dt))
++        if slices % stride:
++            raise ValueError("rounded projection depth does not lie on common 0.04 anchor grid")
++        theta = slices*dt
++        buffer, lags, _ = geometry(n, theta, dt, anchors, min_target_tau=0.)
++        buffer = min(buffer, ((slices-max(lags))//(2*stride)-anchors//2)*stride)
++        if buffer < 0:
++            raise ValueError("infeasible common-grid anchor span")
++        for branch, g in zip(BRANCHES, gs):
++            for factor in ([1, 2] if (n in dual_dt_n if dual_dt_n else dual_dt) else [1]):
++                mesh = dt/factor
++                identity = {"suite": suite, "n": n, "branch": branch, "g": g,
++                            "dt": mesh, "theta": theta, "preset": preset, "source": source_digest,
++                            "n_anchors": anchors, "fss_lmax": fss_lmax}
++                digest = hr.fingerprint(identity, [])
++                tid = f"N{n:02d}_{branch}_g{g:.8g}_strang4_dt{mesh:.6g}_{digest[:16]}"
++                cfg = dict(task_id=tid, suite=suite, n=n, g=g, theta=theta,
++                    slices=slices*factor, dt=mesh, min_buffer=buffer*factor,
++                    correlator_tau_steps=[x*factor for x in lags], workers=workers, chains=chains,
++                    warmup=warmup, sweeps=sweeps, batch_sweeps=batch_sweeps,
++                    seed=int(digest[:12], 16), method="pcn", backend="banded", engine="cpp",
++                    step=min(.95,max(.15,1.35*n**(-.38)*(.05/mesh)**.25)),
++                    bridge_weight=.25, bridge_theta0=.9, auto_tune_step=True,
++                    measure_every=1, n_anchors=anchors, anchor_grid_step=stride*factor, avg_spatial=True,
++                    angular=False, multipoles=False, propagator="strang4",
++                    fss_lmax=n-1 if fss_lmax is None else min(fss_lmax, n-1),
++                    branch=branch, frozen_fss_source=frozen_fss_source,
++                    operator_preset=preset, operator_additions=[])
++                validate_geometry(cfg)
++                tasks.append(cfg)
++    if len({t["task_id"] for t in tasks}) != len(tasks):
++        raise ValueError("task identity collision")
++    if len({t["seed"] for t in tasks}) != len(tasks):
++        raise ValueError("task seed collision")
++    return tasks
++
++
++def compare_ed(frozen, paths):
++    if not isinstance(frozen, dict) or frozen.get("tuning_frozen") is not True or frozen.get("ed_used") is not False:
++        raise ValueError("ED comparison requires tuning_frozen is True and ed_used is False")
++    references = []; entries = []
++    for path in paths:
++        raw = Path(path).read_bytes()
++        data = json.loads(raw)
++        references.append({"path": str(path), "sha256": hashlib.sha256(raw).hexdigest(), "data": data})
++        entries.extend(hr.ed_entries(data))
++    comparisons = []
++    for point in frozen.get("per_point", []):
++        row = {"n": point.get("n"), "g": point.get("g"), "branch": point.get("branch")}
++        for normalization in ("delta_J2", "free_r"):
++            match = hr.compare_ed(point.get("gaps", {}), point.get(normalization, {}),
++                                  entries, point.get("n"), point.get("g"))
++            if match.get("status") == "matched" and not match.get("channels"):
++                match["status"] = "no_matching_spectrum"
++            row[normalization] = match
++        comparisons.append(row)
++    matched = any(row[norm].get("status") == "matched" for row in comparisons for norm in ("delta_J2", "free_r"))
++    return {"tuning_frozen": True, "tuning_modified": False, "blind_report": frozen,
++            "references": references, "comparisons": comparisons,
++            "status": "matched" if matched else "no_matching_spectrum",
++            "policy": "post-freeze only; unique exact N,g; gaps to gaps and dimensions to dimensions"}
++
++
++def main(argv=None):
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("--suite", choices=sorted(SUITES), default="bracket_onebody")
++    p.add_argument("--out-dir", type=Path, required=True)
++    p.add_argument("--frozen-fss", type=Path)
++    p.add_argument("--couplings", nargs=3, type=float)
++    p.add_argument("--allow-manual-couplings", action="store_true")
++    p.add_argument("--local-test-reason")
++    p.add_argument("--sizes", nargs="+", type=int)
++    p.add_argument("--preset", choices=("calibration", "onebody_towers"))
++    for name, default in (("workers", 1), ("chains", 8), ("sweeps", None), ("warmup", None),
++            ("batch-sweeps", 50), ("n-anchors", None), ("shard-count", 1), ("shard-index", None), ("fss-lmax", None)):
++        p.add_argument("--"+name, type=int, default=default)
++    p.add_argument("--c-theta", type=float, help="Theta/sqrt(N); default 2.6 (smoke: fixed Theta=.64)")
++    p.add_argument("--dt", type=float, default=.04)
++    p.add_argument("--dual-dt", action="store_true")
++    p.add_argument("--dual-dt-n", nargs="+", type=int, default=[])
++    p.add_argument("--only-task", action="append", default=[])
++    p.add_argument("--only-n", type=int, action="append", default=[])
++    p.add_argument("--only-branch", choices=BRANCHES, action="append", default=[])
++    for name in ("list-tasks", "merge-shards", "analyze"):
++        p.add_argument("--"+name, action="store_true")
++    p.add_argument("--write-plan", type=Path)
++    p.add_argument("--anisotropy-threshold", type=float, default=.01)
++    p.add_argument("--ed-reference", type=Path, action="append", default=[])
++    p.add_argument("--frozen-spectroscopy", "--frozen-spec", dest="frozen_spec", type=Path)
++    a = p.parse_args(argv)
++    try:
++        source = resolve_source(a.frozen_fss, a.couplings, a.allow_manual_couplings, a.suite, a.local_test_reason)
++        tasks = build_suite(a.suite, source["summary"]["gc_bracket"], a.workers, a.chains,
++            a.sweeps, a.warmup, a.batch_sweeps, a.sizes, a.preset, a.c_theta, a.dt,
++            a.dual_dt, a.dual_dt_n, a.n_anchors, a.fss_lmax, source["sha256"], source)
++        if set(a.only_task)-{t["task_id"] for t in tasks} or len(set(a.only_task)) != len(a.only_task):
++            raise ValueError("unknown or duplicate task")
++        if set(a.only_n)-{t["n"] for t in tasks}:
++            raise ValueError("unknown only-n")
++        tasks = [t for t in tasks if (not a.only_task or t["task_id"] in a.only_task)
++            and (not a.only_n or t["n"] in a.only_n)
++            and (not a.only_branch or t["task_id"].split("_")[1] in a.only_branch)]
++        if not tasks:
++            raise ValueError("empty task selection")
++        if a.shard_count < 1 or a.chains//a.shard_count < 2:
++            raise ValueError("need at least two chains per shard")
++        streams = [t["seed"]+1000003*i for t in tasks for i in range(a.shard_count)]
++        if len(set(streams)) != len(streams):
++            raise ValueError("task/shard random stream collision")
++        if a.shard_index is not None and (not 0 <= a.shard_index < a.shard_count or a.merge_shards or a.analyze):
++            raise ValueError("invalid shard index or conflicting mode")
++        if a.shard_count > 1 and a.shard_index is None and not (a.merge_shards or a.analyze or a.list_tasks or a.write_plan or a.ed_reference):
++            raise ValueError("specify --shard-index or --merge-shards")
++        if not math.isfinite(a.anisotropy_threshold) or a.anisotropy_threshold <= 0:
++            raise ValueError("anisotropy threshold must be finite positive")
++        if a.ed_reference and not a.frozen_spec:
++            raise ValueError("--ed-reference requires --frozen-spectroscopy")
++    except ValueError as exc:
++        p.error(str(exc))
++    # This explicit mode reads no references until the serialized freeze passes.
++    if a.ed_reference:
++        frozen = json.loads(a.frozen_spec.read_text(encoding="utf-8"))
++        hr.atomic_json(a.out_dir/"bracket_ed_comparison.json", compare_ed(frozen, a.ed_reference))
++        return 0
++    specs, payloads = {}, {}
++    for t in tasks:
++        specs[t["task_id"]], payloads[t["task_id"]] = hr.resolve_operators(t["n"], t["operator_preset"], [])
++    invocation = list(sys.argv[1:] if argv is None else argv)
++    if a.write_plan:
++        # Preserve every campaign argument while dropping execution-only switches.
++        remove = {"--write-plan": 1, "--list-tasks": 0, "--analyze": 0, "--merge-shards": 0,
++                  "--shard-index": 1, "--only-task": 1, "--workers": 1}
++        common = []; i = 0
++        while i < len(invocation):
++            token = invocation[i]; key = token.split("=", 1)[0]
++            if key in remove:
++                i += 1 + (remove[key] if "=" not in token else 0)
++            else:
++                common.append(token); i += 1
++        # Templates supply allocation-sized workers only for ad hoc calls. A plan
++        # always pins the parsed value, including the CLI default of one worker.
++        common.extend(("--workers", str(a.workers)))
++        mode = "shard" if a.shard_count > 1 else "unsharded"
++        hr.atomic_json(a.write_plan, {"schema": 1, "frozen_fss_source": source,
++            "sampled_table": [{"task": t, "operators": payloads[t["task_id"]],
++                "fingerprint": hr.fingerprint(t, payloads[t["task_id"]]), "geometry": validate_geometry(t),
++                "sampling": [hr.sampling_plan(t, mode, a.shard_count, i if mode == "shard" else None)
++                             for i in range(a.shard_count)]} for t in tasks],
++            "production_commands": [["sbatch", "cluster/epyc9755_bracket_spec.sbatch", *common,
++                "--only-task", t["task_id"], *(["--shard-index", str(i)] if a.shard_count > 1 else [])]
++                for t in tasks for i in range(a.shard_count)],
++            "analysis_command": ["sbatch", "--dependency=afterok:<all-production-job-ids>",
++                "cluster/analyze_bracket_spec.sbatch", *common,
++                *[item for tid in a.only_task for item in ("--only-task", tid)],
++                *(["--merge-shards"] if a.shard_count > 1 else []), "--analyze"]})
++    if a.list_tasks:
++        for t in tasks:
++            print(t["task_id"])
++    if a.list_tasks or a.write_plan:
++        return 0
++    results = []; failures = []
++    for t in tasks:
++        tid = t["task_id"]
++        try:
++            if a.merge_shards:
++                r = hr.merge_task(t, specs[tid], payloads[tid], a.out_dir, a.shard_count)
++            elif a.analyze:
++                r = load_campaign_result(t, payloads[tid], a.out_dir/(tid+".json"), a.shard_count)
++            else:
++                r = hr.run_task(t, specs[tid], payloads[tid], a.out_dir, a.shard_index, a.shard_count)
++            branch = tid.split("_")[1]
++            r.update(n=t["n"], g=t["g"], branch=branch)
++            results.append(r)
++        except Exception as exc:
++            failures.append({"task_id": tid, "error": str(exc), "status": hr.failure_kind(exc)})
++        # Every production task/shard owns its own manifest; no shared writer races.
++        tag = f"_s{a.shard_index}of{a.shard_count}" if a.shard_index is not None else ""
++        hr.atomic_json(a.out_dir/("bracket_manifest_"+tid+tag+".json"), {
++            "frozen_fss_source": source, "task": t, "fingerprint": hr.fingerprint(t, payloads[tid]),
++            "completed": tid in {r["task_id"] for r in results},
++            "failures": [f for f in failures if f["task_id"] == tid], "invocation": invocation})
++    if a.analyze and not failures:
++        from cluster.bracket_spectroscopy_analysis import analyze_spectroscopy
++        groups = {}
++        for r in results:
++            t = r["provenance"]["task"]
++            groups.setdefault((t["propagator"], t["dt"]), []).append(r)
++        for (prop, dt), rows in groups.items():
++            report = analyze_spectroscopy(rows, source, anisotropy_threshold=a.anisotropy_threshold)
++            hr.atomic_json(a.out_dir/f"bracket_spectroscopy_frozen_{prop}_dt{dt:.6g}.json", report)
++    return int(bool(failures))
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/cluster/bracket_spectroscopy_analysis.py
+@@ -0,0 +1,423 @@
++﻿"""Frozen-bracket PQMC spectroscopy; no reference data or coupling retuning.
++
++All spectral estimates come from the existing correlator reduction. Errors use
++first-order propagation of measured gap covariance, or a Cauchy upper bound.
++The existing alpha_qmc convention is a time scale (2/E_J); alpha_J here is its
++inverse, an energy scale (E_J/2).
++"""
++from __future__ import annotations
++
++import copy
++import math
++
++import numpy as np
++
++from cluster.g_cal_analysis import theta_gate
++
++
++PAIRS = (("dphi", "phi_perp", 1.), ("ddphi", "phi_perp", 2.),
++         ("dJ", "current_J", 1.), ("dT", "tensor_T", 1.),
++         ("dt3", "t3", 1.), ("dt4", "t4", 1.))
++BRANCHES = ("minus", "center", "plus")
++
++
++def _finite(x):
++    return isinstance(x, (float, int, np.number)) and not isinstance(x, bool) and math.isfinite(x)
++
++
++def _valid(row):
++    return (_finite(row.get("value")) and _finite(row.get("se"))
++            and row["se"] >= 0 and row.get("status", "ok") == "ok")
++
++
++def _z(value, se):
++    return abs(value) / se if se > 0 else (0. if abs(value) < 1e-12 else None)
++
++
++def _json_safe(value):
++    if isinstance(value, dict):
++        return {k: _json_safe(v) for k,v in value.items()}
++    if isinstance(value, (list, tuple)):
++        return [_json_safe(v) for v in value]
++    if isinstance(value, np.generic):
++        value = value.item()
++    if isinstance(value, float) and not math.isfinite(value):
++        return None
++    return value
++
++
++def _covariance(corr, names, errors):
++    record = corr.get("gap_covariance") or {}
++    try:
++        labels = record["channels"]
++        if len(set(labels)) != len(labels) or not all(k in labels for k in names):
++            return None
++        whole = np.asarray(record["matrix"], dtype=float)
++        if whole.shape != (len(labels), len(labels)):
++            return None
++        idx = [labels.index(k) for k in names]
++        cov = whole[np.ix_(idx, idx)]
++        scale = max(float(np.max(errors ** 2)), np.finfo(float).tiny)
++        if (not np.all(np.isfinite(cov))
++                or not np.allclose(cov, cov.T, rtol=1e-7, atol=scale * 1e-12)
++                or not np.allclose(np.diag(cov), errors ** 2, rtol=1e-5, atol=scale * 1e-12)
++                or np.min(np.linalg.eigvalsh(cov)) < -1e-10 * scale):
++            return None
++        return cov
++    except (KeyError, ValueError, TypeError, IndexError):
++        return None
++
++
++def _error(gradient, covariance, errors):
++    if covariance is not None:
++        return float(np.sqrt(max(0., gradient @ covariance @ gradient)))
++    return float(np.sum(abs(gradient) * errors))
++
++
++def _dimension(gap, alpha, alpha_gradient, index, covariance, errors):
++    gradient = -gap * alpha_gradient / alpha ** 2
++    gradient[index] += 1. / alpha
++    return {"value": float(gap / alpha), "se": _error(gradient, covariance, errors),
++            "uncertainty": "measured_gap_covariance_delta_method" if covariance is not None else "covariance_free_upper_bound"}
++
++
++def _free_scale(names, values, errors, cov, eligible):
++    rows, pairs = [], []
++    for high, low, level in PAIRS:
++        if high not in names or low not in names or not (eligible.get(high) and eligible.get(low)):
++            continue
++        row = np.zeros(len(names))
++        row[names.index(high)], row[names.index(low)] = 1. / level, -1. / level
++        rows.append(row)
++        pairs.append({"descendant": high, "parent": low, "level": level})
++    if not rows:
++        return {"status": "insufficient_eligible_descendants", "pairs": []}, None
++    design = np.asarray(rows)
++    spacings = design @ values
++    # Even diagonal-gap fallback retains the shared-parent covariance between
++    # dphi-phi and (ddphi-phi)/2. Unknown off-diagonal gap terms are not invented.
++    work_cov = cov if cov is not None else np.diag(errors ** 2)
++    spacing_cov = design @ work_cov @ design.T
++    eigenvalues = np.linalg.eigvalsh(spacing_cov)
++    scale = max(float(np.max(abs(eigenvalues))), np.finfo(float).tiny)
++    if np.min(eigenvalues) <= 1e-12 * scale:
++        return {"status": "singular_spacing_covariance", "pairs": pairs}, None
++    precision = np.linalg.inv(spacing_cov)
++    one = np.ones(len(rows))
++    weights = (precision @ one) / float(one @ precision @ one)
++    alpha_gradient = weights @ design
++    alpha = float(alpha_gradient @ values)
++    if not _finite(alpha) or alpha <= 0:
++        return {"status": "nonpositive_alpha_eff", "pairs": pairs}, None
++    residual = spacings - alpha
++    chi2 = float(residual @ precision @ residual)
++    for i, pair in enumerate(pairs):
++        grad = design[i] - alpha_gradient
++        se = _error(grad, cov, errors)
++        pair.update(spacing=float(spacings[i]), residual=float(residual[i]),
++                    residual_se=se, residual_z=_z(float(residual[i]), se), weight=float(weights[i]),
++                    delta_energy=float(spacings[i]*pair['level']),
++                    predicted_delta_energy=float(alpha*pair['level']),
++                    energy_residual=float(residual[i]*pair['level']),
++                    energy_residual_se=float(se*pair['level']),
++                    spacing_convention='energy spacing divided by descendant level')
++    return {"status": "ok", "alpha_eff": alpha,
++            "alpha_eff_se": _error(alpha_gradient, cov, errors),
++            "fit_se_diagonal_or_measured": float(np.sqrt(1. / (one @ precision @ one))),
++            "pairs": pairs, "chi2": chi2, "dof": len(rows) - 1,
++            "chi2_dof": chi2 / (len(rows) - 1) if len(rows) > 1 else None,
++            "spacing_covariance_for_fit": spacing_cov.tolist(),
++            "fit_covariance": "measured" if cov is not None else "diagonal_gap_fallback_with_shared_parent_terms",
++            "chi2_interpretation": "conditional on measured covariance and fixed weights" if cov is not None else "working-model diagnostic only; unknown cross-channel covariance",
++            "uncertainty": "delta_method" if cov is not None else "covariance_free_upper_bound_at_fixed_fit_weights"}, alpha_gradient
++
++
++def _point(run, peers, source_summary, threshold):
++    corr = run.get("correlators") or {}
++    channels = corr.get("channels") or {}
++    gaps = {name: {"value": ch.get("gap"), "se": ch.get("gap_se"),
++                   "status": "ok" if _finite(ch.get("gap")) and ch["gap"] > 0 and _finite(ch.get("gap_se")) and ch["gap_se"] >= 0 else "invalid_or_missing_gap"}
++            for name, ch in channels.items() if isinstance(ch, dict)}
++    branch = run.get("branch", "")
++    if branch == "central":
++        branch = "center"
++    bracket = source_summary.get("gc_bracket") or []
++    if not branch and len(bracket) == 3 and _finite(run.get("g")):
++        matches = [b for b, g in zip(BRANCHES, bracket) if _finite(g) and g == run["g"]]
++        branch = matches[0] if len(matches) == 1 else "unknown"
++    rel = (run.get("fss") or {}).get("so5_rel_anisotropy")
++    gate = {"value": rel, "abs_threshold": threshold,
++            "passed": _finite(rel) and abs(rel) < threshold,
++            "status": ("ok" if abs(rel) < threshold else "failed_anisotropy_gate") if _finite(rel) else "missing_midpoint_fss_anisotropy"}
++    names = sorted(k for k, v in gaps.items() if _valid(v))
++    values = np.asarray([gaps[k]["value"] for k in names])
++    errors = np.asarray([gaps[k]["se"] for k in names])
++    cov = _covariance(corr, names, errors) if names else None
++    diagnostics, eligible = {}, {}
++    for name in gaps:
++        diagnostics[name] = theta_gate(run, [name], peers=peers)
++        eligible[name] = bool(_valid(gaps[name]) and gate["passed"] and diagnostics[name]["eligible"])
++        gaps[name]["eligible"] = eligible[name]
++    point = {"n": run.get("n"), "branch": branch, "g": run.get("g"),
++             "theta": run.get("theta"), "dt": run.get("dt"), "gaps": gaps,
++             "midpoint_anisotropy_gate": gate, "projection_diagnostics": diagnostics,
++             "gap_covariance_status": "measured" if cov is not None else ("invalid_or_incomplete" if corr.get("gap_covariance") else "unavailable"),
++             "covariance_mode": "measured_gap_covariance" if cov is not None else "diagonal_fit_with_conservative_reported_errors",
++             "delta_J2": {}, "free_r": {}, "free_r_summary": {"status": "missing_current"}}
++    if "current_J" not in names:
++        return point
++    j = names.index("current_J")
++    aj = values[j] / 2.
++    ajgrad = np.zeros(len(names)); ajgrad[j] = .5
++    point.update(alpha_J=float(aj), alpha_J_se=float(errors[j] / 2.))
++    for i, name in enumerate(names):
++        row = _dimension(values[i], aj, ajgrad, i, cov, errors)
++        if name == "current_J":
++            row.update(value=2., se=0., uncertainty="exact_self_normalization_identity")
++        row["eligible"] = bool(eligible[name] and eligible.get("current_J"))
++        point["delta_J2"][name] = row
++    fit, agrad = _free_scale(names, values, errors, cov, eligible)
++    point["free_r_summary"] = fit
++    if agrad is None:
++        return point
++    ae = fit["alpha_eff"]
++    rgrad = agrad / aj - ae * ajgrad / aj ** 2
++    fit.update(r=float(ae / aj), r_se=_error(rgrad, cov, errors),
++               r_eligible=bool(eligible.get("current_J")),
++               alpha_eff_alpha_J_covariance=float(agrad @ cov @ ajgrad) if cov is not None else None)
++    for i, name in enumerate(names):
++        row = _dimension(values[i], ae, agrad, i, cov, errors)
++        row["eligible"] = eligible[name]
++        point["free_r"][name] = row
++    return point
++
++
++def _wls(points):
++    if len(points) < 2:
++        return {"status": "insufficient_sizes", "n_sizes": len(points)}
++    x = np.asarray([1. / math.sqrt(p["n"]) for p in points])
++    y = np.asarray([p["value"] for p in points])
++    e = np.asarray([p["se"] for p in points])
++    if np.all(e == 0) and np.allclose(y, y[0], rtol=0, atol=1e-12):
++        return {"status": "ok", "n_sizes": len(points), "intercept": float(y[0]), "intercept_se": 0.,
++                "slope": 0., "slope_se": 0., "chi2": 0., "dof": len(points)-2,
++                "chi2_dof": 0. if len(points)>2 else None, "exact_identity": True}
++    if np.any(e <= 0):
++        return {"status": "nonpositive_fit_errors", "n_sizes": len(points)}
++    design = np.column_stack([np.ones(len(x)), x])
++    precision = 1. / e ** 2
++    normal = design.T @ (precision[:, None] * design)
++    if np.linalg.matrix_rank(normal) < 2:
++        return {"status": "singular_fit", "n_sizes": len(points)}
++    cov = np.linalg.inv(normal)
++    influence = cov @ (design.T * precision)
++    beta = influence @ y
++    if np.allclose(y, y[0], rtol=0, atol=8*np.finfo(float).eps*max(1.,abs(float(y[0])))):
++        beta[0], beta[1] = y[0], 0.
++    residuals = y - design @ beta
++    chi2 = float(np.sum(precision * residuals ** 2))
++    return {"status": "ok", "n_sizes": len(points), "intercept": float(beta[0]),
++            "intercept_se": float(np.sqrt(max(0., cov[0, 0]))), "slope": float(beta[1]),
++            "slope_se": float(np.sqrt(max(0., cov[1, 1]))), "parameter_covariance": cov.tolist(),
++            "chi2": chi2, "dof": len(points)-2, "chi2_dof": chi2/(len(points)-2) if len(points)>2 else None,
++            "intercept_weights": influence[0].tolist(), "sizes": [p["n"] for p in points],
++            "uncertainty": "fixed WLS weights; independent size ensembles; no model-error inflation"}
++
++
++def _shift(a, b):
++    difference = b["value"] - a["value"]
++    se = math.hypot(a["se"], b["se"])
++    return {"n_from": a["n"], "n_to": b["n"], "shift": difference,
++            "se": se, "z": _z(difference, se), "significant": abs(difference) > 2 * se,
++            "direction": 1 if difference > 0 else -1 if difference < 0 else 0}
++
++
++def _classify(branches):
++    base = {"threshold_sigma": 2., "ambiguous": True,
++            "interpretation": "finite-size diagnostic; convergence means unresolved drift, not proof of an RG fixed point"}
++    fits = {branch: branches[branch]["fit"] for branch in BRANCHES}
++    if not all(fit.get("status") == "ok" for fit in fits.values()):
++        return dict(base, classification="insufficient_data", reason="fewer_than_two_eligible_sizes_or_failed_fit")
++    slopes = {b: {"value": f["slope"], "se": f["slope_se"],
++                   "z": _z(f["slope"], f["slope_se"]),
++                   "significant": abs(f["slope"]) > 2*f["slope_se"]}
++              for b,f in fits.items()}
++    lo, mid, hi = [slopes[b] for b in BRANCHES]
++    if not any(row["significant"] for row in slopes.values()):
++        kind, ambiguous = "converged_within_errors", False
++    elif all(row["significant"] for row in slopes.values()) and (all(row["value"]>0 for row in slopes.values()) or all(row["value"]<0 for row in slopes.values())):
++        kind, ambiguous = "same_direction_drift", False
++    elif lo["value"]*hi["value"] < 0 and (lo["significant"] or hi["significant"]):
++        kind, ambiguous = "bracketed_fan_out", not (abs(mid["value"]) < max(abs(lo["value"]),abs(hi["value"])))
++    else:
++        kind, ambiguous = "insufficient_data", True
++    return dict(base, classification=kind, ambiguous=ambiguous, slopes=slopes,
++                center_drift_smaller=abs(mid["value"]) < max(abs(lo["value"]),abs(hi["value"])),
++                reason="mixed_or_center_drift_not_smaller" if ambiguous else "WLS_slopes_in_inverse_sqrt_N")
++
++
++def _g_dependence(points):
++    out = []
++    for n in sorted(set(p["n"] for p in points)):
++        rows = {p["branch"]: p for p in points if p["n"] == n}
++        if not all(b in rows for b in BRANCHES):
++            continue
++        a, b, c = [rows[k] for k in BRANCHES]
++        h1, h2 = b["g"] - a["g"], c["g"] - b["g"]
++        if h1 <= 0 or h2 <= 0:
++            out.append({"n": n, "status": "unordered_couplings"}); continue
++        gradients = np.array([2 / (h1 * (h1+h2)), -2 / (h1*h2), 2 / (h2 * (h1+h2))])
++        vals = np.array([p["value"] for p in (a,b,c)])
++        err = np.array([p["se"] for p in (a,b,c)])
++        left, right = float(vals[1]-vals[0]), float(vals[2]-vals[1])
++        sl, sr = math.hypot(err[0],err[1]), math.hypot(err[1],err[2])
++        monotone = left*right >= 0
++        out.append({"n": n, "status": "ok", "monotone": monotone,
++                    "monotonicity_resolved": abs(left)>2*sl and abs(right)>2*sr,
++                    "left_shift": left, "right_shift": right,
++                    "curvature": float(gradients @ vals),
++                    "curvature_se": float(np.sqrt(np.sum((gradients*err)**2))),
++                    "formula": "2*((plus-center)/h2-(center-minus)/h1)/(h1+h2)"})
++    return out
++
++
++def _propagate(lo, mid, hi, gcstat, dg):
++    if not lo or not mid or not hi or hi["g"] <= lo["g"]:
++        return {"status": "missing_eligible_branches"}
++    derivative = (hi["value"]-lo["value"])/(hi["g"]-lo["g"])
++    dse = math.hypot(hi["se"],lo["se"])/(hi["g"]-lo["g"])
++    stat = abs(derivative)*gcstat if _finite(gcstat) and gcstat >= 0 else None
++    bracket = abs(derivative)*dg if _finite(dg) and dg >= 0 else None
++    curvature = _g_dependence([dict(row, n=0, branch=b) for b,row in zip(BRANCHES,(lo,mid,hi))])[0]
++    return {"status": "ok" if stat is not None and bracket is not None else "missing_calibration_uncertainty",
++            "value": mid["value"], "statistical_se": mid["se"], "derivative": derivative,
++            "derivative_se": dse, "cal_stat": stat, "cal_bracket": bracket,
++            "curvature": curvature.get("curvature"), "curvature_se": curvature.get("curvature_se"),
++            "monotone": curvature.get("monotone"), "monotonicity_resolved": curvature.get("monotonicity_resolved"),
++            "total_with_cal_stat": math.hypot(mid["se"],stat) if stat is not None else None,
++            "total_with_cal_bracket": math.hypot(mid["se"],bracket) if bracket is not None else None,
++            "total_with_cal_stat_upper_bound": mid["se"]+stat if stat is not None else None,
++            "total_with_cal_bracket_upper_bound": mid["se"]+bracket if bracket is not None else None,
++            "uncertainty": "linear propagation; totals in quadrature assume independent frozen calibration and spectroscopy; bracket is systematic sensitivity, not a Gaussian SE; derivative uncertainty reported separately"}
++
++
++def analyze_spectroscopy(results, frozen_fss_source, anisotropy_threshold=.01):
++    """Analyze pre-reduced correlators at immutable minus/center/plus couplings.
++
++    No source path is opened. Duplicate (N, branch) inputs are rejected rather
++    than silently choosing a fit. Ineligible estimates remain visible but do
++    not enter descendant fits, finite-size fits or calibration propagation.
++    """
++    if not _finite(anisotropy_threshold) or anisotropy_threshold <= 0:
++        raise ValueError("anisotropy_threshold must be positive and finite")
++    if not isinstance(frozen_fss_source, dict):
++        raise ValueError("frozen_fss_source must be a metadata dictionary")
++    source = copy.deepcopy(frozen_fss_source)
++    if source.get("tuning_frozen") is not True or source.get("ed_used") is not False:
++        raise ValueError("analyzer requires an explicitly frozen, ED-free FSS source")
++    summary = source.get("summary") or {}
++    if not isinstance(summary, dict):
++        raise ValueError("frozen FSS summary must be a dictionary")
++    bracket = summary.get("gc_bracket") or []
++    if (not isinstance(bracket, (list, tuple)) or len(bracket) != 3 or not all(_finite(g) for g in bracket)
++            or not 0 < bracket[0] < bracket[1] < bracket[2] <= 4):
++        raise ValueError("frozen source requires three finite strictly increasing bracket couplings")
++    if summary.get("status") != "ok":
++        raise ValueError("frozen FSS summary status must be ok")
++    if not _finite(summary.get("dg")) or summary["dg"] <= 0:
++        raise ValueError("frozen FSS dg must be finite and positive")
++    for key in ("gc_stat", "dg"):
++        if summary.get(key) is not None and (not _finite(summary[key]) or summary[key] < 0):
++            raise ValueError("invalid frozen calibration uncertainty: " + key)
++    raw = []
++    for original in results:
++        run = copy.deepcopy(original)
++        task = (run.get("provenance") or {}).get("task") or {}
++        if task.get("frozen_fss_source") is not None and task["frozen_fss_source"] != source:
++            raise ValueError("result frozen FSS source differs from analysis source")
++        for key in ("n", "g", "branch", "dt", "theta", "propagator"):
++            if key not in run and key in task:
++                run[key] = task[key]
++            elif key in run and key in task and run[key] != task[key]:
++                raise ValueError("result metadata differs from task provenance: " + key)
++        raw.append(run)
++    for key in ("dt", "propagator"):
++        if len(set(r[key] for r in raw if r.get(key) is not None)) > 1:
++            raise ValueError("analyze different " + key + " ensembles separately")
++    points = [_point(run, raw, summary, anisotropy_threshold) for run in raw]
++    seen = set()
++    bracket = summary.get("gc_bracket") or []
++    for p in points:
++        if type(p["n"]) is not int or p["n"] < 2 or p["branch"] not in BRANCHES or not _finite(p["g"]):
++            raise ValueError("each result requires positive N, finite g, and minus/center/plus branch")
++        key = (p["n"],p["branch"])
++        if key in seen:
++            raise ValueError("duplicate (N, branch): %r" % (key,))
++        seen.add(key)
++        if p["g"] != bracket[BRANCHES.index(p["branch"])]:
++            raise ValueError("spectroscopy coupling differs from frozen bracket")
++    points.sort(key=lambda p: (p["n"], BRANCHES.index(p["branch"])))
++    flow, calibration = {}, {}
++    for normalization in ("delta_J2", "free_r"):
++        flow[normalization], calibration[normalization] = {}, {}
++        names = sorted(set(k for p in points for k in p[normalization]))
++        for name in names:
++            rows = [{"n": p["n"], "g": p["g"], "branch": p["branch"], **p[normalization][name]}
++                    for p in points if p[normalization].get(name,{}).get("eligible")]
++            branches = {}
++            for branch in BRANCHES:
++                selected = [p for p in rows if p["branch"] == branch]
++                branches[branch] = {"points": selected, "fit": _wls(selected),
++                                    "adjacent_shifts": [_shift(a,b) for a,b in zip(selected,selected[1:])]}
++            flow[normalization][name] = {"branches": branches, "classification": _classify(branches),
++                                         "coupling_dependence": _g_dependence(rows)}
++            per_n = []
++            for n in sorted(set(p["n"] for p in points)):
++                at_n = {p["branch"]:p for p in rows if p["n"]==n}
++                record = _propagate(*(at_n.get(b) for b in BRANCHES), summary.get("gc_stat"), summary.get("dg"))
++                per_n.append({"n": n, **record})
++            fits = {}
++            for branch in BRANCHES:
++                fit = branches[branch]["fit"]
++                if fit["status"] == "ok":
++                    fits[branch] = {"value": fit["intercept"], "se": fit["intercept_se"],
++                                    "g": branches[branch]["points"][0]["g"]}
++            extrap = _propagate(*(fits.get(b) for b in BRANCHES), summary.get("gc_stat"), summary.get("dg"))
++            supports = {b: [r["n"] for r in branches[b]["points"]] for b in BRANCHES}
++            extrap["branch_size_support"] = supports
++            extrap["common_size_support"] = supports["minus"] == supports["center"] == supports["plus"]
++            calibration[normalization][name] = {"per_n": per_n, "extrapolated": extrap}
++    stress = []
++    for point in points:
++        row = {"n": point["n"], "branch": point["branch"], "g": point["g"], "used_for_tuning": False}
++        candidates = [k for k in ("stress_Tmn_gevp", "stress_Tmn") if _valid(point["gaps"].get(k, {}))]
++        name = next((k for k in candidates if any(point[norm].get(k, {}).get('eligible')
++                    for norm in ('delta_J2', 'free_r'))), candidates[0] if candidates else None)
++        row["channel"] = name
++        for normalization in ("delta_J2","free_r"):
++            estimate = point[normalization].get(name,{})
++            if not _valid(estimate):
++                row[normalization] = {"status":"missing_stress_or_scale", "passed": False}
++                continue
++            diff = estimate["value"]-3.
++            row[normalization] = {"status":"ok" if estimate.get("eligible") else "projection_ineligible",
++                                   **estimate, "delta_minus_3":diff, "z":_z(diff,estimate["se"]),
++                                   "within_2se":abs(diff)<2*estimate["se"],
++                                   "consistent_2sigma":abs(diff)<2*estimate["se"],
++                                   "passed":bool(estimate.get("eligible") and abs(diff)<2*estimate["se"])}
++        stress.append(row)
++    return _json_safe({"schema": 1, "tuning_frozen": True, "ed_used": False,
++            "frozen_fss_source": source, "per_point": points,
++            "free_r_summary": [{"n":p["n"],"branch":p["branch"],"g":p["g"],**p["free_r_summary"]} for p in points],
++            "rg_flow": flow, "calibration_propagation": calibration,
++            "stress_posthoc_check": stress,
++            "limitations": ["No coupling is estimated or adjusted; stress is post-hoc only.",
++                "All gap estimates and effective-mass diagnostics are reused from the existing correlator reduction.",
++                "Missing or invalid gap covariance uses a diagonal working GLS model (including shared-parent terms), then Cauchy upper bounds for reported errors; chi2 has no calibrated significance in that case.",
++                "Errors are first-order, conditional on fixed selected channels and fit weights; nonlinear ratio and selection bias are not included.",
++                "Distinct N and branch ensembles are assumed independent for WLS, adjacent shifts, curvature and derivatives; supplied within-run covariance does not establish this.",
++                "Theta diagnostic flags, including unavailable dual-Theta checks, are retained; no dual-Theta comparison means projection stability is not proven.",
++                "Finite-size fits use intercept+slope/sqrt(N); two sizes give no goodness-of-fit test or control of omitted corrections.",
++                "RG labels use WLS slopes in 1/sqrt(N), with unresolved drift taking precedence over nominal opposite signs; converged means unresolved drift only.",
++                "Calibration bracket sensitivity is systematic and is kept separate from calibration statistical uncertainty; derivative uncertainty is not folded into first-order totals."]})
++
+--- /dev/null
++++ b/cluster/epyc9755_bracket_spec.sbatch
+@@ -0,0 +1,35 @@
++#!/bin/bash
++#SBATCH --partition=normal
++#SBATCH --constraint=epyc9755
++#SBATCH --nodes=1
++#SBATCH --ntasks=1
++#SBATCH --cpus-per-task=256
++#SBATCH --threads-per-core=1
++#SBATCH --hint=nomultithread
++#SBATCH --mem=240G
++#SBATCH --time=12:00:00
++#SBATCH --output=bracket_spec_%j_%x.out
++#SBATCH --error=bracket_spec_%j_%x.err
++set -euo pipefail
++export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
++export VECLIB_MAXIMUM_THREADS=1 MPLBACKEND=Agg
++cd "${PQMC_WORKDIR:-${SLURM_SUBMIT_DIR:?}}"
++PYTHON="${PQMC_PYTHON:-/nfs/work/researcher/dqcp_dmrg/venv_block2/bin/python}"
++# Preserve explicit plan workers (part of the sampling fingerprint). Supply the
++# allocation-sized default only when the caller has not specified workers.
++worker_args=(--workers "${SLURM_CPUS_PER_TASK:-256}")
++for arg in "$@"; do
++    case "$arg" in --workers|--workers=*) worker_args=(); break ;; esac
++done
++if [[ -n "${SLURM_JOB_ID:-}" ]]; then
++    {
++        echo "=== SLURM BRACKET SPECTROSCOPY JOB ==="
++        echo "JOB_ID=${SLURM_JOB_ID} NAME=${SLURM_JOB_NAME:-none} NODE=$(hostname) CPUS=${SLURM_CPUS_PER_TASK:-unset}"
++        echo "WORKDIR=$(pwd) START_TIME=$(date -Is)"
++        echo "ARGS=${worker_args[*]} $*"
++    } >&2
++fi
++"${PYTHON}" -u cluster/run_cpp_bracket_spectroscopy.py "${worker_args[@]}" "$@"
++if [[ -n "${SLURM_JOB_ID:-}" ]]; then
++    echo "END_TIME=$(date -Is)" >&2
++fi
+--- /dev/null
++++ b/cluster/analyze_bracket_spec.sbatch
+@@ -0,0 +1,27 @@
++#!/bin/bash
++#SBATCH --job-name=dqcp_bracket_analyze
++#SBATCH --partition=normal
++#SBATCH --nodes=1
++#SBATCH --ntasks=1
++#SBATCH --cpus-per-task=4
++#SBATCH --mem=32G
++#SBATCH --time=02:00:00
++#SBATCH --output=bracket_analyze_%j_%x.out
++#SBATCH --error=bracket_analyze_%j_%x.err
++set -euo pipefail
++export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
++export VECLIB_MAXIMUM_THREADS=1 MPLBACKEND=Agg
++cd "${PQMC_WORKDIR:-${SLURM_SUBMIT_DIR:?}}"
++PYTHON="${PQMC_PYTHON:-/nfs/work/researcher/dqcp_dmrg/venv_block2/bin/python}"
++# Never override --workers here: --workers is part of each task's sampling
++# fingerprint and must match the production jobs verbatim.
++if [[ -n "${SLURM_JOB_ID:-}" ]]; then
++    {
++echo "=== SLURM BRACKET ANALYSIS JOB ==="
++echo "JOB_ID=${SLURM_JOB_ID:-none} NAME=${SLURM_JOB_NAME:-none} NODE=$(hostname) CPUS=${SLURM_CPUS_PER_TASK:-unset}"
++echo "WORKDIR=$(pwd) START_TIME=$(date -Is)"
++echo "ARGS=$*"
++    } >&2
++fi
++"${PYTHON}" -u cluster/run_cpp_bracket_spectroscopy.py "$@"
++if [[ -n "${SLURM_JOB_ID:-}" ]]; then echo "END_TIME=$(date -Is)" >&2; fi
+--- /dev/null
++++ b/cluster/submit_bracket_spec_epyc9755.sh
+@@ -0,0 +1,119 @@
++#!/bin/bash
++set -euo pipefail
++WORKDIR="$(cd "$(dirname "$0")/.." && pwd)"
++cd "${WORKDIR}"
++PYTHON="${PQMC_PYTHON:-/nfs/work/researcher/dqcp_dmrg/venv_block2/bin/python}"
++FROZEN="${PQMC_FROZEN_FSS:-${PQMC_BRACKET_FROZEN_FSS:-}}"
++EXTRA=()
++OUT_OVERRIDE=""
++while [[ $# -gt 0 ]]; do
++    case "$1" in
++        --frozen-fss|--out-dir)
++            [[ $# -ge 2 ]] || { echo "ERROR: $1 needs a path" >&2; exit 1; }
++            if [[ "$1" == --frozen-fss ]]; then FROZEN="$2"; else OUT_OVERRIDE="$2"; fi
++            shift 2 ;;
++        --frozen-fss=*) FROZEN="${1#*=}"; shift ;;
++        --out-dir=*) OUT_OVERRIDE="${1#*=}"; shift ;;
++        *) EXTRA+=("$1"); shift ;;
++    esac
++done
++set -- "${EXTRA[@]}"
++if [[ -z "${FROZEN}" || ! -f "${FROZEN}" ]]; then
++    echo 'ERROR: supply --frozen-fss FILE or PQMC_FROZEN_FSS' >&2; exit 1
++fi
++if [[ ! -f cpp_cpu/libdqcp_cpu.so ]]; then
++    echo 'ERROR: missing cpp_cpu/libdqcp_cpu.so; build on target architecture first' >&2; exit 1
++fi
++# Explicit extra CLI arguments are replayed in both production and analysis.
++# Manual coupling flags are forbidden in this production submitter.
++for arg in "$@"; do
++    case "$arg" in --couplings|--couplings=*|--allow-manual-couplings|--local-test-reason|--local-test-reason=*|--ed-reference|--ed-reference=*|--frozen-spec|--frozen-spec=*|--frozen-spectroscopy|--frozen-spectroscopy=*|--analyze|--merge-shards|--list-tasks|--write-plan|--write-plan=*|--shard-index|--shard-index=*)
++        echo 'ERROR: submitter requires a frozen FSS report' >&2; exit 1;;
++    esac
++done
++SUITE="${PQMC_BRACKET_SUITE:-bracket_onebody}"
++OUT="${OUT_OVERRIDE:-${PQMC_BRACKET_OUT:-${WORKDIR}/campaigns/bracket_spectroscopy}}"
++WORKERS="${PQMC_BRACKET_WORKERS:-256}"
++CHAINS="${PQMC_BRACKET_CHAINS:-256}"
++MEM="${PQMC_BRACKET_MEM:-240G}"
++TIME_LIMIT="${PQMC_BRACKET_TIME:-12:00:00}"
++DRY_RUN="${DRY_RUN:-0}"
++[[ "${DRY_RUN}" == 0 || "${DRY_RUN}" == 1 ]] || { echo 'ERROR: DRY_RUN must be 0 or 1' >&2; exit 1; }
++mkdir -p "${OUT}/logs"
++COMMON=(--suite "${SUITE}" --frozen-fss "${FROZEN}" --out-dir "${OUT}"
++    --workers "${WORKERS}" --chains "${CHAINS}"
++    --warmup "${PQMC_BRACKET_WARMUP:-250}" --sweeps "${PQMC_BRACKET_SWEEPS:-800}"
++    --batch-sweeps "${PQMC_BRACKET_BATCH_SWEEPS:-50}"
++    --c-theta "${PQMC_BRACKET_C_THETA:-2.6}" --dt "${PQMC_BRACKET_DT:-0.04}"
++    --shard-count 1 "$@")
++"${PYTHON}" cluster/run_cpp_bracket_spectroscopy.py "${COMMON[@]}" --write-plan "${OUT}/campaign_plan.json"
++# Use the exact plan argv, including optional shard selectors. Sort longest jobs
++# first using descending N. No shell evaluation of task IDs or generated argv.
++"${PYTHON}" - "${OUT}/campaign_plan.json" "${DRY_RUN}" "${WORKDIR}" "${PYTHON}" "${WORKERS}" "${MEM}" "${TIME_LIMIT}" <<'PY'
++from __future__ import annotations
++
++from pathlib import Path
++import datetime
++import json
++import os
++import shlex
++import subprocess
++import sys
++import tempfile
++
++plan_path, dry, workdir, python, workers, mem, time_limit = sys.argv[1:]
++plan = json.loads(Path(plan_path).read_text())
++out = Path(plan_path).parent
++rows = {row['task']['task_id']: row for row in plan['sampled_table']}
++commands = plan['production_commands']
++commands.sort(key=lambda c: (-rows[c[c.index('--only-task')+1]]['task']['n'], c[c.index('--only-task')+1]))
++jobs, rendered, job_ids = [], ['#!/bin/bash', 'set -euo pipefail'], []
++env = dict(os.environ, PQMC_WORKDIR=workdir, PQMC_PYTHON=python)
++
++def submit(cmd, fake):
++    rendered.append(shlex.join(cmd))
++    print(shlex.join(cmd), flush=True)
++    if dry == '1':
++        return fake
++    result = subprocess.run(cmd, env=env, check=True, text=True, capture_output=True)
++    if result.stderr:
++        print(result.stderr, file=sys.stderr, end='')
++    jid = result.stdout.strip().split(';', 1)[0]
++    if not jid.isdigit():
++        raise RuntimeError('unexpected sbatch output: ' + result.stdout)
++    return jid
++
++for index, command in enumerate(commands):
++    tid = command[command.index('--only-task')+1]
++    # workers is a fingerprinted production parameter, not the analysis allocation.
++    count = rows[tid]['task']['workers']
++    cmd = ['sbatch', '--parsable', '--cpus-per-task='+str(count), '--mem='+mem,
++           '--time='+time_limit, '--job-name=spec_'+tid,
++           '--output='+str(out/'logs/%j_%x.out'), '--error='+str(out/'logs/%j_%x.err'), *command[1:]]
++    jid = submit(cmd, 'DRY_'+str(index))
++    job_ids.append(jid)
++    jobs.append({'task_id': tid, 'job_id': jid, 'command': cmd,
++                 'fingerprint': rows[tid]['fingerprint']})
++    # Preserve partial submission evidence even if a later scheduler call fails.
++    (out/'submission_partial.json').write_text(json.dumps({'production_jobs': jobs}, indent=2)+'\n')
++if not jobs:
++    raise RuntimeError('empty production plan')
++dependency = 'afterok:'+':'.join(job_ids)
++analysis = plan['analysis_command']
++analysis_cmd = ['sbatch', '--parsable', '--dependency='+dependency,
++                '--output='+str(out/'logs/%j_analyze.out'), '--error='+str(out/'logs/%j_analyze.err'), *analysis[2:]]
++aid = submit(analysis_cmd, 'DRY_ANALYZE')
++receipt = {'campaign': 'bracket_spectroscopy', 'dry_run': dry == '1',
++           'submitted_at': datetime.datetime.now().astimezone().isoformat(),
++           'frozen_fss_source': plan['frozen_fss_source'], 'production_job_count': len(jobs),
++           'production_jobs': jobs, 'analysis_job': {'job_id': aid, 'dependency': dependency,
++           'dependency_count': len(jobs), 'command': analysis_cmd}}
++def atomic(path, data):
++    with tempfile.NamedTemporaryFile('w', dir=out, delete=False, encoding='utf-8') as f:
++        f.write(data); temporary = f.name
++    os.replace(temporary, path)
++atomic(out/'submission_commands.sh', '\n'.join(rendered)+'\n')
++atomic(out/'submission_receipt.json', json.dumps(receipt, indent=2)+'\n')
++print('ANALYZE_JOB='+aid+' dependency='+dependency)
++print('RECEIPT='+str(out/'submission_receipt.json'))
++PY
+--- /dev/null
++++ b/cluster/test_bracket_spectroscopy.py
+@@ -0,0 +1,156 @@
++"""Item 1b aggregate acceptance suite; native tests run on Linux with the ABI.
++
++Run this module to include the focused runner and analyzer tests as well.
++Windows exercises the numerical analysis and Python integration; it explicitly
++skips native ELF execution rather than substituting a mock for a C++ sweep.
++"""
++from __future__ import annotations
++
++import hashlib
++import inspect
++import json
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++
++import numpy as np
++
++from cpp_cpu import operators as op
++from cluster import run_cpp_high_rank_spectrum as hr
++
++
++class BracketIntegrationTests(unittest.TestCase):
++    def test_legacy_presets_unchanged_and_tower_plan(self):
++        # Recorded before Item 1b: function bodies, ordering and normalization
++        # of all four existing presets must remain byte-for-byte unchanged.
++        hashes = {
++            'standard_operators': '81e3760bc74f030d3f160097d5f56c7f5d19a3c960970516cb895ff3610fe51e',
++            'higher_order_operators': 'a0b99b045764f640efdaba3cb2b5e36a534e65afab496dd2b76c62401e97d31f',
++            'extended_high_rank_operators': 'ec0f702bc6920e271f0833ff18229f8f45382a2ffb4974bb9b659d7bb375f628',
++            'calibration_operators': '311c2da67e4afe0afa0d1dd4f223fadfa6faa146b8f377bd159e2678f184b8ec',
++        }
++        for name, expected in hashes.items():
++            self.assertEqual(hashlib.sha256(inspect.getsource(getattr(op, name)).encode()).hexdigest(), expected)
++        names = ('phi_perp', 'phi_para', 'dphi', 'dphi_para', 'ddphi', 'current_J',
++                 'dJ', 'tensor_T', 'dT', 't3', 'dt3', 't4', 'dt4')
++        from cpp_cpu.wrapper import CompiledPlan
++        for n in (1, 2, 3, 4, 5, 12, 24, 48):
++            for avg in (True, False):
++                towers = op.onebody_tower_operators(n, avg_spatial=avg)
++                self.assertTrue(all(not isinstance(x, (op.PairSingletBlock, op.PairStress, op.PairStressGEVP)) for x in towers))
++                available = {x.name: x for x in op.higher_order_operators(n, avg_spatial=avg)
++                             if getattr(x, 'L', 0) < n and getattr(x, 'rank', 1) <= n}
++                self.assertEqual(towers, [available[k] for k in names if k in available])
++                self.assertEqual(CompiledPlan(n, towers, avg).width, len(towers))
++                if n >= 5:
++                    self.assertEqual(tuple(x.name for x in towers), names)
++            resolved, payload = hr.resolve_operators(n, 'onebody_towers', [])
++            self.assertEqual(resolved, tuple(op.onebody_tower_operators(n)))
++            self.assertEqual(payload, [op.operator_spec(x) for x in resolved])
++        for invalid in (0, True, 3.5):
++            with self.assertRaises(ValueError):
++                op.onebody_tower_operators(invalid)
++
++    def test_exact_fss_anisotropy_matches_legacy(self):
++        from so5_sphere_qmc.angular import summarize_fss, summarize_multipoles
++        from so5_sphere_qmc.parallel import _fss_projection_diagnostics
++        rng = np.random.default_rng(128)
++        samples = rng.uniform(.7, 1.3, (5, 7, 13))  # Lmax=3
++        weights = rng.uniform(.2, 1.1, (5, 7))
++        fss = summarize_fss(samples, lmax=3, weights=weights)
++        diag = _fss_projection_diagnostics(fss)
++        mp = summarize_multipoles(samples[..., [0, 1, 2, 4, 5, 6]], weights=weights)
++        for key in diag:
++            self.assertEqual(diag[key], mp[key])
++        # Ignore rounded display columns; authoritative dyadic terms determine
++        # both the pooled estimate and every leave-one-chain replicate.
++        fss['s_para'] = [float('nan')]*4
++        fss['fss_chain_means']['s_para'] = [[float('nan')]*4]*7
++        self.assertEqual(diag, _fss_projection_diagnostics(fss))
++
++    def test_python_combined_midpoint_and_unequal_time(self):
++        from so5_sphere_qmc.parallel import run_parallel
++        result = run_parallel(n=2, g=.95, theta=.32, slices=8, warmup=1, sweeps=2,
++            chains=2, seed=921, step=.2, workers=1, engine='python', backend='banded',
++            method='pcn', propagator='strang4', fss_lmax=1, multipoles=False,
++            correlator_tau_steps=[0, 1, 2], n_anchors=2,
++            min_buffer=1, bridge_weight=.25, monitor_interval=.01)
++        self.assertIn('so5_rel_anisotropy', result['fss'])
++        self.assertIn('current_J', result['correlators']['channels'])
++        self.assertEqual(result['correlators']['n_anchors'], 2)
++        self.assertNotIn('multipoles', result)
++
++
++@unittest.skipUnless(sys.platform.startswith('linux'), 'native C++ ELF library requires Linux/WSL')
++class NativeBracketIntegrationTests(unittest.TestCase):
++    def test_native_both_presets_checkpoint_and_merge(self):
++        from so5_sphere_qmc.parallel import run_parallel, merge_shard_files
++        for preset in ('onebody_towers', 'calibration'):
++            specs, _ = hr.resolve_operators(4, preset, [])
++            args = dict(n=4, g=.95, theta=.32, slices=8, warmup=1, chains=2,
++                seed=901, step=.2, workers=1, engine='cpp', backend='banded', method='pcn',
++                propagator='strang4', fss_lmax=3, multipoles=False, angular=False,
++                correlator_tau_steps=[0, 1, 2], n_anchors=2, anchor_grid_step=1,
++                min_buffer=1, bridge_weight=.25, bridge_theta0=.9,
++                auto_tune_step=True, batch_sweeps=2, monitor_interval=.01, operators=specs)
++            with tempfile.TemporaryDirectory() as tmp:
++                root = Path(tmp)
++                run_parallel(**args, sweeps=2, checkpoint_dir=root/'checkpoint')
++                resumed = run_parallel(**args, sweeps=4, checkpoint_dir=root/'checkpoint',
++                                       resume=True, shard_export_path=root/'a.gz')
++                direct = run_parallel(**args, sweeps=4)
++                self.assertEqual(resumed['fss_chain_means'], direct['fss_chain_means'])
++                self.assertEqual(resumed['fss'], direct['fss'])
++                for name in (x.name for x in specs):
++                    # Block summaries may expose a GEVP suffix as well.
++                    self.assertIn(name, direct['correlators']['channels'])
++                    np.testing.assert_array_equal(resumed['correlators']['channels'][name]['C'],
++                                                  direct['correlators']['channels'][name]['C'])
++                other = run_parallel(**dict(args, seed=902), sweeps=4, shard_export_path=root/'b.gz')
++                merged = merge_shard_files([root/'a.gz', root/'b.gz'], operators=specs)
++                reversed_merge = merge_shard_files([root/'b.gz', root/'a.gz'], operators=specs)
++                self.assertEqual(merged['chains'], 4)
++                self.assertEqual(merged['fss_lmax'], 3)
++                self.assertEqual(merged['propagator'], 'strang4')
++                self.assertEqual(merged['fss']['so5_rel_anisotropy'], reversed_merge['fss']['so5_rel_anisotropy'])
++                for field in ('s_para', 's_perp', 's_curr'):
++                    values = resumed['fss_chain_means'][field]+other['fss_chain_means'][field]
++                    weights = resumed['fss_chain_means']['weights']+other['fss_chain_means']['weights']
++                    np.testing.assert_allclose(merged['fss'][field], np.average(values, axis=0, weights=weights), atol=2e-14)
++                for name in (x.name for x in specs):
++                    np.testing.assert_allclose(merged['correlators']['channels'][name]['C'],
++                                              reversed_merge['correlators']['channels'][name]['C'], atol=2e-13)
++
++    def test_native_smoke_campaign_analyze_and_shards(self):
++        from cluster import run_cpp_bracket_spectroscopy as runner
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp)
++            common = ['--suite', 'bracket_smoke', '--couplings', '.9', '1.', '1.1',
++                      '--allow-manual-couplings', '--workers', '1', '--chains', '4',
++                      '--sweeps', '2', '--warmup', '1', '--batch-sweeps', '1']
++            direct_args = common+['--out-dir', str(root/'direct')]
++            self.assertEqual(runner.main(direct_args), 0)
++            self.assertEqual(runner.main(direct_args+['--analyze']), 0)
++            reports = list((root/'direct').glob('bracket_spectroscopy_frozen_*.json'))
++            self.assertEqual(len(reports), 1)
++            report = json.loads(reports[0].read_text())
++            self.assertTrue(report['tuning_frozen'])
++            self.assertIs(report['ed_used'], False)
++            self.assertEqual(len(report['per_point']), 6)
++            shard_args = common+['--out-dir', str(root/'sharded'), '--only-n', '4',
++                                 '--only-branch', 'center', '--shard-count', '2']
++            for i in range(2):
++                self.assertEqual(runner.main(shard_args+['--shard-index', str(i)]), 0)
++            self.assertEqual(runner.main(shard_args+['--merge-shards']), 0)
++            self.assertEqual(runner.main(shard_args+['--analyze']), 0)
++
++
++def load_tests(loader, standard_tests, pattern):
++    standard_tests.addTests(loader.loadTestsFromName('cluster.test_bracket_analysis'))
++    standard_tests.addTests(loader.loadTestsFromName('cluster.test_bracket_runner'))
++    return standard_tests
++
++
++if __name__ == '__main__':
++    unittest.main()
+--- /dev/null
++++ b/cluster/test_bracket_analysis.py
+@@ -0,0 +1,233 @@
++﻿"""Deterministic frozen-bracket tests; no external data or cluster access."""
++from __future__ import annotations
++
++import copy
++import json
++import math
++import unittest
++
++import numpy as np
++
++from cluster import bracket_spectroscopy_analysis as a
++
++
++SOURCE = {"path": "frozen.json", "sha256": "synthetic", "tuning_frozen": True, "ed_used": False, "summary": {
++    "status": "ok", "gc_bracket": [.9, 1., 1.1], "gc_stat": .02, "dg": .1}}
++
++
++def run(n=16, branch="center", alpha_eff=1.2, covariance=True, phi=.6):
++    values = {"current_J": 2., "phi_perp": phi, "phi_para": phi,
++              "tensor_T": 1.5, "t3": 2., "t4": 2.5,
++              "stress_Tmn": 3., "stress_Tmn_gevp": 3.6,
++              "singlet_S": 1.7}
++    for high, low, level in a.PAIRS:
++        values[high] = values[low] + level*alpha_eff
++    channels = {k: {"gap": v, "gap_se": .001, "taus": [0., .8],
++                    "fit_window_taus": [.1,.3], "eff_taus": [.1,.2,.3],
++                    "eff_gap": [v,v,v], "eff_gap_se": [.0001]*3,
++                    "window_min_exterior_buffer_tau": 8.}
++                for k,v in values.items()}
++    corr = {"channels": channels, "taus": [0.,.8], "self_calibrated": {
++        "alpha_qmc": 1., "alpha_qmc_se": .0005,
++        "dimensions": {k: {"Delta":v, "Delta_se":.001} for k,v in values.items()}}}
++    if covariance:
++        labels = sorted(values)
++        cov = np.full((len(labels),len(labels)),.3e-6)
++        np.fill_diagonal(cov,1e-6)
++        corr["gap_covariance"] = {"channels":labels,"matrix":cov.tolist()}
++    return {"n":n,"branch":branch,"g":SOURCE["summary"]["gc_bracket"][a.BRANCHES.index(branch)],
++            "dt":.05,"theta":20.,"fss":{"so5_rel_anisotropy":.001},"correlators":corr}
++
++
++class AnalysisTests(unittest.TestCase):
++    def test_free_scale_not_forced_to_current_and_exact_identity(self):
++        report = a.analyze_spectroscopy([run()], SOURCE)
++        point = report["per_point"][0]
++        fit = point["free_r_summary"]
++        self.assertEqual(fit["status"],"ok")
++        self.assertAlmostEqual(fit["alpha_eff"],1.2)
++        self.assertAlmostEqual(fit["r"],1.2)
++        self.assertAlmostEqual(point["free_r"]["current_J"]["value"],2/1.2)
++        self.assertEqual(point["delta_J2"]["current_J"]["value"],2.)
++        self.assertEqual(point["delta_J2"]["current_J"]["se"],0.)
++        self.assertEqual(fit["dof"],5)
++        self.assertLess(fit["chi2"],1e-20)
++        self.assertEqual(len(fit["pairs"]),6)
++        self.assertEqual(fit["pairs"][2]["parent"],"current_J")
++
++    def test_measured_ratio_covariance_and_shared_parent(self):
++        r = run()
++        point = a.analyze_spectroscopy([r], SOURCE)["per_point"][0]
++        # Delta_phi=2 E_phi/E_J, derivatives (1,-.3).
++        expected = math.sqrt(1e-6 + .09e-6 - .6*.3e-6)
++        self.assertAlmostEqual(point["delta_J2"]["phi_perp"]["se"], expected)
++        fit = point["free_r_summary"]
++        self.assertAlmostEqual(fit["spacing_covariance_for_fit"][0][1], .35e-6)
++        self.assertIsNotNone(fit["alpha_eff_alpha_J_covariance"])
++        # Check the complete r gradient including its covariance with E_J.
++        names = r["correlators"]["gap_covariance"]["channels"]
++        cov = np.asarray(r["correlators"]["gap_covariance"]["matrix"])
++        grad = np.zeros(len(names))
++        for pair in fit["pairs"]:
++            grad[names.index(pair["descendant"])] += pair["weight"]/pair["level"]
++            grad[names.index(pair["parent"])] -= pair["weight"]/pair["level"]
++        grad[names.index("current_J")] -= .6
++        self.assertAlmostEqual(fit["r_se"], math.sqrt(grad@cov@grad))
++
++    def test_covariance_free_error_is_upper_bound(self):
++        r = run(covariance=False)
++        point = a.analyze_spectroscopy([r],SOURCE)["per_point"][0]
++        self.assertAlmostEqual(point["delta_J2"]["phi_perp"]["se"],.0013)
++        self.assertEqual(point["delta_J2"]["current_J"]["se"],0.)
++        fit = point["free_r_summary"]
++        self.assertEqual(fit["fit_covariance"],"diagonal_gap_fallback_with_shared_parent_terms")
++        self.assertAlmostEqual(fit["spacing_covariance_for_fit"][0][1],.5e-6)
++        self.assertGreaterEqual(fit["alpha_eff_se"],fit["fit_se_diagonal_or_measured"])
++
++    def test_invalid_covariance_rejected(self):
++        r = run()
++        r["correlators"]["gap_covariance"]["matrix"][0][1]=1.
++        point = a.analyze_spectroscopy([r],SOURCE)["per_point"][0]
++        self.assertEqual(point["gap_covariance_status"],"invalid_or_incomplete")
++        self.assertEqual(point["delta_J2"]["phi_perp"]["uncertainty"],"covariance_free_upper_bound")
++
++    def test_midpoint_gate_missing_boundary_and_failure(self):
++        for value in (None,.01,.015,-.01):
++            r=run();r["fss"]["so5_rel_anisotropy"]=value
++            p=a.analyze_spectroscopy([r],SOURCE)["per_point"][0]
++            self.assertFalse(p["midpoint_anisotropy_gate"]["passed"])
++            self.assertFalse(p["delta_J2"]["phi_perp"]["eligible"])
++            self.assertEqual(p["free_r_summary"]["status"],"insufficient_eligible_descendants")
++        r=run();r.pop("fss")
++        self.assertEqual(a.analyze_spectroscopy([r],SOURCE)["per_point"][0]["midpoint_anisotropy_gate"]["status"],"missing_midpoint_fss_anisotropy")
++
++    def test_projection_tail_missing_fails_closed(self):
++        r=run();r["correlators"]["channels"]["phi_perp"].pop("eff_gap")
++        p=a.analyze_spectroscopy([r],SOURCE)["per_point"][0]
++        self.assertFalse(p["delta_J2"]["phi_perp"]["eligible"])
++        self.assertFalse(p["projection_diagnostics"]["phi_perp"]["eligible"])
++        self.assertEqual(len(p["free_r_summary"].get("pairs",[])),0)  # required base channel gate
++
++    def test_three_flow_regimes_for_both_normalizations(self):
++        for kind, slopes in (("bracketed_fan_out",(-.5,0.,.5)),("same_direction_drift",(.3,.4,.5)),("converged_within_errors",(0.,0.,0.))):
++            rows=[run(n,b,phi=.8+slopes[i]/math.sqrt(n)) for n in (16,36,64) for i,b in enumerate(a.BRANCHES)]
++            report=a.analyze_spectroscopy(rows,SOURCE)
++            for norm in ("delta_J2","free_r"):
++                flow=report["rg_flow"][norm]["phi_perp"]
++                self.assertEqual(flow["classification"]["classification"],kind)
++                self.assertFalse(flow["classification"]["ambiguous"])
++                self.assertEqual(len(flow["branches"]["center"]["adjacent_shifts"]),2)
++                self.assertAlmostEqual(flow["branches"]["center"]["fit"]["intercept"],.8/(1 if norm=="delta_J2" else 1.2))
++
++    def test_ambiguous_and_insufficient_flow(self):
++        rows=[run(n,b,phi=.8+(0.,0.,.5)[i]/math.sqrt(n)) for n in (16,36) for i,b in enumerate(a.BRANCHES)]
++        flow=a.analyze_spectroscopy(rows,SOURCE)["rg_flow"]["delta_J2"]["phi_perp"]
++        self.assertTrue(flow["classification"]["ambiguous"])
++        self.assertEqual(flow["classification"]["classification"],"insufficient_data")
++        single=a.analyze_spectroscopy([run()],SOURCE)["rg_flow"]["delta_J2"]["phi_perp"]
++        self.assertEqual(single["branches"]["center"]["fit"]["status"],"insufficient_sizes")
++
++    def test_calibration_propagation_at_sizes_and_infinity(self):
++        rows=[run(n,b,phi=.7+2*(SOURCE["summary"]["gc_bracket"][i]-1)+.1/math.sqrt(n)) for n in (16,36,64) for i,b in enumerate(a.BRANCHES)]
++        report=a.analyze_spectroscopy(rows,SOURCE)
++        prop=report["calibration_propagation"]["delta_J2"]["phi_perp"]
++        for row in prop["per_n"]+[prop["extrapolated"]]:
++            self.assertAlmostEqual(row["derivative"],2.)
++            self.assertAlmostEqual(row["cal_stat"],.04)
++            self.assertAlmostEqual(row["cal_bracket"],.2)
++            self.assertAlmostEqual(row["total_with_cal_stat"],math.hypot(row["statistical_se"],.04))
++            self.assertAlmostEqual(row["curvature"],0.,places=10)
++            self.assertIsNotNone(row["curvature_se"])
++        self.assertTrue(prop["extrapolated"]["common_size_support"])
++
++    def test_nonuniform_curvature(self):
++        rows=[{"n":16,"branch":b,"g":g,"value":g*g,"se":.001} for b,g in zip(a.BRANCHES,(.8,1.,1.3))]
++        row=a._g_dependence(rows)[0]
++        self.assertAlmostEqual(row["curvature"],2.)
++        self.assertTrue(row["monotone"])
++        self.assertTrue(row["monotonicity_resolved"])
++
++    def test_stress_is_posthoc_and_preferred(self):
++        r=run()
++        report=a.analyze_spectroscopy([r],SOURCE)
++        stress=report["stress_posthoc_check"][0]
++        self.assertEqual(stress["channel"],"stress_Tmn_gevp")
++        self.assertFalse(stress["used_for_tuning"])
++        self.assertTrue(stress["free_r"]["passed"])
++        self.assertFalse(stress["delta_J2"]["passed"])
++        before=report["per_point"][0]["free_r_summary"]["alpha_eff"]
++        r["correlators"]["channels"]["stress_Tmn_gevp"]["gap"]=100.
++        after=a.analyze_spectroscopy([r],SOURCE)["per_point"][0]["free_r_summary"]["alpha_eff"]
++        self.assertEqual(before,after)
++        r["correlators"]["channels"].pop("stress_Tmn_gevp")
++        self.assertEqual(a.analyze_spectroscopy([r],SOURCE)["stress_posthoc_check"][0]["channel"],"stress_Tmn")
++
++    def test_stress_falls_back_when_preferred_tail_invalid(self):
++        r=run()
++        r['correlators']['channels']['stress_Tmn_gevp'].pop('eff_gap')
++        check=a.analyze_spectroscopy([r], SOURCE)['stress_posthoc_check'][0]
++        self.assertEqual(check['channel'], 'stress_Tmn')
++        self.assertTrue(check['delta_J2']['consistent_2sigma'])
++
++    def test_invalid_source_uncertainty_and_point_size(self):
++        for key,value in (('dg',0.), ('dg',None), ('status',None), ('gc_bracket',[-.1,1.,1.1])):
++            source=copy.deepcopy(SOURCE);source['summary'][key]=value
++            with self.assertRaises(ValueError):a.analyze_spectroscopy([run()],source)
++        for n in (True,1,2.5):
++            r=run();r['n']=n
++            with self.assertRaises(ValueError):a.analyze_spectroscopy([r],SOURCE)
++
++    def test_strict_stress_boundary_does_not_accept_zero_equals_zero(self):
++        r=run(alpha_eff=1.)
++        r["correlators"]["channels"].pop("stress_Tmn_gevp")
++        labels=sorted(r["correlators"]["channels"])
++        errors=[]
++        for name in labels:
++            error=0. if name in ("current_J","stress_Tmn") else .001
++            r["correlators"]["channels"][name]["gap_se"]=error
++            errors.append(error)
++        r["correlators"]["gap_covariance"]={"channels":labels,"matrix":np.diag(np.square(errors)).tolist()}
++        check=a.analyze_spectroscopy([r],SOURCE)["stress_posthoc_check"][0]["delta_J2"]
++        self.assertEqual(check["delta_minus_3"],0.)
++        self.assertEqual(check["se"],0.)
++        self.assertFalse(check["consistent_2sigma"])
++
++    def test_frozen_source_and_json_and_duplicate_guard(self):
++        rows=[run()];source=copy.deepcopy(SOURCE)
++        original=copy.deepcopy(rows)
++        report=a.analyze_spectroscopy(rows,source)
++        self.assertEqual(rows,original)
++        self.assertEqual(source,SOURCE)
++        self.assertTrue(report["tuning_frozen"])
++        self.assertFalse(report["ed_used"])
++        json.dumps(report,allow_nan=False)
++        with self.assertRaises(ValueError):a.analyze_spectroscopy(rows+rows,source)
++        rows[0]["g"]=1.03
++        with self.assertRaises(ValueError):a.analyze_spectroscopy(rows,source)
++
++    def test_source_metadata_and_provenance_guards(self):
++        for key,value in (("tuning_frozen",False),("ed_used",True)):
++            source=copy.deepcopy(SOURCE);source[key]=value
++            with self.assertRaises(ValueError):a.analyze_spectroscopy([run()],source)
++        source=copy.deepcopy(SOURCE);source["summary"]["gc_bracket"]=[]
++        with self.assertRaises(ValueError):a.analyze_spectroscopy([run()],source)
++        r=run();task={key:r.pop(key) for key in ("n","g","branch","dt","theta")}
++        r["provenance"]={"task":task}
++        p=a.analyze_spectroscopy([r],SOURCE)["per_point"][0]
++        self.assertEqual(p["branch"],"center")
++        self.assertEqual(p["n"],16)
++        r["g"]=1.001
++        with self.assertRaises(ValueError):a.analyze_spectroscopy([r],SOURCE)
++        rows=[run(16),run(36)];rows[1]["dt"]=.025
++        with self.assertRaises(ValueError):a.analyze_spectroscopy(rows,SOURCE)
++
++    def test_nonfinite_channel_fails_closed_json_safe(self):
++        r=run();r["correlators"]["channels"]["singlet_S"]["gap"]=float("nan")
++        result=a.analyze_spectroscopy([r],SOURCE)
++        self.assertFalse(result["per_point"][0]["gaps"]["singlet_S"]["eligible"])
++        json.dumps(result,allow_nan=False)
++
++
++if __name__ == "__main__":
++    unittest.main()
++
+--- /dev/null
++++ b/cluster/test_bracket_runner.py
+@@ -0,0 +1,260 @@
++"""Runner contract tests: synthetic files and mocked scheduler only."""
++from __future__ import annotations
++import contextlib
++import copy
++import io
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest.mock import patch
++
++from cluster import run_cpp_bracket_spectroscopy as runner
++from cluster import run_cpp_high_rank_spectrum as hr
++from so5_sphere_qmc.correlators import build_time_pairs
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def frozen_fixture():
++    return {"tuning_frozen": True, "ed_used": False,
++            "summary": {"status": "ok", "gc": 1., "gc_bracket": [.9, 1., 1.1], "dg": .1, "gc_stat": .02}}
++
++
++class FrozenSourceTests(unittest.TestCase):
++    def test_strict_frozen_gate_and_digest(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp)/"frozen.json"
++            report = frozen_fixture()
++            path.write_text(json.dumps(report))
++            source = runner.load_frozen_fss(path)
++            self.assertEqual(source["sha256"], hr.file_digest(path))
++            self.assertEqual(source["summary"], report["summary"])
++            for field, value in (("tuning_frozen", 1), ("tuning_frozen", False), ("ed_used", 0), ("ed_used", True)):
++                bad = copy.deepcopy(report); bad[field] = value
++                path.write_text(json.dumps(bad))
++                with self.assertRaises(ValueError): runner.load_frozen_fss(path)
++            for field, value in (("status", "failed"), ("dg", 0), ("dg", float("inf")),
++                                 ("gc_bracket", [1, 1, 2]), ("gc_bracket", [0, 1, 2]),
++                                 ("gc_bracket", [1, 2, 5]), ("gc_bracket", [1, float("nan"), 2])):
++                bad = copy.deepcopy(report); bad["summary"][field] = value
++                path.write_text(json.dumps(bad))
++                with self.assertRaises(ValueError): runner.load_frozen_fss(path)
++
++    def test_manual_requires_explicit_local_intent(self):
++        with self.assertRaises(ValueError): runner.resolve_source(couplings=[.9,1,1.1])
++        with self.assertRaises(ValueError): runner.resolve_source(couplings=[.9,1,1.1], allow_manual_couplings=True)
++        source = runner.resolve_source(couplings=[.9,1,1.1], allow_manual_couplings=True, suite="bracket_smoke")
++        self.assertTrue(source["manual_local_test"])
++        source = runner.resolve_source(couplings=[.9,1,1.1], allow_manual_couplings=True, local_test_reason="synthetic integration")
++        self.assertEqual(source["local_test_reason"], "synthetic integration")
++        with self.assertRaises(ValueError): runner.resolve_source()
++        with self.assertRaises(ValueError): runner.resolve_source("missing", [.9,1,1.1], True)
++
++    def test_ed_guard_precedes_all_reference_reads(self):
++        with patch.object(Path, "read_bytes", side_effect=AssertionError("ED opened")):
++            for bad in ({}, {"tuning_frozen":1,"ed_used":False}, {"tuning_frozen":True,"ed_used":0}):
++                with self.assertRaises(ValueError): runner.compare_ed(bad, ["never-open"])
++
++    def test_ed_comparison_matches_exact_n_g_and_both_normalizations(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp)/"ed.json"
++            path.write_text(json.dumps({"runs":[{"n":4,"g":1.,"channels":{"phi":{"gap":.3,"Delta":.7}}}]}))
++            point = {"n":4,"g":1.,"branch":"center", "gaps":{"phi_perp":{"value":.4,"se":.05}},
++                     "delta_J2":{"phi_perp":{"value":.8,"se":.05}}, "free_r":{"phi_perp":{"value":.9,"se":.1}}}
++            frozen = {"tuning_frozen":True,"ed_used":False,"per_point":[point, dict(point,g=1.01)]}
++            result = runner.compare_ed(frozen, [path])
++            self.assertEqual(result["status"], "matched")
++            row = result["comparisons"][0]
++            self.assertAlmostEqual(row["delta_J2"]["channels"]["phi_perp"]["gap"]["difference"], .1)
++            self.assertAlmostEqual(row["free_r"]["channels"]["phi_perp"]["Delta"]["difference"], .2)
++            self.assertEqual(result["comparisons"][1]["delta_J2"]["status"], "unmatched")
++            self.assertEqual(runner.compare_ed({"tuning_frozen":True,"ed_used":False}, [path])["status"], "no_matching_spectrum")
++
++
++class GeometryAndPlanTests(unittest.TestCase):
++    def test_run_resume_retains_exact_source_and_sampling(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            source = runner.resolve_source(couplings=[.9,1,1.1], allow_manual_couplings=True, suite="bracket_smoke")
++            cfg = runner.build_suite("bracket_smoke", [.9,1,1.1], source_digest=source["sha256"], frozen_fss_source=source)[0]
++            specs, payload = hr.resolve_operators(cfg["n"], cfg["operator_preset"], [])
++            calls = []
++            def fake(**kwargs):
++                self.assertNotIn("branch", kwargs)
++                self.assertNotIn("frozen_fss_source", kwargs)
++                calls.append(kwargs)
++                return {"n":kwargs["n"],"g":kwargs["g"]}
++            first = hr.run_task(cfg, specs, payload, tmp, runner=fake)
++            second = hr.run_task(cfg, specs, payload, tmp, runner=fake)
++            self.assertEqual(len(calls), 1)
++            self.assertEqual(first, second)
++            self.assertEqual(first["provenance"]["task"]["frozen_fss_source"], source)
++            self.assertEqual(first["provenance"]["sampling"]["mode"], "unsharded")
++            with self.assertRaises(ValueError):
++                hr.run_task(dict(cfg, sweeps=cfg["sweeps"]+1), specs, payload, tmp, runner=fake)
++
++    def test_shard_merge_preserves_full_source_and_no_incomplete_analysis(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            cfg = runner.build_suite("bracket_smoke", [.9,1,1.1])[0]
++            specs, payload = hr.resolve_operators(cfg["n"], cfg["operator_preset"], [])
++            def fake(**kwargs):
++                Path(kwargs["shard_export_path"]).write_bytes(str(kwargs["seed"]).encode())
++                return {"n":kwargs["n"],"g":kwargs["g"]}
++            first = hr.run_task(cfg, specs, payload, tmp, 0, 2, runner=fake)
++            self.assertEqual(first["provenance"]["sampling"]["mode"], "shard")
++            with self.assertRaises(FileNotFoundError):
++                hr.merge_task(cfg, specs, payload, tmp, 2, merger=lambda *a,**k:{})
++            hr.run_task(cfg, specs, payload, tmp, 1, 2, runner=fake)
++            merged = hr.merge_task(cfg, specs, payload, tmp, 2, merger=lambda *a,**k:{})
++            self.assertEqual(merged["provenance"]["sampling"]["mode"], "merged")
++            self.assertEqual(len(merged["provenance"]["raw_shards"]), 2)
++            runner.load_campaign_result(cfg, payload, Path(tmp)/(cfg["task_id"]+".json"), 2)
++            with self.assertRaises(ValueError):
++                runner.load_campaign_result(cfg, payload, Path(tmp)/(cfg["task_id"]+".json"), 1)
++
++    def test_suite_defaults_and_exact_time_pairs(self):
++        for suite, (sizes, preset) in runner.SUITES.items():
++            tasks = runner.build_suite(suite, [.9,1.,1.1])
++            self.assertEqual(len(tasks), len(sizes)*3)
++            self.assertEqual({t["n"] for t in tasks}, set(sizes))
++            for task in tasks:
++                self.assertEqual(task["operator_preset"], preset)
++                self.assertEqual(task["fss_lmax"], task["n"]-1)
++                self.assertEqual(task["propagator"], "strang4")
++                self.assertFalse(task["multipoles"])
++                self.assertTrue(task["avg_spatial"])
++                _, mapping = build_time_pairs(task["slices"], task["correlator_tau_steps"],
++                    n_anchors=task["n_anchors"], min_buffer=task["min_buffer"], anchor_grid_step=task["anchor_grid_step"])
++                for pairs in mapping.values():
++                    self.assertEqual(len(pairs), task["n_anchors"])
++                    self.assertEqual(set(pairs), {(task["slices"]-b,task["slices"]-a) for a,b in pairs})
++                if suite == "bracket_smoke":
++                    self.assertEqual(task["theta"], .64)
++                    self.assertEqual(task["sweeps"], 4)
++
++    def test_dual_mesh_identical_physical_insertions(self):
++        tasks = runner.build_suite("bracket_onebody", [.9,1.,1.1], dual_dt=True, dual_dt_n=[12])
++        self.assertEqual(len(tasks), 18)
++        for branch in runner.BRANCHES:
++            pair = [t for t in tasks if t["n"] == 12 and t["branch"] == branch]
++            physical = []
++            for t in pair:
++                points, _ = build_time_pairs(t["slices"], t["correlator_tau_steps"], n_anchors=t["n_anchors"], min_buffer=t["min_buffer"], anchor_grid_step=t["anchor_grid_step"])
++                physical.append([(round(a*t["dt"],12),round(b*t["dt"],12)) for a,b in points])
++            self.assertEqual(physical[0], physical[1])
++
++    def test_ids_distinguish_exact_couplings_sources_and_sampling(self):
++        a = runner.build_suite("bracket_smoke", [.9,1.,1.1], source_digest="a")
++        b = runner.build_suite("bracket_smoke", [.90000000000001,1.,1.1], source_digest="a")
++        c = runner.build_suite("bracket_smoke", [.9,1.,1.1], source_digest="b")
++        self.assertNotEqual(a[0]["task_id"], b[0]["task_id"])
++        self.assertNotEqual(a[0]["task_id"], c[0]["task_id"])
++        self.assertEqual(a, runner.build_suite("bracket_smoke", [.9,1.,1.1], source_digest="a"))
++        self.assertNotEqual(hr.fingerprint(a[0], []), hr.fingerprint(dict(a[0], workers=2), []))
++        self.assertNotEqual(hr.sampling_fingerprint(a[0], [], hr.sampling_plan(a[0])),
++                            hr.sampling_fingerprint(a[0], [], hr.sampling_plan(a[0], "shard", 1, 0)))
++
++    def test_plan_uses_exact_fingerprints_and_source(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            plan = Path(tmp)/"plan.json"
++            args = ["--suite","bracket_smoke","--couplings",".9","1","1.1", "--allow-manual-couplings",
++                    "--out-dir",tmp,"--write-plan",str(plan),"--shard-count","2"]
++            self.assertEqual(runner.main(args), 0)
++            data = json.loads(plan.read_text())
++            self.assertEqual(len(data["production_commands"]), 12)
++            for command in data["production_commands"]:
++                self.assertEqual(command.count("--workers"), 1)
++                self.assertEqual(command[command.index("--workers")+1], "1")
++            for row in data["sampled_table"]:
++                self.assertEqual(row["fingerprint"], hr.fingerprint(row["task"], row["operators"]))
++                self.assertEqual(row["task"]["frozen_fss_source"], data["frozen_fss_source"])
++            self.assertIn("--merge-shards", data["analysis_command"])
++            self.assertIn("afterok:", data["analysis_command"][1])
++
++    def test_invalid_geometry_and_counts(self):
++        for kwargs in ({"dt":.03}, {"c_theta":0}, {"n_anchors":0}, {"n_anchors":3}, {"chains":1}, {"sizes":[4,4]}, {"fss_lmax":0}):
++            with self.assertRaises(ValueError): runner.build_suite("bracket_smoke", [.9,1,1.1], **kwargs)
++        self.assertEqual(runner.build_suite("bracket_smoke", [.9,1,1.1], fss_lmax=40)[0]["fss_lmax"],3)
++        self.assertEqual(runner.build_suite("bracket_smoke", [.9,1,1.1], c_theta=.5)[0]["theta"],.96)
++
++
++def bash_binary():
++    git = Path("C:/Program Files/Git/bin/bash.exe")
++    return str(git) if git.exists() else shutil.which("bash")
++
++
++@unittest.skipUnless(bash_binary(), "bash unavailable")
++class SlurmContractTests(unittest.TestCase):
++    def test_syntax_lf_and_resources(self):
++        for name in ("epyc9755_bracket_spec.sbatch", "analyze_bracket_spec.sbatch", "submit_bracket_spec_epyc9755.sh"):
++            path = ROOT/"cluster"/name
++            self.assertNotIn(b"\r", path.read_bytes())
++            subprocess.run([bash_binary(), "-n", str(path)], check=True, capture_output=True)
++        prod = (ROOT/"cluster/epyc9755_bracket_spec.sbatch").read_text()
++        analysis = (ROOT/"cluster/analyze_bracket_spec.sbatch").read_text()
++        for text in ("--cpus-per-task=256", "--mem=240G", "--hint=nomultithread", "--threads-per-core=1"):
++            self.assertIn(text, prod)
++        self.assertIn("--cpus-per-task=4", analysis)
++        self.assertIn("--mem=32G", analysis)
++        self.assertNotIn("worker_args=", analysis)
++
++    def test_template_preserves_explicit_workers(self):
++        with tempfile.TemporaryDirectory() as tmp:
++            stub = Path(tmp)/"python_stub.sh"
++            stub.write_bytes(b'#!/bin/bash\nprintf "%s\\n" "$@"\n')
++            stub.chmod(0o755)
++            env = dict(os.environ, PQMC_WORKDIR=str(ROOT), PQMC_PYTHON=str(stub), SLURM_CPUS_PER_TASK="256")
++            env.pop("SLURM_JOB_ID", None)
++            for name in ("epyc9755_bracket_spec.sbatch", "analyze_bracket_spec.sbatch"):
++                result = subprocess.run([bash_binary(), str(ROOT/"cluster"/name), "--workers", "7"], env=env, check=True, capture_output=True, text=True)
++                self.assertEqual(result.stdout.splitlines().count("--workers"), 1)
++                self.assertNotIn("256", result.stdout.splitlines())
++                self.assertEqual(result.stderr, "")
++                result = subprocess.run([bash_binary(), str(ROOT/"cluster"/name), "--workers=7"], env=env, check=True, capture_output=True, text=True)
++                self.assertEqual(result.stdout.splitlines().count("--workers=7"), 1)
++                self.assertNotIn("--workers", result.stdout.splitlines())
++                self.assertEqual(result.stderr, "")
++                with_metadata = dict(env, SLURM_JOB_ID="123")
++                result = subprocess.run([bash_binary(), str(ROOT/"cluster"/name)], env=with_metadata, check=True, capture_output=True, text=True)
++                self.assertIn("JOB_ID=123", result.stderr)
++                self.assertNotIn("JOB_ID=123", result.stdout)
++                if name.startswith("epyc"):
++                    self.assertEqual(result.stdout.splitlines().count("--workers"), 1)
++                    self.assertIn("256", result.stdout.splitlines())
++                else:
++                    self.assertNotIn("--workers", result.stdout.splitlines())
++
++    def test_submitter_dry_run_never_calls_sbatch(self):
++        # Isolate .so existence check and shell artifacts from the working tree.
++        with tempfile.TemporaryDirectory() as tmp:
++            work = Path(tmp)
++            (work/"cluster").mkdir(); (work/"cpp_cpu").mkdir()
++            (work/"cpp_cpu/libdqcp_cpu.so").write_bytes(b"synthetic existence sentinel")
++            shutil.copy(ROOT/"cluster/submit_bracket_spec_epyc9755.sh", work/"cluster")
++            script = work/"cluster/run_cpp_bracket_spectroscopy.py"
++            script.write_text("import sys\nsys.path.insert(0,"+repr(str(ROOT))+")\nfrom cluster.run_cpp_bracket_spectroscopy import main\nraise SystemExit(main())\n")
++            frozen = work/"frozen.json"; frozen.write_text(json.dumps(frozen_fixture()))
++            env = dict(os.environ, PQMC_PYTHON=sys.executable, PQMC_BRACKET_SUITE="bracket_smoke",
++                       PQMC_BRACKET_WORKERS="4", PQMC_BRACKET_CHAINS="4", DRY_RUN="1",
++                       PYTHONPATH=os.pathsep.join(str(Path(x).resolve()) for x in sys.path if x))
++            out = work/"chosen_output"
++            result = subprocess.run([bash_binary(), str(work/"cluster/submit_bracket_spec_epyc9755.sh"),
++                "--sizes", "4", "5", "--out-dir", "chosen_output", "--frozen-fss", frozen.as_posix()],
++                env=env, text=True, encoding='utf-8', errors='replace', capture_output=True)
++            self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
++            receipt = json.loads((out/"submission_receipt.json").read_text())
++            jobs = receipt["production_jobs"]
++            self.assertEqual(len(jobs), 6)
++            self.assertTrue(jobs[0]["task_id"].startswith("N05_"))
++            self.assertTrue(receipt["dry_run"])
++            self.assertEqual(receipt["analysis_job"]["dependency"], "afterok:"+":".join(j["job_id"] for j in jobs))
++            self.assertEqual(receipt["analysis_job"]["command"].count("--workers"), 1)
++            self.assertTrue((out/"submission_commands.sh").exists())
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/scripts/verify_bracket_spectroscopy.py
+@@ -0,0 +1,61 @@
++"""Item 1b and relevant regression tests, with explicit native exclusions on Windows."""
++from __future__ import annotations
++
++import argparse
++import json
++import os
++from pathlib import Path
++import platform
++import sys
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path[:0] = [str(ROOT), str(ROOT/'cpp_cpu')]
++os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output', type=Path)
++    parser.add_argument('--suite', choices=('all', 'bracket'), default='all')
++    args = parser.parse_args()
++    loader = unittest.defaultTestLoader
++    suite = unittest.TestSuite()
++    if args.suite == 'all':
++        suite.addTests(loader.discover(str(ROOT/'so5_sphere_qmc'), top_level_dir=str(ROOT)))
++    modules = ('cluster.test_bracket_spectroscopy',)
++    if args.suite == 'all':
++        modules += ('cluster.test_fss_g_cal', 'cpp_cpu.test_g_cal_analysis', 'cpp_cpu.test_g_cal_runner')
++    for module in modules:
++        suite.addTests(loader.loadTestsFromName(module))
++    excluded = []
++    classes = ('cpp_cpu.test_operator_dsl.OperatorDSLTests', 'cpp_cpu.test_high_rank_runner.RunnerTests') if args.suite == 'all' else ()
++    for cls in classes:
++        tests = loader.loadTestsFromName(cls)
++        for test in tests:
++            name = test._testMethodName
++            if not sys.platform.startswith('linux') and (name.startswith('test_native_') or
++                    name == 'test_projected_ed_and_real_richardson_energy'):
++                excluded.append(test.id())
++            else:
++                suite.addTest(test)
++    result = unittest.TextTestRunner(verbosity=2).run(suite)
++    import numpy
++    import scipy
++    record = {'suite': args.suite, 'python': platform.python_version(), 'numpy': numpy.__version__, 'scipy': scipy.__version__,
++              'platform': sys.platform, 'tests_run': result.testsRun,
++              'passed': result.testsRun-len(result.skipped)-len(result.errors)-len(result.failures),
++              'failures': [(str(t), detail) for t, detail in result.failures],
++              'errors': [(str(t), detail) for t, detail in result.errors],
++              'skipped': [(str(t), reason) for t, reason in result.skipped],
++              'excluded_native_regressions': excluded,
++              'exclusion_reason': 'Linux ELF C++ shared object cannot execute on Windows',
++              'success': result.wasSuccessful()}
++    if args.output:
++        args.output.parent.mkdir(parents=True, exist_ok=True)
++        args.output.write_text(json.dumps(record, indent=2)+'\n', encoding='utf-8')
++    return int(not result.wasSuccessful())
++
++
++if __name__ == '__main__':
++    raise SystemExit(main())
+--- a/cpp_cpu/operators.py
++++ b/cpp_cpu/operators.py
+@@ -5,6 +5,8 @@
+ Pure ranks measure the spin-averaged elementary symmetric coefficient e_r;
+ inserted ranks measure its mixed derivative (no additional factorial).
+ """
++from __future__ import annotations
++
+ from dataclasses import dataclass, fields, replace
+ import hashlib
+ import json
+@@ -265,6 +267,20 @@
+     names = ('phi_perp', 'phi_para', 'dphi', 'dphi_para', 'ddphi', 'current_J',
+              'dJ', 'tensor_T', 'dT', 't3', 'dt3', 't4', 'dt4', 'singlet_S',
+              'stress_Tmn', 'stress_Tmn_gevp')
++    return [available[name] for name in names if name in available]
++
++
++def onebody_tower_operators(n, *, avg_spatial=True):
++    """Lightweight tower preset without singlet or stress pair blocks.
++
++    The historical tensor_T/t3/t4 names retain their spin-raising definitions;
++    "onebody_towers" names the campaign family, not a change of those operators.
++    """
++    n = _integer(n, 'n', 1)
++    available = {op.name: op for op in higher_order_operators(n, avg_spatial=avg_spatial)
++                 if getattr(op, 'L', 0) < n and getattr(op, 'rank', 1) <= n}
++    names = ('phi_perp', 'phi_para', 'dphi', 'dphi_para', 'ddphi', 'current_J',
++             'dJ', 'tensor_T', 'dT', 't3', 'dt3', 't4', 'dt4')
+     return [available[name] for name in names if name in available]
+ 
+ 
+--- a/cluster/run_cpp_high_rank_spectrum.py
++++ b/cluster/run_cpp_high_rank_spectrum.py
+@@ -174,7 +174,8 @@
+     provenance["sampling_fingerprint"] = sampling_fingerprint(cfg, payload, sampling)
+     tid = cfg["task_id"]
+     path = Path(out_dir) / (tid + ".json")
+-    kwargs = {k:v for k,v in cfg.items() if k not in ("task_id", "suite", "dt", "operator_preset", "operator_additions")}
++    kwargs = {k:v for k,v in cfg.items() if k not in ("task_id", "suite", "dt", "operator_preset", "operator_additions",
++                                                    "branch", "frozen_fss_source")}
+     if shard_index is not None:
+         if not 0 <= shard_index < shard_count or cfg["chains"] // shard_count < 2:
+             raise ValueError("invalid shard index/count or fewer than two chains per shard")
+@@ -455,7 +456,7 @@
+ def main(argv=None):
+     parser=argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--suite",choices=("smoke","ed_verify","large_sphere"),default="smoke")
+-    parser.add_argument("--preset",choices=("standard","higher_order","extended","calibration"),default="higher_order")
++    parser.add_argument("--preset",choices=("standard","higher_order","extended","calibration","onebody_towers"),default="higher_order")
+     parser.add_argument("--add-operator", action="append", default=[],
+                         help="Add a spec such as t6, ins:dt5:5:1:tz, or a JSON operator object")
+     parser.add_argument("--only-n",type=int,action="append")
+@@ -524,7 +525,8 @@
+ def resolve_operators(n,preset,extra):
+     from cpp_cpu import operators as op
+     factory={"standard":op.standard_operators,"higher_order":op.higher_order_operators,
+-             "extended":op.extended_high_rank_operators,"calibration":op.calibration_operators}[preset]
++             "extended":op.extended_high_rank_operators,"calibration":op.calibration_operators,
++             "onebody_towers":op.onebody_tower_operators}[preset]
+     specs=tuple(factory(n,avg_spatial=True))
+     specs+=tuple(op.parse_operator_spec(text) for text in extra)
+     return specs, [op.operator_spec(spec) for spec in specs]
+--- a/so5_sphere_qmc/parallel.py
++++ b/so5_sphere_qmc/parallel.py
+@@ -4,6 +4,7 @@
+ MKL_NUM_THREADS=1) before NumPy initializes BLAS inside spawned child processes,
+ without mutating the caller's main-process environment.
+ """
++from __future__ import annotations
+ 
+ import multiprocessing
+ import os
+@@ -66,6 +67,27 @@
+ # saved fields on every batch, including resumes of schema-5 checkpoints.
+ _CHECKPOINT_SCHEMA_VERSION = 5
+ _WORKER_BLAS_ENFORCED = _BLAS_ENV_SET_BEFORE_NUMPY
++
++
++def _fss_projection_diagnostics(summary):
++    """SO(5) gate from exact FSS chain sums, including paired ratio errors.
++
++    Keep this additive diagnostic here: legacy multipole and FSS estimators
++    retain their public behavior and no duplicate midpoint measurement is needed.
++    """
++    from .angular import _ChainSums, _mean_se, _ratio_from_sums
++    exact = summary['fss_chain_means']['exact_dyadic']
++    terms = np.asarray([[int(v) for v in row] for row in exact['wy_terms']], dtype=object)
++    width = int(summary['lmax']) + 1
++    exponent = int(exact['wy_exponent'])
++    weights = _ChainSums([int(v) for v in exact['weight_terms']], int(exact['weight_exponent']))
++    anisotropy = _ChainSums(terms[:, 0] - terms[:, width], exponent)
++    isotropic = _ChainSums(terms[:, 0] + 4 * terms[:, width], exponent, divisor=5)
++    value, error = _mean_se(anisotropy, weights)
++    relative, relative_error, status = _ratio_from_sums(anisotropy, isotropic, weights, one_minus=False)
++    return {'so5_anisotropy': value, 'so5_anisotropy_se': error,
++            'so5_rel_anisotropy': relative, 'so5_rel_anisotropy_se': relative_error,
++            'so5_rel_anisotropy_status': status}
+ 
+ 
+ def _init_worker():
+@@ -1653,6 +1675,7 @@
+             exact_dyadic=_pool_fss_exact([r["fss_exact"] for r in chunk_results]),
+         )
+         result["fss_chain_means"] = result["fss"]["fss_chain_means"]
++        result["fss"].update(_fss_projection_diagnostics(result["fss"]))
+     if corr_steps_clean is not None:
+         c0 = chunk_results[0]["correlator_data"]
+         for chunk in chunk_results[1:]:
+--- a/STRANG4_FSS_IMPLEMENTATION.md
++++ b/STRANG4_FSS_IMPLEMENTATION.md
+@@ -119,3 +119,32 @@
+ 
+ Correction files: `so5_sphere_qmc/angular.py`, `so5_sphere_qmc/test_fss_observables.py`, `cluster/fss_g_cal_analysis.py`, `cluster/run_cpp_fss_calibration.py`, `cluster/test_fss_g_cal.py`, `cluster/epyc9755_fss_g_cal.sbatch`, this document, regenerated `results/strang4_fss/synthetic_report.json`, and the correction test evidence. No Slurm jobs were submitted.
+ 
++## Item 1b: frozen-bracket unequal-time spectroscopy
++
++Added `cluster/run_cpp_bracket_spectroscopy.py`, `cluster/bracket_spectroscopy_analysis.py`, `cluster/epyc9755_bracket_spec.sbatch`, `cluster/analyze_bracket_spec.sbatch`, `cluster/submit_bracket_spec_epyc9755.sh`, `cluster/test_bracket_spectroscopy.py`, `cluster/test_bracket_analysis.py`, `cluster/test_bracket_runner.py`, and `scripts/verify_bracket_spectroscopy.py`. Modified `cpp_cpu/operators.py` (additive `onebody_towers` factory), `cluster/run_cpp_high_rank_spectrum.py` (preset registration and non-sampling metadata exclusion), and `so5_sphere_qmc/parallel.py` (midpoint anisotropy from authoritative exact FSS chain sums). The four legacy preset function bodies are byte-for-byte unchanged. No C++ source, export, ABI struct, checkpoint schema, or protected FSS file changed.
++
++The lightweight preset returns the requested 13 channels when N>=5, with existing minimum-N gates. It excludes PairSingletBlock/PairStress/PairStressGEVP evaluation. Historical tensor_T/t3/t4 spin-raising definitions and normalizations are preserved; the campaign name does not turn these composite operators into bilinears.
++
++Campaign suites are `bracket_smoke`, `bracket_onebody`, `bracket_full`, and `bracket_large`. Production defaults use full Lmax=N-1, dt=.04, Theta rounded to even slices from 2.6 sqrt(N), and eight exact reflection-symmetric anchors. Smoke defaults to Theta=.64 and two anchors. `--c-theta` can override either. Fixed .04 physical lag/anchor grids require an even anchor count; infeasible overrides fail rather than clipping anchors. `--fss-lmax` clamps per N. `--dual-dt --dual-dt-n 12 16` adds matched physical dt/2 insertions only for those sizes; analysis writes separate reports per dt, without asserting a time-step convergence power.
++
++Frozen FSS files are validated and their path, SHA-256, summary and branch are fingerprinted in task provenance. Explicit manual brackets are restricted to smoke or a documented `--local-test-reason`; the production submitter rejects manual/ED modes. Unsharded, checkpoint/resumed and shard/merge paths reuse the existing raw-chain machinery. Per-task/per-shard manifests avoid shared-file writes. Plans pin workers even when the CLI default is used. Submission scripts use 256 cores/240G, descending-N order and one strict afterok dependency covering every production job; analysis uses four cores/32G and preserves sampling workers. Metadata goes to stderr. No jobs were submitted during implementation.
++
++The analyzer reuses existing gap, tail and Theta diagnostics and requires the midpoint anisotropy gate. It reports alpha_J=E_J/2, descendant GLS alpha_eff, r=alpha_eff/alpha_J, both dimension normalizations, post-hoc stress checks, 1/sqrt(N) fits, adjacent shifts, branch flow classifications, coupling curvature and calibration uncertainty at each N and infinity. Existing alpha_qmc=2/E_J is a time scale, the inverse of the new alpha_J. Shared-parent and current-normalization covariance are included. A complete valid gap covariance matrix is used when supplied; missing/incomplete covariance falls back to a diagonal fit model with conservative gradient-based error bounds, explicitly flagged. Production correlator summaries do not currently export a complete gap covariance matrix by default. Chi-square under the fallback is a working-model diagnostic. Unresolved slopes take precedence over nominal opposite signs; convergence is not a fixed-point certificate. ED files are opened only in explicit `--ed-reference ... --frozen-spec ...` mode after strict freeze checks, with both normalization comparisons kept separate.
++
++Verification artifacts are in `results/bracket_spectroscopy/`:
++
++- Windows Python 3.12.13 / NumPy 2.5.5 / SciPy 1.18.1: **217 passed, 4 skipped, no failures** across 221 tests (all so5 Python modules plus bracket, FSS, operator DSL, high-rank runner and g_cal regressions). Two Torch modules were unavailable; two native bracket tests require Linux. Seven other native regression cases are explicitly excluded and named in the JSON.
++- Final Item 1b suite on actual Python 3.9.25 / NumPy 2.0.2 / SciPy 1.13.1: **34 passed, 2 native skips**. This includes shell execution against stubs, isolated submitter DRY_RUN, covariance/r=1.2 recovery, three flow regimes and exact legacy-preset checks.
++- The broader 3.9 run had **211 passed, 4 skipped, 1 error** (216 tests at that checkpoint). The unchanged existing `test_repeated_dataset_uncertainty_calibration` fails because synthetic seed 59 returns R_perp status `failed_or_boundary_fit`, then the old test accesses absent `gc`. It reproduces with only existing FSS modules imported; details and protected-source hash are in `legacy_fss_scipy113_diagnostic.json`. No protected analyzer or old test was changed to hide this version-dependent fitting result.
++- `synthetic_bracket_report.json` demonstrates r=1.2 and bracketed fan-out under both calibrations. `synthetic_plan.json` is an explicitly synthetic 15-task planning example, not a production estimate or submission.
++
++Run from the repository root:
++
++```bash
++python scripts/verify_bracket_spectroscopy.py --output results/bracket_spectroscopy/tests.json
++OPENBLAS_NUM_THREADS=1 DQCP_AUDIT_NEW=1 python -m unittest cluster.test_bracket_spectroscopy.NativeBracketIntegrationTests -v
++python cluster/run_cpp_bracket_spectroscopy.py --suite bracket_onebody --frozen-fss PATH_TO_FROZEN_FSS --out-dir results/bracket_onebody --workers 256 --chains 256 --write-plan results/bracket_plan.json
++DRY_RUN=1 bash cluster/submit_bracket_spec_epyc9755.sh --frozen-fss PATH_TO_FROZEN_FSS --out-dir results/bracket_onebody
++```
++
++The two new native tests exercise both presets with Strang/FSS/unequal-time measurements, exact checkpoint resume, pooled shard parity, smoke CLI analysis and runner shard merge. They are supplied for the requested WSL allocation-audit follow-up; native execution was not claimed on Windows. The previous 18-case MC benchmark was neither rerun nor modified.

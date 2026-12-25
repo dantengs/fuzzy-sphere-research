@@ -1,0 +1,188 @@
+{
+ "6": {
+  "j": {
+   "job": "44331",
+   "path": "calibration-n6-01/confirm/N6-current",
+   "source": "bbd7dad8e30d272016505bd050c6524c00d5bbe26bbffd76229b7df466f3f7a4",
+   "result": "result.json",
+   "result_sha": "0f59518246facb65ac6a5c3c3b532ac48162b401e7eb970891f21318250e181e",
+   "generation": 3,
+   "manifest": "a40722a915fd93ae43ec37ebe2ae93ca2b8f84293db473d178c71a1e8bae0dd6",
+   "cp": "checkpoints",
+   "previous": {
+    "E": 12.3364622443203,
+    "L2": 2.000000000000043,
+    "C2": 3.0,
+    "slope": -12.939968573706768
+   },
+   "g": 0.8614323948047946,
+   "M": 1200,
+   "seed": 1270803,
+   "cfg": {
+    "keep_one": true,
+    "threshold": 1e-18,
+    "lowmem_noise": true,
+    "subspace": 16
+   },
+   "sources": {
+    "calibration_n6/raw/confirm/N6-current/result.json": "0f59518246facb65ac6a5c3c3b532ac48162b401e7eb970891f21318250e181e",
+    "calibration_n6/raw/confirm/N6-current/checked.json": "50f769fbe3ec8d64fb9f330a76e6e8fe3f975e2f8e2cd68cf5f3f3fc45031ae3",
+    "jt_onesite/parents/j6/checkpoints/generation_00000003/manifest.json": "a40722a915fd93ae43ec37ebe2ae93ca2b8f84293db473d178c71a1e8bae0dd6",
+    "calibration_n6/raw/confirm/pilot/current.json": "17ae0baf0c117a5020ae9e4a7490b48a08fe9dad182701ed9d1842834f280a13"
+   }
+  },
+  "t": {
+   "job": "44651",
+   "path": "spin5-t-1223/trial-03/trial-44651",
+   "source": "450ac42bcdc5bef7dfff44e0231476f1b53a2f4f7d8d52e097cc93735cd78a78",
+   "result": "result.json",
+   "result_sha": "01852e9bd8d7170343770a3f6187e553499741dfcc9c0783bfe3f4b239e2291e",
+   "generation": 3,
+   "cp": "cp",
+   "manifest": "2d5d59a54e9b9a82c2a3fd6bd3c8919f54e1e2137826b60413fda887d297757c",
+   "previous": {
+    "E": 14.242891284359862,
+    "slope": -12.241376013401913,
+    "L2": 6.000000000005336,
+    "C2": 3.422535002527757e-14
+   },
+   "g": 0.8614354464649371,
+   "M": 384,
+   "seed": 1260804,
+   "cfg": {
+    "keep_one": true,
+    "full_fci": false,
+    "lowmem_noise": true,
+    "threshold": 1e-14,
+    "subspace": 16
+   },
+   "sources": {
+    "spin5_t/trial-03/trial-44651/result.json": "01852e9bd8d7170343770a3f6187e553499741dfcc9c0783bfe3f4b239e2291e",
+    "spin5_t/checks-01/trial-44685/check.json": "4c8edc179ab27611e417efba855556f99ed9bdb46c77fd0cc853eafc70f3a62a"
+   }
+  }
+ },
+ "8": {
+  "j": {
+   "job": "44637",
+   "path": "spin5j-1223/runs/44637",
+   "source": "5fe5fdd5a9fbe9f314c46a22089b85c7b3ba0097faccf25135286fd50aa44864",
+   "result": "solve.json",
+   "result_sha": "26ecbc23735b6ddf4d7149666ecb92b3f879211609d84ec575ddb8201e2164c3",
+   "generation": 1,
+   "manifest": "f490631bee1ea92df769f4d5dcb61876cd1c1cc63871489c88d25bbd6b637b00",
+   "cp": "checkpoints",
+   "previous": {
+    "E": 14.846400136397865,
+    "L2": 2.000166242299538,
+    "C2": 3.000006619992359,
+    "slope": -18.744510040448155
+   },
+   "g": 0.8903705662882018,
+   "M": 2048,
+   "seed": 5122301,
+   "cfg": {
+    "keep_one": true,
+    "threshold": 1e-18,
+    "lowmem_noise": true,
+    "subspace": 24
+   },
+   "sources": {
+    "jt_onesite/parents/j8/44637/solve.json": "26ecbc23735b6ddf4d7149666ecb92b3f879211609d84ec575ddb8201e2164c3",
+    "jt_onesite/parents/j8/44667/check.json": "bec67e0bcd78bc3942c9ff0a4a3cd5b2e34036bb1be6c87688f18357eb14435f",
+    "jt_onesite/parents/j8/44637/checkpoints/generation_00000001/manifest.json": "f490631bee1ea92df769f4d5dcb61876cd1c1cc63871489c88d25bbd6b637b00"
+   }
+  },
+  "t": {
+   "job": "44653",
+   "path": "spin5-t-1223/trial-03/trial-44653",
+   "source": "450ac42bcdc5bef7dfff44e0231476f1b53a2f4f7d8d52e097cc93735cd78a78",
+   "result": "result.json",
+   "result_sha": "05ad8a837388d1c6263d02de2572e5829334de4acdcc4ed236255f612bea5aa6",
+   "generation": 3,
+   "cp": "cp",
+   "manifest": "584c7ddea63e31c661c8095e750a8b984d6de18d16f9c4fc3240a5080dc76e85",
+   "previous": {
+    "E": 16.56734025014999,
+    "slope": -17.910888607661914,
+    "L2": 6.000179849307107,
+    "C2": 1.6416319924628062e-06
+   },
+   "g": 0.8903705662882018,
+   "M": 2000,
+   "seed": 1280804,
+   "cfg": {
+    "keep_one": true,
+    "full_fci": false,
+    "lowmem_noise": true,
+    "threshold": 1e-14,
+    "subspace": 16
+   },
+   "sources": {
+    "spin5_t/trial-03/trial-44653/result.json": "05ad8a837388d1c6263d02de2572e5829334de4acdcc4ed236255f612bea5aa6",
+    "spin5_t/checks-01/trial-44688/check.json": "585e5ea505f259dcb0cac5d38e663952da7453bc47b5b11770430278b3092cbd"
+   }
+  }
+ },
+ "10": {
+  "j": {
+   "job": "44194",
+   "path": "n10-jt-01/N10-current",
+   "source": "215ffcc6e2b4b71ec26cb7fa67efd61c4aafeee4f7a5a01685a46727b255e7bf",
+   "result": "result.json",
+   "result_sha": "fe98eba5bc5f62e918876ed43fe3cf6efcd5cabeecff42cb5b027aa4e1ef2565",
+   "generation": 5,
+   "manifest": "f7428b239b9f026b5e24e393642a556c96ab79075544af12eeb3eed84df1ee2a",
+   "cp": "checkpoints",
+   "previous": {
+    "E": 16.565463993084148,
+    "L2": 2.000539872860658,
+    "C2": 3.0000150636247453
+   },
+   "g": 0.9437,
+   "M": 6000,
+   "seed": 1300803,
+   "cfg": {
+    "keep_one": true,
+    "threshold": 1e-18,
+    "lowmem_noise": true,
+    "subspace": 16
+   },
+   "sources": {
+    "n10_jt/N10-current/result.json": "fe98eba5bc5f62e918876ed43fe3cf6efcd5cabeecff42cb5b027aa4e1ef2565",
+    "n10_jt/N10-current/checked.json": "8025d267265b67998a65b7969a43bbb80b34b562fef2c75cce0eee1a177f00f9",
+    "n10_jt/N10-current/checkpoints/generation_00000005/manifest.json": "f7428b239b9f026b5e24e393642a556c96ab79075544af12eeb3eed84df1ee2a"
+   }
+  },
+  "t": {
+   "job": "44693",
+   "path": "spin5-t-1223/repeat-01/ab/trial-44693",
+   "source": "450ac42bcdc5bef7dfff44e0231476f1b53a2f4f7d8d52e097cc93735cd78a78",
+   "result": "result.json",
+   "result_sha": "f3d2444b24bce7e4036d0d2944850e0737f874fc942f8c047c6ce726665ab79a",
+   "generation": 6,
+   "cp": "cp",
+   "manifest": "f96200f08a765fc283077bbb642bb469ffbdf4a89041bb94bd49d50e46473fd2",
+   "previous": {
+    "E": 18.18945330068702,
+    "slope": -23.624778724452746,
+    "L2": 6.0006451297811125,
+    "C2": 7.678189964565921e-06
+   },
+   "g": 0.9437,
+   "M": 6000,
+   "seed": 1300804,
+   "cfg": {
+    "keep_one": true,
+    "full_fci": false,
+    "lowmem_noise": true,
+    "threshold": 1e-14,
+    "subspace": 16
+   },
+   "sources": {
+    "spin5_t/repeat-01/ab/trial-44693/result.json": "f3d2444b24bce7e4036d0d2944850e0737f874fc942f8c047c6ce726665ab79a",
+    "spin5_t/checks-02/trial-44704/check.json": "1e3c66566f32f68d71968032b471dfffbaba9f57e934d2b18f48498da5e756b9"
+   }
+  }
+ }
+}

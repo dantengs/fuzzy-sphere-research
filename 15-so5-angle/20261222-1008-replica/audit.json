@@ -1,0 +1,15 @@
+{
+  "approved_utc": "2026-12-22T02:21:26Z",
+  "reviewer": "n5_gate",
+  "scope": "Single unblinding of the N=5 g=1 diagnostic. No promotion.",
+  "protocol": "d7c41a9113ef163b82413dcb719636dd2aa5739aa3532b715560c115bafdeb09",
+  "prediction": "3c831c87d008f2b176b26ee8657d0239f3619f2b54bea62cd06ad788aba66536",
+  "blind_lock": "0fcfaf92374497f6166e5a0ec4fd742a8b2e14ceedf588df81679182752692e7",
+  "inputs": "603 raw checksums verified. 64 workers completed one attempt, no restart. 18432 measurements, 32 chain pairs, no overlap. E and angle with matched and swapped paths cross-checked separately, AU/BU only synthetic and source checks.",
+  "max_error": [
+    1.296e-9,
+    1.325e-9
+  ],
+  "deviation": "Training c on the 64 old midpoints preceded the synthetic checks. Both were finished and sealed before any new production samples. No refit.",
+  "eligible": true
+}

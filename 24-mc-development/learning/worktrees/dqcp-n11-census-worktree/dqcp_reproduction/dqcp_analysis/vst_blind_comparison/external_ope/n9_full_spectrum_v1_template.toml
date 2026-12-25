@@ -1,0 +1,31 @@
+# Exact v7 state-cache identities. This is inspection-ready but cannot become
+# a scientific task until role maps and a second independently identified T
+# component are frozen. Never infer H from a degenerate level.
+protocol_id = "dqcp-vst-blind-comparison/v1"
+model_id = "so5_dqcp_sp4_half_filled"
+nm = 9
+source_commit = "0000000000000000000000000000000000000000"
+cache_bundle = "dqcp-full-spectrum-kk/v1"
+endpoint_sector_pair = "n9_pair_01_02+n9_pair_07_08"
+operator_contract_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+projection_contract_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+result_root = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/PENDING_NEW_ROOT/n9"
+tensor_components = ["tensor_g"]
+blocker = "N9 has no second independently cache-bound G/H or validated charged F/G tensor leg."
+
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v7/nm9/shards/n9_pair_01_02/cache/P1_Z11_X1_Rym1_states.jls"
+sha256 = "d0cd39a83fd3a1a4416fcb13896ab7605e814a11d5dff0da7e04a5ab7e02cfa3"
+basis_sha256 = "7f539ccf3be4b551523fba173aa049f7c2e15e3eac9dcbe7427c7e495c6ea03f"
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v7/nm9/shards/n9_pair_01_02/cache/P1_Z11_X1_Ry1_states.jls"
+sha256 = "a736523c09ddc13832febc37902cc8c52343369b43fca2b7603cd74711573969"
+basis_sha256 = "a3092b8f6362591a0e6a9cd36b6f3522afa664a4ad9e25c9504db37a3ae18283"
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v7/nm9/shards/n9_pair_07_08/cache/P1_Zm1m1_X1_Rym1_states.jls"
+sha256 = "52c4e63a6939134439917a0c3f565d575d1088d3b4d7b76c863ef4d135e71f0f"
+basis_sha256 = "b1316b86f7bccb3aeb7a5894bfbe0505b5944bb3e34997c47f258603b0813cec"
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v7/nm9/shards/n9_pair_07_08/cache/P1_Zm1m1_X1_Ry1_states.jls"
+sha256 = "b9e0d07cb411d4388813dca8cad31d065c22028aa2169b81b82118796d9e457e"
+basis_sha256 = "0bee85998ed3e35c832ce0a45152acca728599908951c733df28ad672e37e270"

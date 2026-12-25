@@ -1,0 +1,61 @@
+{
+  "plan": {
+    "version": "shell-krylov/1",
+    "n": [
+      3,
+      4
+    ],
+    "g": 1,
+    "vmc": {
+      "seed": 2026121371,
+      "groups": 64,
+      "draws": 4096,
+      "depth": 4,
+      "rank_cut": 1e-09
+    },
+    "fields": {
+      "seed": 2026121372,
+      "steps": [
+        0.04,
+        0.02
+      ],
+      "theta": [
+        0.08,
+        0.16,
+        0.24,
+        0.32,
+        0.48,
+        0.64,
+        0.8,
+        0.96
+      ],
+      "groups": 128,
+      "walkers": 256,
+      "min_snr": 5,
+      "min_ess_fraction": 0.5,
+      "max_share": 0.1
+    }
+  },
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "numba": "0.68.1",
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1"
+  },
+  "sources": {
+    "states.py": "8492131a8b182bbcf235a640cb1c0d65c28707a402c21741d5e0effabf6ad3b8",
+    "fields.py": "6edddeda3a97b94bcd5b9653d030979af3882f57c0e3cf8e32934d12ae3a5ff2",
+    "sample.py": "63710b1d36e3c8c64ca4a6480313f0102c1e666f68aa258742c638f4c12b99c5",
+    "analyse.py": "1d64fee8a70f7d8535f3faade7bc96b874739d3d4cb10a5812dcb7cb069e5931",
+    "plan.json": "8ffde1edeb722107d2826a5ee16c7080ff723d0395aaf08daa409fd4ced925d8",
+    "plan.md": "b640bce7209732b4e29068752e19aa7eb502a276acf22177d1c01f9f92aa6fab",
+    "propagator.py": "b7d4e32ecb21fe35f1bb3e3c2f2c5a0d834fac35c23b3173433206c50e8cf173",
+    "model.py": "4190ed16e0146a8ad957791951c7f5c8e7861b4723c9661e91a4d4ae04fd6df2"
+  },
+  "runs": []
+}

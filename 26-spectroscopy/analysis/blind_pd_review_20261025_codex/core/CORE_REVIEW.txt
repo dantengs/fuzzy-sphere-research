@@ -1,0 +1,38 @@
+核心独立审查（2026-10-25）
+
+范围与边界
+读取交接文档、指定 spectrum.py / kk.py / thresholds.py、v0.4.0 harden.py 与允许的冻结 CSV/config；没有读取解盲目录、CHANGES_v0.3.4、禁止报告或 tableVI。没有运行 run.py/harden.py 正式 pipeline，没有修改冻结代码、配置或结果。用冻结 Python -X utf8 -B 调用 analyse_size 进行审查重建，独立输出全在本目录。审查的七个核心文件全部与对应 v0.3.5/v0.4.0 manifest 相符。
+
+已知问题：4 项均确认，须修正两个数量表述。
+
+1. 双通过被 primary 优先覆盖（已知缺陷）
+位置：live spectrum.py:283,291-310；v0.4.0 spectrum.py:286,297-316。
+原始门槛守护且 wP>=0.9、wD>=0.9，独立筛选得到24副本：N5=15、N6=4、N7=1、N12=4，全部 cls=primary；对应17 phys_level_key。T1/T7明确记录此冲突，不改基线。
+重要数量修正：与最终 run4 T1_span_overlap_by_sector.csv 按 N/block/L/C2/X/P 精确连接，24个副本为 overcomplete=20、near_overlap=3、none=1，而非交接/提案写的23个落于overcomplete。26是overcomplete扇区数，不是双通过行数，不能混用。none那例是N5 s1_s1 L3 C2=6 X=-1 P=-1、Delta=5.6875843993；双通过不逻辑蕴含最大子空间cos²>=0.9，故此例不自动说明T1代码错误。
+
+2. allD保留近重复方向（已知缺陷）
+位置：spectrum.py:21-30,283（分支286）。_orth仅按max(1e-6,1e-6*smax)截断，各家族归一后统一hstack，弱残差会被重新归一为完整方向。
+合成复现：A列为(1,0)与归一化(1,0.01)，s=[1.4141959,0.0070708]，_orth保留rank2，第二原始态wD≈1，而每个单独家族对它的最大权重仅9.999e-5。
+独立真实数据重建：26 overcomplete扇区提供168列、数值rank165，s>0.5剩122；43个弱方向分布在22扇区。与提案这些总数一致。
+明确计数口径：每个家族列在目标(C2,X,P)扇区内范数>0.5才纳入；对这些限制列作SVD，弱定义为 max(1e-6,1e-6*smax)<s<=0.5。全部非overcomplete扇区得到84扇区/99弱方向，细分near_overlap=7扇区/8方向，none=77扇区/91方向。因此交接“其他76扇区/91方向”不能作为最终run4统一口径总数使用。这个差异是文档计数/口径问题，不另算算法新bug；完整逐扇区证据在family_singular_audit.csv。
+
+3. κ直方图阈值不是谱隙（已知解释限制）
+位置：thresholds.py:12-25；kk.py:75-79,84-104。
+重新读取N6-10、L<=4、Delta_bar<=6.25的模式池重算：thr=0.042169650342858224，谷底bin_left=-1.5，bin_count=7。最终T4变体阈值范围0.028183829312646..0.044668359215099，谷底计数5..17；gap_x3=814、no_clear_gap=123、no_rejected_mode=916。空bin谱隙的说法不成立，但代码实现本身与预注册最低计数规则相符。
+排除误报：检查3741个输出投影primary，H内对角化后的kappa没有一个超出thr（1e-12容差），最大0.0421127183。因此“投影旋转让实际模式越阈”在当前数据未发生，不报为现有缺陷。
+
+4. Pnorm_ratio只是窗口内诊断（已知解释限制）
+位置：spectrum.py:232-236；harden.py:258-280（原始态完整K条件）、281-298（混合模式区间）。
+Pnorm直接使用截断目标矩阵的升能部分，不能当完整共形代数检验。冻结T2中K_complete且Delta>0.1共有4151原始态，894态的P_window_fraction<0.9，中位数0.99022；完整标量对易子相对残差绝对值的中位数/90%/99%分位为0.36845/1.02729/1.22026。T2对混合模式只提供界，未冒充精确全空间模态Gram。
+
+额外语义隐患（不认定确定bug）
+analyse_size忽略cfg.L_max，使用模块LMAX=4；忽略cfg.family_rule.null_singular_value，使用_orth_top默认NULL_SV=0.3（spectrum.py:18,38-46,175,250）。N5内存配置改为L_max=0、null_singular_value=1000，仍输出L4，452家族行及全部wD/分类均不变。不过L_max可能仅承诺阈值池限制，family_rule可能为规则说明字段，需先明确API承诺；不要与真正可调参数缺失混为同等确定缺陷。敏感性扫描确实通过修改_orth_top.__defaults__来实现null_sv变体，未误报该扫描失效。
+
+其他排除
+N11 s0_s0 L2有一个未解的相对符号（basis/block index68、Delta6.6715293>Dmax，C2=14）；没有重复basis映射。将未知符号从默认+1改成-1作独立扰动，原始分类变化0、wD最大差2.89e-15、Pnorm最大差0，当前窗口无实质影响，不能报告成已损坏分类。
+T5首副本丢弃聚合状态的问题由主审的harden分工报告；本目录偶有重复量化结果，确认7轨迹变更，但不重复计数。
+
+复现文件
+review_core.py -> review_core_results.json、family_singular_audit.csv。
+review_details.py -> review_details_results.json（24双通过完整连接行、符号扰动、Pnorm统计、源码hash）。
+review_track_aggregate.py -> review_track_aggregate_results.json（与harden分工重复，不另计发现）。

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.so
+*.dll
+*.exe
+*.jls
+*.npz
+*.out
+*.log
+*.key
+*.pem
+*.box
+.env
+.venv/
+.julia-depot/
+.restore/

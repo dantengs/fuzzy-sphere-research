@@ -1,0 +1,838 @@
+{
+  "schema": "so3-boundary-plan/1",
+  "modules": {
+    "stream": [
+      "experiments/so3_deep/boundary/border_worker.py",
+      "experiments/so3_deep/boundary/calc.py",
+      "experiments/so3_deep/boundary/boundary.cpp",
+      "so3_deep/capped/orbit.cpp",
+      "so3_deep/capped/spectrum.py"
+    ],
+    "explicit": [
+      "experiments/so3_deep/boundary/border_worker.py",
+      "experiments/so3_deep/boundary/sweep.py",
+      "experiments/so3_deep/capped/explicit.py",
+      "experiments/so3_deep/capped/charges.py",
+      "so3_deep/validation/neutral.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/boundary/border_audit.py",
+      "experiments/so3_deep/boundary/contact.py",
+      "experiments/so3_deep/boundary/evaluate.py",
+      "experiments/so3_deep/boundary/check_rows.py",
+      "experiments/so3_deep/capped/cap_audit.py",
+      "experiments/so3_deep/capped/reconstruct.py",
+      "so3_deep/capped/spectrum.py"
+    ]
+  },
+  "stages": {
+    "zc2": {
+      "jobs": {
+        "zca3sjt": {
+          "entry": "border_worker",
+          "minutes": 40,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zcb3sjt": {
+          "entry": "border_worker",
+          "minutes": 40,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "zce3sjt": {
+          "entry": "border_worker",
+          "minutes": 70,
+          "mem_gib": 10,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "zc_check2": {
+      "source": "zc2",
+      "jobs": {
+        "zcverify": {
+          "entry": "border_audit",
+          "minutes": 40,
+          "mem_gib": 7,
+          "inputs": [
+            "zca3sjt",
+            "zcb3sjt",
+            "zce3sjt"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "inputs": {
+              "zca3sjt": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zcb3sjt": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "zce3sjt": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "explicit"
+              }
+            },
+            "checks": [
+              "anchor",
+              "caps",
+              "closure",
+              "coefficients",
+              "contact",
+              "explicit",
+              "frames",
+              "leg",
+              "low",
+              "nesting",
+              "parent",
+              "rank",
+              "replay",
+              "sign",
+              "support",
+              "trace"
+            ]
+          }
+        }
+      }
+    },
+    "zd1": {
+      "gate": "zc_check2",
+      "jobs": {
+        "zda5sjt": {
+          "entry": "border_worker",
+          "minutes": 40,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zdb5sjt": {
+          "entry": "border_worker",
+          "minutes": 40,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "zde5sjt": {
+          "entry": "border_worker",
+          "minutes": 70,
+          "mem_gib": 10,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "zd_check1": {
+      "gate": "zc_check2",
+      "source": "zd1",
+      "jobs": {
+        "zdverify": {
+          "entry": "border_audit",
+          "minutes": 40,
+          "mem_gib": 7,
+          "inputs": [
+            "zda5sjt",
+            "zdb5sjt",
+            "zde5sjt"
+          ],
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "inputs": {
+              "zda5sjt": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zdb5sjt": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "zde5sjt": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "explicit"
+              }
+            },
+            "checks": [
+              "anchor",
+              "caps",
+              "closure",
+              "coefficients",
+              "contact",
+              "explicit",
+              "frames",
+              "leg",
+              "low",
+              "nesting",
+              "parent",
+              "rank",
+              "replay",
+              "sign",
+              "support",
+              "trace"
+            ]
+          }
+        }
+      }
+    },
+    "ze1": {
+      "gate": "zd_check1",
+      "jobs": {
+        "zea7sjt": {
+          "entry": "border_worker",
+          "minutes": 120,
+          "mem_gib": 12,
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zeb7sjt": {
+          "entry": "border_worker",
+          "minutes": 120,
+          "mem_gib": 12,
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "zee7sjt": {
+          "entry": "border_worker",
+          "minutes": 190,
+          "mem_gib": 35,
+          "cases": {
+            "sizes": [
+              7
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "explicit"
+          }
+        },
+        "zee8s": {
+          "entry": "border_worker",
+          "minutes": 480,
+          "mem_gib": 92,
+          "cases": {
+            "sizes": [
+              8
+            ],
+            "sectors": [
+              "S"
+            ],
+            "kind": "explicit"
+          }
+        },
+        "zee8j": {
+          "entry": "border_worker",
+          "minutes": 480,
+          "mem_gib": 92,
+          "cases": {
+            "sizes": [
+              8
+            ],
+            "sectors": [
+              "J"
+            ],
+            "kind": "explicit"
+          }
+        },
+        "zee8t": {
+          "entry": "border_worker",
+          "minutes": 480,
+          "mem_gib": 92,
+          "cases": {
+            "sizes": [
+              8
+            ],
+            "sectors": [
+              "T"
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "ze_check1": {
+      "gate": "zd_check1",
+      "source": "ze1",
+      "jobs": {
+        "zeverify": {
+          "entry": "border_audit",
+          "minutes": 40,
+          "mem_gib": 7,
+          "inputs": [
+            "zea7sjt",
+            "zeb7sjt",
+            "zee7sjt",
+            "zee8s",
+            "zee8j",
+            "zee8t"
+          ],
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "inputs": {
+              "zea7sjt": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zeb7sjt": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "zee7sjt": {
+                "sizes": [
+                  7
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "explicit"
+              },
+              "zee8s": {
+                "sizes": [
+                  8
+                ],
+                "sectors": [
+                  "S"
+                ],
+                "kind": "explicit"
+              },
+              "zee8j": {
+                "sizes": [
+                  8
+                ],
+                "sectors": [
+                  "J"
+                ],
+                "kind": "explicit"
+              },
+              "zee8t": {
+                "sizes": [
+                  8
+                ],
+                "sectors": [
+                  "T"
+                ],
+                "kind": "explicit"
+              }
+            },
+            "checks": [
+              "anchor",
+              "caps",
+              "closure",
+              "coefficients",
+              "contact",
+              "explicit",
+              "frames",
+              "leg",
+              "low",
+              "nesting",
+              "parent",
+              "rank",
+              "replay",
+              "sign",
+              "support",
+              "trace",
+              "common8"
+            ]
+          }
+        }
+      }
+    },
+    "zf1": {
+      "gate": "ze_check1",
+      "jobs": {
+        "zfa9sjt": {
+          "entry": "border_worker",
+          "minutes": 240,
+          "mem_gib": 26,
+          "cases": {
+            "sizes": [
+              9,
+              10
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zfa11sj": {
+          "entry": "border_worker",
+          "minutes": 340,
+          "mem_gib": 34,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "sectors": [
+              "S",
+              "J"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zfa11t": {
+          "entry": "border_worker",
+          "minutes": 400,
+          "mem_gib": 26,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "sectors": [
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zfa12sj": {
+          "entry": "border_worker",
+          "minutes": 450,
+          "mem_gib": 48,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "S",
+              "J"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zfa12t": {
+          "entry": "border_worker",
+          "minutes": 480,
+          "mem_gib": 42,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "zfb9sjt": {
+          "entry": "border_worker",
+          "minutes": 240,
+          "mem_gib": 26,
+          "cases": {
+            "sizes": [
+              9,
+              10
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "zfb11sj": {
+          "entry": "border_worker",
+          "minutes": 340,
+          "mem_gib": 34,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "sectors": [
+              "S",
+              "J"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "zfb11t": {
+          "entry": "border_worker",
+          "minutes": 400,
+          "mem_gib": 26,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "sectors": [
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "zfb12sj": {
+          "entry": "border_worker",
+          "minutes": 450,
+          "mem_gib": 48,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "S",
+              "J"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "zfb12t": {
+          "entry": "border_worker",
+          "minutes": 480,
+          "mem_gib": 42,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        }
+      }
+    },
+    "zf_check1": {
+      "gate": "ze_check1",
+      "source": "zf1",
+      "jobs": {
+        "zfverify": {
+          "entry": "border_audit",
+          "minutes": 40,
+          "mem_gib": 7,
+          "inputs": [
+            "zfa9sjt",
+            "zfa11sj",
+            "zfa11t",
+            "zfa12sj",
+            "zfa12t",
+            "zfb9sjt",
+            "zfb11sj",
+            "zfb11t",
+            "zfb12sj",
+            "zfb12t"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "inputs": {
+              "zfa9sjt": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zfa11sj": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "S",
+                  "J"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zfa11t": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zfa12sj": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "S",
+                  "J"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zfa12t": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "zfb9sjt": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "zfb11sj": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "S",
+                  "J"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "zfb11t": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "zfb12sj": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "S",
+                  "J"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "zfb12t": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "checks": [
+              "anchor",
+              "closure",
+              "coefficients",
+              "contact",
+              "frames",
+              "leg",
+              "low",
+              "nesting",
+              "parent",
+              "rank",
+              "replay",
+              "sign",
+              "support",
+              "trace",
+              "common"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

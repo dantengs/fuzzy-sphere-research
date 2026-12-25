@@ -1,0 +1,361 @@
+% Compile twice with XeLaTeX. Self-contained: no external figures or bibliography.
+\documentclass[UTF8,zihao=-4,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,bm,booktabs,tabularx,array,tikz,xcolor,fancyhdr,enumitem,listings,xurl,hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{173B50}\definecolor{accent}{HTML}{087F8C}\definecolor{pale}{HTML}{EFF5F6}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=accent,pdftitle={从模糊球到 exact-L：DQCP 原理与代码学习手册},pdfauthor={项目学习资料}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small 从模糊球到 exact-L}\fancyhead[R]{\small 原理与代码}\fancyfoot[C]{\thepage}
+\setlength{\parindent}{2em}\setlength{\parskip}{5pt}\linespread{1.12}
+\setcounter{tocdepth}{1}
+\setlist{nosep,leftmargin=2em}\renewcommand{\arraystretch}{1.25}
+\ctexset{section={format=\Large\bfseries\color{ink}},subsection={format=\normalsize\bfseries\color{ink}}}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{pale},frame=single,rulecolor=\color{pale},breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\lesson}[2]{\clearpage\section{#1}\noindent\textcolor{accent}{\textbf{这一节要回答：}#2}\par}
+\newcommand{\point}[1]{\begin{quote}\color{ink}\bfseries #1\end{quote}}
+\newcommand{\ket}[1]{\lvert #1\rangle}\newcommand{\bra}[1]{\langle #1\rvert}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\begin{titlepage}
+\vspace*{20mm}\noindent{\color{accent}\Large FUZZY SPHERE / DQCP}\par
+\vspace{10mm}\noindent{\Huge\bfseries\color{ink}从模糊球到 exact-L}\par
+\vspace{6mm}\noindent{\LARGE DQCP 原理与代码学习手册}\par
+\vspace{12mm}\noindent{\large 从单粒子轨道、费米多体空间，到角动量约化、\par 矩阵作用、内存预算与可恢复数据。}\par
+\vspace{15mm}
+\begin{tikzpicture}[node distance=10mm,box/.style={draw=accent,rounded corners,fill=pale,text width=36mm,minimum height=15mm,align=center},>=Stealth]
+\node[box](a){球面与 LLL\\有限轨道空间};\node[box,right=of a](b){对称性与 exact-L\\保留目标物理态};\node[box,right=of b](c){按块求谱与保存\\控制真实内存};\draw[->,thick](a)--(b);\draw[->,thick](b)--(c);
+\end{tikzpicture}
+\vfill
+\noindent\textbf{适合读者}\quad 学过基础量子力学、矩阵和角动量，但不熟悉模糊球计算。\par
+\noindent\textbf{代码基准}\quad Kimi 前 \code{c2c0c8c} 冻结源码；后续优化仅作对照。\par
+\noindent\textbf{证据日期}\quad 2026 年 9 月 20 日。N6/N8 对象实测与 N6--11 整数维数计数；未执行 N11 求谱。\par
+\vspace{5mm}\noindent\small 本文首先讲原始求谱。KK 只说明后处理所需接口。数学上的精确对称约化、有限尺寸物理近似、数值求解误差，将始终分开讨论。
+\end{titlepage}
+\tableofcontents
+\vfill\noindent\small 建议先顺读第 1--8 节理解计算空间，再读第 9--14 节理解实际资源和结果。最后按第 15 节进入源码。所有代码路径均相对本项目的冻结参考目录，详见文末。
+
+\lesson{我们到底在求什么？}{一个球面上的多体谱，为什么能告诉我们临界物理？}
+我们研究的是两个空间维度加一个时间维度的量子系统。空间取二维球面 $S^2$，时间仍连续，几何记为 $S^2\times\mathbb R$。球面不是三维实心球，也不是把三维材料切成球形；它只是给二维量子场论选择一种有限空间几何。
+\subsection{从多体 Hamiltonian 到低能态}
+给定相互作用 Hamiltonian $H$，求
+\begin{equation}H\ket{n}=E_n\ket{n},\qquad E_0\le E_1\le\cdots .\end{equation}
+数值输入是系统大小、相互作用和对称扇区；最原始输出应是 $E_n$、态向量及其坐标定义。能量差 $E_n-E_0$、量子数和矩阵元才是后续物理分析的材料。只输出一张无坐标身份的能谱表，会失去很多可复用信息。
+\subsection{临界点上，球面谱与局域算符相联系}
+理想三维共形场论（CFT）的径向量子化给出态--算符对应。球面半径为 $R$，非普适速度为 $v$ 时，通常写成
+\begin{equation} E_n-E_0=\frac{v}{R}\Delta_n.\end{equation}
+这里 $\Delta_n$ 是尺度维数。实际计算常用已识别的应力张量候选 $\Delta_T=3$，或守恒流候选 $\Delta_J=2$ 固定整体能标。例如
+\[\Delta_n^{(T)}=3\frac{E_n-E_0}{E_T-E_0}.\]
+这一步是物理解释和归一化，不能反过来证明某个态一定是应力张量。
+\subsection{DQCP 的特殊之处}
+去禁闭量子临界点（DQCP）描述超出普通 Landau 对称性破缺范式的临界现象。这里计算的四味模型用于研究具有 SO(5) 内部对称性的相应低能物理。原论文强调近似共形、伪临界及有限尺寸漂移，不能把有限 $N$ 的整齐能级直接等同于严格实 CFT 已被证明。
+\point{本项目的 exact-L 利用精确旋转对称性；把能量解释为共形尺度维数，则需要另外的物理证据。}
+
+\lesson{LLL 如何把球面变成有限问题？}{为什么只有 $N=2s+1$ 个轨道，而不是球面网格？}
+在球心放置磁单极，球面总磁通量取 $2s$ 个磁通量子，其中 $s$ 是整数或半整数。带电粒子形成朗道能级。最低朗道能级（lowest Landau level，LLL）有
+\begin{equation} N=2s+1,\qquad m=-s,-s+1,\ldots,s \end{equation}
+个单粒子轨道，它们构成空间旋转的自旋 $s$ 表示。$m$ 标记 $L_z$，不是球面上第 $m$ 个格点。每个轨道都由遍布球面的单极球谐函数描述。
+\subsection{投影的是单粒子轨道层，不是多体低能态}
+把场展开为 LLL 轨道的线性组合，形式上写成
+\[\psi_a(\Omega)=\sum_{m=-s}^{s}\phi_m(\Omega)c_{ma}.\]
+$a$ 是内部味指标，$c_{ma}$ 湮灭该轨道中的一个费米子。这里把面积元与归一化吸收到 $\phi_m$ 的约定中；论文原式含 $1/\sqrt{N_{\rm orb}}$，实际构造矩阵元时必须沿用论文及库的完整归一化。
+LLL 投影忽略更高朗道能级的轨道激发，但保留所选轨道内大量不同占据配置及其叠加。它绝不是“只保留整个多体系统的基态”。相互作用仍能在这个很大的多体空间产生丰富的低能谱。
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\draw[thick] (0,0)--(5.8,0) node[right]{LLL：$2s+1$ 个轨道};
+\draw[gray] (0,1.1)--(5.8,1.1) node[right]{更高朗道能级};
+\draw[gray] (0,2.1)--(5.8,2.1);
+\foreach \x in {0.4,1.2,2,2.8,3.6,4.4,5.2}\fill[accent](\x,0) circle(2pt);
+\draw[->,thick,accent] (2.8,-.3)--(2.8,-1.2) node[below,align=center]{在这些轨道上建立费米 Fock 空间\\然后求相互作用多体谱};
+\end{tikzpicture}
+\end{center}
+固定磁长度时，$R^2$ 随 $s$ 增长，增大 $N$ 就能研究更大尺度的物理。本文的 $N=6,7,\ldots,11$ 一律是每味轨道数，不是 SU($N$) 的群指标，也不是论文广义 Sp 模型的味数推广参数。
+
+\lesson{“模糊”指什么？}{有限维坐标为何不对易，又如何保持旋转？}
+普通单位球的坐标 $x_\mu$ 作为乘法算符彼此对易。但是先投影到 LLL，再在这个子空间计算坐标乘积，结果不再等于未投影坐标的普通乘积。原论文的直接投影坐标满足
+\begin{equation}
+X_\mu=\frac{L_\mu}{s+1},\quad [X_\mu,X_\nu]=\frac{i}{s+1}\epsilon_{\mu\nu\rho}X_\rho,
+\quad \sum_\mu X_\mu^2=\frac{s}{s+1}I.
+\end{equation}
+这里 $L_\mu$ 是单粒子自旋 $s$ 的角动量矩阵，取 $\hbar=1$。不要把上述直接投影坐标与另一种人为归一化的 $L_\mu/\sqrt{s(s+1)}$ 混淆；后者平方和恰为 $I$，但不是这里相同规范下的直接投影结果。
+\subsection{有限分辨率，而非少数离散位置}
+有限的 $N\times N$ 矩阵代数只能容纳有限空间结构。单粒子算符空间在旋转下分解为
+\begin{equation}\mathrm{End}(V_s)\simeq V_s\otimes V_s^*
+=\bigoplus_{\ell=0}^{2s}V_\ell,\qquad
+\sum_{\ell=0}^{2s}(2\ell+1)=N^2.\end{equation}
+因此，投影后的单粒子密度只有到 $\ell=2s$ 的球谐分量。这个截止不是多体总角动量 $L$ 的统一上界；多粒子仍可以耦合成更大的总角动量。
+当 $s\to\infty$，坐标对易子的系数趋于零、平方和趋于单位球值，从而接近普通连续球面。有限 $N$ 保留了完整旋转群作用，这是模糊球相对于普通有限格点离散化的一大优势。
+\subsection{对后续优化的意义}
+由于旋转在有限尺寸就精确成立，满足旋转不变性的 $H$ 与 $L^2,L_z$ 对易。我们能在求解前按总 $L$ 严格分块，而不必等连续极限或临界极限才成立。这正是 exact-L 的物理根基。
+\point{“模糊”发生在坐标的有限矩阵表示中；exact-L 的“精确”发生在这个有限模型的对称分解中，两者不矛盾。}
+
+\lesson{四味费米子如何生成巨大的空间？}{单粒子只有几十个轨道，为何内存会迅速增长？}
+本模型有四个味 $a=1,2,3,4$，每味 $N$ 个 LLL 轨道，共 $4N$ 个单粒子模式。每个模式只能占据 0 或 1 个费米子，半填充总粒子数为 $N_e=2N$。不施加其他约束时，多体空间维数是
+\begin{equation}D_{\rm full}=\binom{4N}{2N}.\end{equation}
+增长来自占据组合，不是来自一个特别密的球面网格。
+\subsection{位串与费米反对称性}
+选定模式顺序后，一个整数的各比特可以表示占据。作用产生或湮灭算符时，符号是穿过已占据模式所需交换次数的 $(-1)$ 次方。冻结源码 \code{tower.jl:apply_ops} 的核心为
+\begin{lstlisting}
+isodd(count_ones(state & (bit-1))) && (signv=-signv)
+state = dagger ? state|bit : state&~bit
+\end{lstlisting}
+它不仅改变位串，还产生费米符号。重新排列四味耦合树时也必须计算相应符号；漏掉它，所得矩阵可能仍看起来对称，却已经不是原物理模型。
+\subsection{保粒子数及内部荷}
+记 $n_a$ 为第 $a$ 味粒子数，项目常用两个内部荷
+\[q_1=n_1-n_3,\qquad q_2=n_2-n_4,\qquad \sum_a n_a=2N.\]
+例如 $q_1=q_2=0$ 时有 $n_1=n_3$、$n_2=n_4$。但具体 $n_a$ 一般不是全部分别守恒；配对转移会改变两个簇的占据。因此不能把所有计算限制在某一个固定四味占据组合。
+\subsection{单味反对称空间}
+单味 $n$ 粒子的空间是 $\bigwedge^n V_s$，维数 $\binom Nn$。外积符号表示反对称性。后面的“四塔”先分别分解这四个单味空间，再按角动量耦合起来。因此它改变的是坐标组织方式，并未把四味之间的相互作用忽略掉。
+\point{小的单粒子数据可以生成巨大的多体空间；合理优化必须同时控制组合数和每个组合携带的数值对象。}
+
+\lesson{Hamiltonian 与三类对称性}{空间自旋、内部表示和离散标签分别是什么？}
+代码把相互作用写为
+\begin{equation}H=U_0H_{\rm den}+V_0H_{\rm pair},\qquad U_0=1\ \text{通常作为能量单位}.\end{equation}
+密度项来自密度双线性之间的相互作用；配对项通过辛形式联系味 $1$ 与 $3$、味 $2$ 与 $4$。配对产生与湮灭成对出现，保持总粒子数；它不意味着程序显式破坏粒子数或假设了配对凝聚。
+\subsection{从连续相互作用到两体矩阵元}
+旋转不变的两体势可按相对角动量 $\ell_{\rm rel}$ 分解为 Haldane 赝势。两个单粒子自旋 $s$ 的耦合总角动量为 $J_{\rm pair}=2s-\ell_{\rm rel}$。接触相互作用只保留 $\ell_{\rm rel}=0$ 通道。\code{GetDenIntTerms} 与 \code{GetPairIntTerms} 负责生成相应二次量子化项。
+论文正的配对强度对应包内负 $V_0$。历史 N6--10 参数分别为 $-0.8617$、$-0.8717$、$-0.8904$、$-0.9150$、$-0.9437$；这是特定数据的参数，不是任意尺寸通用临界公式。两体系数、常数项和球谐归一化应以 Terms 实现为准。
+\begin{center}\begin{tabularx}{\linewidth}{lYY}\toprule
+对称性 & 作用对象 & 数值标签及用途\\\midrule
+空间 SO(3) & 旋转球面轨道 & 总 $L,M$；exact-L 的分块依据\\
+内部 SO(5) & 四味内部结构 & 荷 $q_1,q_2$、Casimir $C_2$；辨认内部表示\\
+离散对称 & 粒子空穴、味置换、旋转等 & $C$、$W$ 等 character；进一步约化\\\bottomrule
+\end{tabularx}\end{center}
+四味费米子携带 Spin(5) 的四维旋量表示；相应辛群记号常写 Sp(2)，物理玻色算符体现 SO(5)。空间 SO(3) 和内部 SO(5) 是不同对称性：$L=0$ 的态仍可能是内部 vector，内部 singlet 也可以有 $L>0$。
+代码 Casimir 归一化下，singlet、vector、adjoint、对称无迹二阶 tensor 的 $C_2$ 为 $0,2,3,5$。零内部荷只表示零权，不能据此判定 singlet。
+
+\lesson{旧方法：固定 M，再从结果辨认 L}{为何同一个矩阵会包含许多不同的空间自旋？}
+官方 FuzzifiED 示例已经使用粒子数、$M=L_z$、内部荷及离散对称性。它的结构可概括为
+\begin{lstlisting}
+cfs = Confs(no, [ne, 0, 0, 0], qnd)
+bs = Basis(cfs, [P, Z1, Z2, X, R], qnf)
+hmt_mat = OpMat(Operator(bs, tms_hmt))
+enrg, st = GetEigensystem(hmt_mat, 10)
+\end{lstlisting}
+随后计算 $\bra nL^2\ket n$ 与 $\bra nC_2\ket n$ 来识别态。稀疏 ED、费米符号和离散分块已经在原库中存在，不能把这些都算作后续分支新增优化。
+\subsection{两自旋手算：同一个 M=0 包含两个 L}
+仅作为角动量示意，取两个可区分自旋 $1/2$。$M=0$ 空间由 $\ket{\uparrow\downarrow}$ 和 $\ket{\downarrow\uparrow}$ 张成，维数为 2。其总自旋本征态为
+\begin{align}
+\ket{1,0}&=(\ket{\uparrow\downarrow}+\ket{\downarrow\uparrow})/\sqrt2,\\
+\ket{0,0}&=(\ket{\uparrow\downarrow}-\ket{\downarrow\uparrow})/\sqrt2.
+\end{align}
+若只要 $L=0$，直接使用第二个态即可，矩阵由 $2\times2$ 变成 $1\times1$。这个例子不是完整 DQCP 模型，也没有代替单味费米反对称条件；它只说明固定 $M$ 与固定 $L$ 的区别。
+\subsection{一般情况下的计数}
+把多体空间写成 $\bigoplus_L(\mathcal M_L\otimes V_L)$，其中 $\mathcal M_L$ 是自旋 $L$ 的副本空间。对整数总自旋，每个 $L\ge0$ 都贡献一个 $M=0$ 分量，所以
+\[\mathcal H_{M=0}\simeq\bigoplus_L\mathcal M_L.\]
+于是固定 $M=0$ 的求解器会在同一个向量中处理多种 $L$。并非这些 $L$ 真的被旋转不变的 $H$ 物理混合，而是算法坐标没有提前把它们拆开。exact-L 正是提前完成拆分。
+
+\lesson{exact-L 第一步：最高权与多重度}{怎样找到固定总角动量，又不漏掉同一个 J 的副本？}
+单味空间先按磁量子数分块。设 $d_n(M)$ 是单味 $n$ 粒子在磁量子数 $M$ 的维数。由于角动量升算符满足
+\[L_+\ket{J,M}=\sqrt{(J-M)(J+M+1)}\ket{J,M+1},\]
+在 $M=J$ 空间中，恰好总角动量为 $J$ 的最高权态被 $L_+$ 湮灭；总角动量大于 $J$ 的态不会。因此
+\begin{equation}\ker\!\left(L_+:\mathcal H_{M=J}\to\mathcal H_{M=J+1}\right)
+=\operatorname{span}\{\ket{n,\alpha,J,J}\}.\end{equation}
+$\alpha$ 枚举相同 $J$ 的独立副本。这是实际物理多重度，不是重复存储，应完整保留。
+\subsection{与源码逐步对照}
+\begin{lstlisting}
+blocks(t,n)          # occupation bitstrings grouped by 2M
+highest_weights(t,n)# nullspace of L+ in each nonnegative M
+multiplets(t,n)     # number of columns for each 2J
+\end{lstlisting}
+\code{highest_weights} 调用 \code{block_operator} 建立升算符，并用 \code{robust_nullspace} 的 SVD 提取核。代码的 $M,J$ 等变量常是\textbf{二倍角动量整数}：升一步对应整数加 2。\code{two_L=2} 表示物理 $L=1$。
+\subsection{为什么最高权基底需要保存？}
+当多重度为 $r>1$，核空间中的任意正交旋转都还是合法最高权基底。若今天得到 $U$，明天 SVD 得到 $UW$，则同一个物理态的坐标会相应改变。数学空间相同，不代表向量文件可直接互换。
+因此要保存实际最高权矩阵、位串顺序与基底身份，或实现严格一致的坐标转换。仅保存 $N,J,\alpha$ 的个数无法恢复相位和多重度空间方向。
+\subsection{独立维数核对}
+更一般地，自旋 $L$ 的副本数为 $d(M=L)-d(M=L+1)$。这是因为 $d(M)$ 统计所有总自旋不小于 $M$ 的副本。该整数差分可以独立检查四塔通道总维数，完全不需要构建 Hamiltonian。
+
+\lesson{exact-L 第二步：四塔耦合与约化矩阵元}{如何由四个小空间组织目标 L 的所有态？}
+先把味 $1,3$ 耦合成一簇、味 $2,4$ 耦合成另一簇，再耦合到总 $L$：
+\begin{equation}\ket{[(n_1\alpha_1J_1,n_3\alpha_3J_3)J_{13},
+(n_2\alpha_2J_2,n_4\alpha_4J_4)J_{24}]LM}.
+\end{equation}
+\begin{center}\begin{tikzpicture}[>=Stealth,node distance=9mm]
+\node (a) at (0,1.8){味 1：$J_1$};\node (b) at (3,1.8){味 3：$J_3$};\node (c) at (6,1.8){味 2：$J_2$};\node (d) at (9,1.8){味 4：$J_4$};
+\node[draw=accent,fill=pale] (e) at (1.5,.6){$J_{13}$};\node[draw=accent,fill=pale](f) at (7.5,.6){$J_{24}$};\node[draw=accent,fill=pale](g) at (4.5,-.7){目标 $L,M$};
+\foreach \u/\v in {a/e,b/e,c/f,d/f,e/g,f/g}\draw[->](\u)--(\v);
+\end{tikzpicture}\end{center}
+\code{four_channels} 检查粒子数、内部荷和三角条件 $|J_{13}-J_{24}|\le L\le J_{13}+J_{24}$。当 $L=0$ 时要求 $J_{13}=J_{24}$；一般 $L$ 必须分别保存二者。四塔顺序匹配辛配对结构，使配对项成为簇内作用或簇间成对转移。
+\subsection{把磁量子数依赖交给群论}
+Wigner--Eckart 定理在本项目约定下写作
+\[\bra{J'M'}T_q^{(k)}\ket{JM}
+=\frac{C_{JM,kq}^{J'M'}}{\sqrt{2J'+1}}
+\langle J'\Vert T^{(k)}\Vert J\rangle .\]
+CG 系数处理 $M,M',q$；约化矩阵元（RME）保留动力学及多重度信息。\code{stretched} 从最高权矩阵元提取 RME，\code{rme_t}、\code{rme_create1} 缓存密度张量和单粒子产生算符的 RME。簇级函数再通过 6j/9j 重耦合和费米符号合成。
+\code{pandya_coefficients} 把同一两体相互作用重写成适合密度通道收缩的表示。其作用是代数重排，并非拟合一个新的近似 Hamiltonian。省去不必要磁分量，同时保留所有 $\alpha$，才是正确的压缩。
+
+\lesson{维数到底缩小了多少？}{exact-L 为何有效，但 N11 仍然很大？}
+下表是在半填充、$q_1=q_2=0$ 下的整数计数。\textbf{尚未施加离散对称压缩，也没有只选内部 SO(5) singlet。} 本轮计数来自占据权重卷积及 $d(L)-d(L+1)$，不是 N11 Hamiltonian 运行结果。
+\begin{center}\small\begin{tabular}{rrrrr}\toprule
+$N$ & 固定 $M=0$ & exact $L=0$ & exact $L=1$ & exact $L=2$\\\midrule
+6 & 23,096 & 556 & 1,497 & 2,331\\
+7 & 237,884 & 3,564 & 10,248 & 16,200\\
+8 & 2,594,212 & 26,452 & 77,180 & 124,068\\
+9 & 29,549,824 & 213,944 & 631,892 & 1,024,604\\
+10 & 348,468,960 & 1,861,956 & 5,522,928 & 9,019,024\\
+11 & 4,226,944,256 & 17,137,224 & 50,998,712 & 83,670,784\\\bottomrule
+\end{tabular}\end{center}
+N8 的 $L=0$ 比 $M=0$ 小约 98.1 倍；N11 仍小约 246.65 倍。但 N11 的 $L=0$ 已比 N10 大 9.20 倍。这说明 exact-L 没有在 N11 数学失效，而是压缩后的剩余空间仍迅速增长。
+\subsection{再叠加离散对称}
+\code{compact_isometry} 构造目标离散 character 的等距映射 $U$，满足 $U^\dagger U=I$。紧凑空间 Hamiltonian 为
+\[H_c=U^\dagger H_LU.\]
+历史后端的中性 $L=0,C^+W^{+++}$ 维数为：N6 的 $556\to75$，N8 的 $26452\to1995$，N9 的 $213944\to14238$。这些是特定离散块的历史验证值，不能外推成 N11 已测维数。
+\subsection{为什么不同 L 不能机械沿用同一个 character？}
+在 $M=0$ 的约定中，$C=P R_y$，而 $R_y$ 的相位是 $(-1)^L$，所以 $P=C(-1)^L$。若要物理 $P=+$，$L=0,1,2$ 应分别选 $C=+,-,+$。非零荷空间还要检查某个味置换是否把自己映到别的荷空间。
+\point{应比较同一物理任务、同一已使用对称性后的矩阵维数；不能把 98 倍直接解释成相对旧生产程序的时间加速倍数。}
+
+\lesson{BlockLazy：没有大矩阵，怎样做 Hx？}{矩阵维数很大，是否就必须存储其全部元素？}
+迭代求谱主要需要反复计算 $y=Hx$，不一定需要矩阵所有元素。四塔结构使一类块可因式分解。把态向量按左右簇指标排列成矩阵 $X$ 后，某个任务计算
+\begin{equation}Y\mathrel{+}=c\,R_{24}XR_{13}^{\mathsf T}.\end{equation}
+在这里的实数基底下，$R_{24}$ 和 $R_{13}$ 是两簇因子，$c$ 包含耦合及重耦合系数。这与相应 Kronecker 块作用等价，却避免存储巨大的张量积矩阵。
+\subsection{代码中的准备与执行}
+\begin{lstlisting}
+build_block_lazy_sector
+  -> build_lazy_sector -> cluster_transition_tables
+  -> build_cluster_layouts / build_coupled_groups
+  -> assemble_transition_block -> BlockTask
+
+mul!(y, BlockAction, x)
+  -> gather_layout!       # vector -> cluster matrices
+  -> contract_owner!      # small matrix contractions
+  -> scatter_layout!      # cluster matrices -> vector
+\end{lstlisting}
+源码 \code{contract_owner!} 的前两步是
+\begin{lstlisting}
+mul!(t.scratch, t.left, A.inputs[t.input])
+# Followed by multiplication with the right factor.
+\end{lstlisting}
+\code{BlockAction} 把密度与配对贡献融合，预分配输入、输出及临时矩阵。配对转移同时包含正向与伴随，保证完整 Hermitian 作用。按输出块分配线程，避免多个线程同时写同一位置。
+\subsection{matrix-free 不等于 memory-free}
+虽然不显式存大 $H$，程序仍需存簇矩阵、任务列表、通道布局、输入重排和 scratch。若这几层同时大量常驻，也可能比向量池还大。尤其构建阶段的小跃迁表与最终簇矩阵可能重复表示同样信息。
+紧凑求解还要执行 $x_c\to Ux_c\to H_LUx_c\to U^\dagger H_LUx_c$。因此短 compact 向量之外，可能仍需要 full exact-L 长度的 lift 缓冲。维数压缩不能自动让所有执行层对象同倍缩小。
+
+\lesson{求解器与物理验收}{为什么低能值稳定还不够，残差该怎么看？}
+迭代求谱在小子空间 $Q$ 中形成投影问题 $Q^\dagger HQ$，求 Ritz 值和向量，再用残差扩展或重启。保留 $HQ$（源码中常记 \code{AQ}）可以少做昂贵的 $Hx$，代价是多存一套长向量。这是时间换空间设计，不应一概当成浪费。
+\subsection{三种互相独立的问题}
+第一是\textbf{能量态是否收敛}：对归一化态 $v$ 计算完整
+\[r_H=Hv-Ev,\qquad \epsilon_H=\|r_H\|.\]
+第二是\textbf{内部表示是否正确}：测量 $c=\bra vC_2\ket v$ 及
+\[r_C=C_2v-cv.\]
+以期望值 $c$ 计算的小残差检验 Casimir 纯净性；若要确认特定目标表示，还应检查 $c$ 是否等于目标值，并计算 $C_2v-c_{\rm target}v$。更高表示间若存在相同 Casimir，还需额外标签。
+第三是\textbf{目标态是否找齐}：即使每个已找到向量残差很小，仍可能漏掉某个简并伙伴或更低的态。需要请求足够状态、独立计数、边界 guard 和扩窗对照。
+\subsection{近简并态中的表示辨认}
+求解器在近简并能量空间中可能返回任意正交线性组合。\code{labelled} 先在相关能量簇内对角化 $C_2$，再在相同 $C_2$ 子块内重新对角化 $H$，最后重新检验两种残差。不能只将 $\bra vC_2\ket v$ 四舍五入为最近整数。
+\subsection{Casimir 的伴随空间成本}
+内部生成元可改变 $q_1,q_2$。$C_2$ 作用可以组织为若干矩形映射的往返，示意为
+\[C_2x=\sum_a B_a^\dagger(B_ax).\]
+各 $B_a$ 通往不同内部荷空间。因此只算一个原始 sector，也可能在 $C_2$ 诊断中持有多个伴随空间。完整残差应在所有项累加后计算；各通道残差平方相加不是同一个检验。
+\point{“exact” 指有限模型目标空间未作物理态截断；数值本征求解仍有容差、收敛和完整性问题。}
+
+\lesson{N11 内存：哪些能丢，哪些必须保留？}{如何把“保存小组件、大块即用即算”变成可检验方案？}
+N11 中性 $L=2$ 未离散约化维数为 $83,670,784$。一列 Float64 载荷约 $0.62340$ GiB；作为形状示例，两个 $d\times72$ 数组约 $89.769$ GiB，一个 $d\times360$ 数组约 $224.423$ GiB。这些不是实测进程峰值 RSS。
+\subsection{本轮直接确认的保留问题}
+冻结版中 \code{assemble_transition_block} 已把小跃迁表复制进最终块，但 \code{transition_sector.transitions} 仍强引用原表。N8 临时对象实验中，family 与 active action 合并对象图为 $140150776$ B，清表后为 $57900032$ B，减少约 $58.69\%$，同一探针的 $Hx$ 变化为零。
+这是 \code{Base.summarysize} 对共享引用去重后的对象图计数，不是 RSS；也不是完整能谱回归，更不能直接宣布 N11 峰值降低相同比例。有些字段指向同一对象，例如 channels 共享引用，不能重复加总算成两份。
+\subsection{其他可优化层次}
+\code{affine_family} 保存两个组件 action，\code{at(f,V0)} 再生成融合 action，可能常驻三套可变缓冲。只读物理计划与可变 workspace 可分开，单活动求解只借一套 workspace。完整 $C_2$ 的多个伴随荷 action 可按批次执行；诊断中的 $V,HV,CV$ 可按列或简并簇处理。
+转置实体复制也存在，但本轮 N6/N8 未证实同一 action 内重复转置相同源矩阵，所以不能将这一猜测写成已量化主瓶颈。
+\subsection{区分已经存在的改造与已验证能力}
+后续本地 \code{kimi-ds-gemini} 工作树已出现装配表剥离、流式 $C_2$ 和 cache 清理代码，但相关文件有未提交修改。它们不能等同于某历史提交或远端部署已具备的能力。本轮没有 N11 求谱、峰值 RSS 或完整回归结果。
+当前本地 \code{run_dqcp_sector.jl} 入口未传 \code{compact/characters}，而模型默认 \code{compact=false}。其默认 \code{nev=6} 对应 width=8、capacity=80；在上述未约化 $L=2$ 维数下，仅 $Q/AQ$ 载荷约 99.74 GiB。支持 compact 的接口存在，不代表实际调用已启用；也不能据此推断所有历史 N11 作业使用同一入口。
+\point{优化对象的生命周期，往往比立刻更换物理算法更直接；是否成功，仍须以相同物理问题下的谱与完整 action 残差确认。}
+
+\lesson{缓存与小批次并行的平衡}{为什么全部重算和全部常驻都不是普遍最优？}
+\begingroup\small
+按需生成的关键是分层，而不是每次 $Hx$ 都从最高权开始重建整个 Hamiltonian。N11 单味原始空间至多为 $\binom{11}{5}=462$ 维；爆炸主要发生在四味组合及其大块。若某块构造很贵且每次迭代都用，完全丢弃可能极大延长总计算。
+\begin{center}\begin{tabularx}{\linewidth}{lYY}\toprule
+层次 & 候选对象 & 策略\\\midrule
+常驻小组件 & 最高权基底、必要单味 RME、CG/6j/9j、小味生成元 & 保留身份与约定；仍计容量\\
+有界中等缓存 & 热门簇块、重耦合组合块、转置 & 按唯一存储计数；预算淘汰\\
+短期大对象 & 大 output-owner 块、伴随荷工作区、诊断列批 & 消费后释放或复用\\
+必须的求解状态 & 当前 Krylov 空间、已收敛态 & 有界重启与持久化，检查多重度\\\bottomrule
+\end{tabularx}\end{center}
+\subsection{缓存 key 是物理正确性的一部分}
+key 至少需要系统大小、基底身份、输入/输出量子数、算符通道和规范约定。两块形状相同并不表示数值可共享。缓存还要区分可变数组与只读计划；多个求解共享同一 scratch 会产生竞争和错误结果。
+\subsection{并行应按内存预算，而不是按 CPU 数量}
+不同 $L$ 可独立求解、顺序保存；同一 sector 的不同耦合点还能共享部分只读结构。但每个活动求解都需要自己的向量池和工作区。总峰值近似
+\begin{equation}
+M_{\rm peak}\approx M_{\rm shared}+\sum_{j\in\rm active}
+(M_{{\rm solver},j}+M_{{\rm work},j})+M_{\rm build}+M_{\rm I/O}.
+\end{equation}
+小批次的优势是控制同时存活的大对象，便于在给定内存下增加吞吐；同时开更多任务本身不会减少总内存。先测一个大 sector，再增加预算允许的小任务，通常比所有 sector 同时装配更可控。
+\subsection{小组件重建的直接证据与局限}
+本轮 N8 清除簇跃迁表后，仅从 Tower/小 RME 重建 12 个抽样簇块，与原块相对误差均为零；Tower 对象图约 3.62 MiB，原跃迁表约 80.66 MiB。但朴素重建某些约 12 KB 返回块会分配约 1.2--1.5 MB 临时内存。此实验支持组件重建可行，尚不是全 $H$ 或 N11 验证。
+\subsection{比较的是总工作，不只是一次乘法}
+基底构造、装配、$Hx/C_2x$ 次数、迭代次数、正交化、I/O 和重建成本都应计入总墙钟。测峰值 RSS 时应与对象图统计分列。测试使用相同 $N,L,q,V_0$、请求态数、容差、简并边界和线程配置。
+
+\par\endgroup
+\lesson{原始数据接口：先保存，再做 KK}{今天只求谱，怎样保证以后还能准确计算矩阵元？}
+一个本征向量文件只有相对于基底才有意义。建议每个 sector 完成后保存并释放，不让整个多扇区流水线常驻。\code{raw_pipeline.jl} 已提供原始数据阶段接口，适合从其语义出发改进内存，而不是重新发明不兼容文件。
+\begin{center}\small\begin{tabularx}{\linewidth}{lYY}\toprule
+接口/数据 & 保存内容 & 后续用途\\\midrule
+\code{raw_basis} & 单味最高权矩阵、实际 gauge & 恢复相同坐标\\
+\code{raw_coordinates} & 通道顺序、offset、compact 映射 $U$ & 解释每个向量分量\\
+\code{raw_sector} & $E,V$、参数、$H/C_2$ 诊断 & 原始谱与态\\
+\code{raw_window} & 全部已求态、guard、partial/closed & 判断谱窗边界\\
+\code{raw_transition} & target$\times$source 原始复矩阵元 & 稍后校准与投影\\\bottomrule
+\end{tabularx}\end{center}
+现有写盘先写临时文件再移动，配置摘要用于拒绝不匹配恢复。状态达到预算却未闭合时保存 partial，而不是宣称完成。以后应把“原始谱完成”和“后处理矩阵元完成”分别记录，避免 collect 接口让后处理阻塞原始谱交付。
+\subsection{恢复检查比文件存在更重要}
+恢复后检查形状、哈希、量子数、正交性以及抽样完整 $H/C_2$ 作用。保存 compact 向量时保留 $U$，需要时分列 lift，无需永久保存两套完整态。\code{.jls} 依赖 Julia 环境，应记录依赖与源码版本；长远可选支持分块读写的容器格式，避免写盘时复制整矩阵。
+\subsection{KK 只作为后处理}
+近似共形降算符 $K_a$ 的分析矩阵是 $\mathcal K=\sum_aK_a^\dagger K_a$。低 KK 方向可用于寻找近似 primary；它不直接加速首次 ED。需要正确的源/目标扇区和复数振幅矩阵元
+\[M_{ji}=\bra{v_j^{\rm target}}O\ket{v_i^{\rm source}}.\]
+将来在低能空间混合态时必须保存系数相位，不能只留概率。今天不做 KK，只要保留可恢复的原始态与坐标，就能把这部分昂贵分析留到以后。
+
+\lesson{实际调用关系与阅读路线}{打开项目后，先看哪几个函数最容易建立全貌？}
+以冻结参考目录为根，\code{models/SO5DQCP/src/} 是模型层，\code{packages/FuzzySphereCore/src/} 是公共数值层，\code{experiments/} 连接任务。以下是原始求谱主链的概念图，省略参数和错误处理。
+\begin{center}\begin{tikzpicture}[>=Stealth,node distance=6mm,box/.style={draw=accent,fill=pale,rounded corners,text width=128mm,align=left,font=\small,inner sep=5pt}]
+\node[box](a){\texttt{raw\_sector}：读基底、检查配置、准备目标 sector};
+\node[box,below=of a](b){\texttt{raw\_prepare / build\_sector}\quad $\to$\ \texttt{build\_block\_lazy\_sector}\\\texttt{Tower / highest\_weights / four\_channels}，簇布局与块任务};
+\node[box,below=of b](c){\texttt{compact\_isometry}\quad $\to$\ $U$；\texttt{affine\_family / at}\quad $\to$\ $H(V_0)$};
+\node[box,below=of c](d){\texttt{raw\_window / lowest\_states}\quad $\to$\ \texttt{mul! / BlockAction}\\迭代求谱、扩窗、保存 partial};
+\node[box,below=of d](e){\texttt{labelled / so5\_casimir}：近简并空间内辨认 $C_2$，完整残差};
+\node[box,below=of e](f){\texttt{save\_raw / raw\_manifest}：态、坐标、物理参数、谱窗边界};
+\foreach \u/\v in {a/b,b/c,c/d,d/e,e/f}\draw[->,thick](\u)--(\v);
+\end{tikzpicture}\end{center}
+\subsection{三轮阅读，而不是逐文件背诵}
+第一轮读官方示例和 \code{raw_pipeline.jl}，理解输入与最终结果。第二轮读 \code{tower.jl} 的 \code{highest_weights}、\code{four_channels}，再读 \code{blocks.jl}，把每个索引对应到物理量。第三轮读 \code{action.jl}、公共 \code{lowest_states} 与 \code{raw_helpers.jl:labelled}，跟踪每个大数组的创建、共享、最后使用与释放。
+阅读任何一个矩阵时都问：行列各是哪一空间？它是只读物理块还是可变 scratch？是否改变内部荷？尺寸由哪个量子数决定？同一内存是否被多个字段引用？这些问题比只看类型名更能定位内存问题。
+\small\noindent 源码摘录保持原逻辑，本文示意调用图不是可直接运行的新入口。冻结目录只含相关文件，完整环境仍需原仓库与依赖。
+
+\lesson{自测：五个问题与简短解答}{能否把物理空间、算法空间与内存对象区分清楚？}
+\subsection{1. N=8 有多少单粒子模式，半填充是多少粒子？}
+答案：每味 8 个轨道，四味共 32 个模式，半填充 $N_e=16$。未经约化维数为 $\binom{32}{16}$。不能把 $N=8$ 理解为只有 8 个多体态或内部 SO(8)。
+\subsection{2. 为什么相邻 M 空间的维数差给出 L=0 维数？}
+答案：每个整数 $L\ge1$ 副本在两个磁量子数空间各出现一次，相减抵消；$L=0$ 只在 $M=0$ 出现。这个推理在固定且被旋转保持的粒子数和内部荷条件下成立。
+\subsection{3. 固定 L=0、q=0，是否已得到 SO(5) singlet？}
+答案：没有。$L$ 是空间旋转标签，$q$ 是内部权；非平凡内部表示可以有零权。还需测完整 Casimir 及其残差，必要时在近简并空间中分辨表示。
+\subsection{4. H 不显式存储，为什么还可能 OOM？}
+答案：Krylov 向量池、$HQ$、簇因子、装配表、lift、$C_2$ 伴随空间、诊断矩阵和保存缓冲均可占内存。matrix-free 只说明不保存完整矩阵元素，并不保证上述对象很小。
+\subsection{5. 丢掉最高权矩阵、以后重新 SVD，能直接读旧 V 吗？}
+答案：一般不能。重新得到的最高权基底可能在 $\alpha$ 多重度空间中旋转，还可能改变相位。必须保存基底或计算严格坐标变换。只核对维数相同不足以保证矩阵元正确。
+\subsection{把学习结果用于下一次优化}
+可先选择一个已验证的小尺寸 sector，画出对象生命周期，确认哪些只在装配时使用；在临时副本上剥离该层，比较随机探针 $Hx$、完整低能谱及多重度。随后再增加尺寸与并发，用同一物理标准检查结果。
+不应通过删掉难收敛态、降低请求窗口、忽略简并伙伴、放松 Casimir 检查来“降低内存”。那会改变问题或失去验收能力。优先消除无用驻留、限制工作区、分批诊断和可恢复存盘，才是在保持物理任务的前提下优化。
+
+\clearpage\section*{术语、符号与来源}\addcontentsline{toc}{section}{术语、符号与来源}
+\small
+\noindent\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{35mm}YY}\toprule
+符号/术语 & 中文含义 & 本文使用边界\\\midrule
+$s,N=2s+1$ & 单粒子角动量、每味轨道数 & 不等于内部群的大 $N$\\
+$L,M$ & 多体总角动量与磁量子数 & 空间 SO(3)\\
+$J_a,J_{13},J_{24}$ & 单味及簇角动量 & 四塔耦合的中间标签\\
+$\alpha$ / multiplicity & 同一角动量的副本标签 & 必须完整保留\\
+LLL / Fock space & 最低朗道能级 / 占据多体空间 & 单粒子投影后再建多体态\\
+RME / recoupling & 约化矩阵元 / 重耦合 & 群论因子与动力学分离\\
+sector / character & 对称扇区 / 离散表示标签 & 必须核对稳定子与相位\\
+matrix-free / workspace & 不显式存完整矩阵 / 执行工作区 & 仍可能有大块常驻\\
+RSS / MiB / GiB & 进程驻留内存 / 二进制单位 & $1$ MiB=$2^{20}$ B，GiB=$2^{30}$ B\\
+$C_2$ / $\mathcal K$ & 内部 Casimir / KK 分析矩阵 & 两者均非空间 $L^2$\\\bottomrule
+\end{tabularx}
+\subsection*{物理原文与代码依据}
+\begin{enumerate}[leftmargin=1.8em]
+\item Z. Zhou, L. Hu, W. Zhu, Y.-C. He, \emph{The SO(5) Deconfined Phase Transition under the Fuzzy Sphere Microscope: Approximate Conformal Symmetry, Pseudo-Criticality, and Operator Spectrum}, Phys. Rev. X \textbf{14}, 021044 (2024). 本文阅读本地论文原始 TeX：\code{paper_round_1_0929_clean.tex}，重点为模型/LLL、投影坐标和数值方法部分；未把原文的伪临界证据改写为严格 CFT 结论。
+\item FuzzifiED 本地安装示例 \code{TI4R3/examples/so5_dqcp_spectrum.jl}：旧 M-scheme 入口、Hamiltonian、$L^2/C_2$ 标签与能标归一化。
+\item Kimi 前冻结源码：\code{docs/pre_kimi_c2c0c8c_reference/}，提交 \code{c2c0c8cc03129e1f00e83d6240d18a4d8fcee59c}；各文件 Git blob 来源见 \code{SOURCE.json}。
+\item 项目 \code{docs/} 目录中《Kimi 前 DQCP 分支：物理与函数调用详解》与《ExactL N11 内存瓶颈与按需组件审查》，文件日期均为 20260920。
+\item 本轮可复核数据：\code{review/pre_kimi_memory_20260920/dimension_counts.toml}、\code{N6_retention.toml}、\code{N8_retention.toml}、\code{N8_direct_blocks.toml} 及同目录脚本。维数来自整数计数；对象实测为单 Julia 线程、BLAS=1，未执行 ED。
+\end{enumerate}
+\noindent\textbf{证据边界：}本手册不报告新 N11 求谱成功，也不把后续未提交工作树改造当成部署事实。历史性能、小 N 对象实验和严格整数计数分别回答不同问题。
+\end{document}

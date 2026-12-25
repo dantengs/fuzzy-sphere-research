@@ -1,0 +1,12 @@
+diff --git a/src/so3lver/core/seg_space.jl b/src/so3lver/core/seg_space.jl
+--- a/src/so3lver/core/seg_space.jl
++++ b/src/so3lver/core/seg_space.jl
+@@ -196,7 +196,7 @@ function BuildSegSpaces(no :: Int64, sec :: Matrix{Int64}, qnd :: Vector{QNDi
+         l2c2_mat = OpMat(Operator(bs[isec], l2c2_ratio * tms_l2 + tms_c2) ; num_th, disp_std = false)
+         nsti = nst_max[isec]
+         if (nsti == 0 || nsti ≥ bs[isec].dim)
+-            l2c2_val, st = eigen(Hermitian(Matrix(l2c2_mat)))
++            l2c2_val, st = eigen!(Hermitian(Matrix(l2c2_mat)))
+         else
+             l2c2_val, st = diag_method(no, seci, bs[isec], l2c2_mat, nsti)
+         end

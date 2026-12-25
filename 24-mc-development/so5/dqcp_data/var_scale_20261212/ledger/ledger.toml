@@ -1,0 +1,140 @@
+[meta]
+title = "SO(5) PQMC 变分扩样与 V2 对照"
+page_title = "变分扩样"
+updated = "2026-12-12 17:49"
+queue_checked = "ResearchCluster normal 队列及逐链产物"
+note = "每项为 Slurm 数组，每个子任务 8 条独立链。1,152 条链与 414,720 个场全部核验。N=12 辅助权重二阶矩的跨节点差异用高精度求和复核，拟合输入一致。"
+
+[[workstream]]
+id = "V"
+title = "独立版 c6777ab"
+goal = "复现旧 V2 主组并检验双算符方法。每链三块各 120 次，训练与验证按 1 比 2 预分配。"
+
+[[batch]]
+id = "n8-0"
+ws = "V"
+kind = "cluster"
+title = "N=8 新链采样"
+date = "2026-12-12"
+status = "done"
+summary = "预热 800 扫，随后每 2 扫测量一次。"
+docs = ["../n8.json","../work.py"]
+outputs = ["/scratch/researcher/dqcp_scale_20261212.8bJXOz/n8/"]
+
+[[batch.job]]
+id = "24743"
+name = "链 0–31"
+status = "failed"
+res = "4 × 8 核，每组 5200 MiB"
+note = "计算节点缺 libquadmath，启动失败，未采样。"
+replaced_by = "24757"
+
+[[batch.job]]
+id = "24757"
+name = "链 0–31"
+status = "done"
+res = "4 × 8 核，每组 5200 MiB"
+replaces = "24743"
+note = "重新链接私有目录运行库，沿用原始输入。"
+
+[[batch.job]]
+id = "24774"
+name = "链 32–383"
+status = "done"
+res = "44 × 8 核，每组 5200 MiB"
+
+[[batch]]
+id = "n12-0"
+ws = "V"
+kind = "cluster"
+title = "N=12 新链采样"
+date = "2026-12-12"
+status = "done"
+summary = "预热 1000 扫，随后每 2 扫测量一次。"
+docs = ["../n12.json","../work.py"]
+outputs = ["/scratch/researcher/dqcp_scale_20261212.8bJXOz/n12/"]
+
+[[batch.job]]
+id = "24742"
+name = "链 0–63"
+status = "failed"
+res = "8 × 8 核，每组 5200 MiB"
+note = "计算节点缺 libquadmath，启动失败，未采样。"
+replaced_by = "24756"
+
+[[batch.job]]
+id = "24756"
+name = "链 0–63"
+status = "done"
+res = "8 × 8 核，每组 5200 MiB"
+replaces = "24742"
+note = "重新链接私有目录运行库，沿用原始输入。"
+
+[[batch.job]]
+id = "24773"
+name = "链 64–383"
+status = "done"
+res = "40 × 8 核，每组 5200 MiB"
+
+[[batch.job]]
+id = "24775"
+name = "链 384–767"
+status = "done"
+res = "48 × 8 核，每组 5200 MiB"
+
+[[batch]]
+id = "n8-1"
+ws = "V"
+kind = "cluster"
+title = "N=8 同场补测"
+date = "2026-12-12"
+status = "done"
+summary = "按场哈希回放、核验原通道并汇总矩阵。"
+docs = ["../n8.json","../probe.py"]
+outputs = ["/scratch/researcher/dqcp_scale_20261212.8bJXOz/n8/"]
+
+[[batch.job]]
+id = "24904"
+name = "链 0–31"
+status = "done"
+res = "4 × 8 核，每组 9600 MiB"
+after = ["24757"]
+
+[[batch.job]]
+id = "24955"
+name = "链 32–383"
+status = "done"
+res = "44 × 8 核，每组 9600 MiB"
+after = ["24774"]
+
+[[batch]]
+id = "n12-1"
+ws = "V"
+kind = "cluster"
+title = "N=12 同场补测"
+date = "2026-12-12"
+status = "done"
+summary = "按场哈希回放、核验原通道并汇总矩阵。"
+docs = ["../n12.json","../probe.py"]
+outputs = ["/scratch/researcher/dqcp_scale_20261212.8bJXOz/n12/"]
+
+[[batch.job]]
+id = "24905"
+name = "链 0–63"
+status = "done"
+res = "8 × 8 核，每组 9600 MiB"
+after = ["24756"]
+
+[[batch.job]]
+id = "24956"
+name = "链 64–383"
+status = "done"
+res = "40 × 8 核，每组 9600 MiB"
+after = ["24773"]
+
+[[batch.job]]
+id = "24957"
+name = "链 384–767"
+status = "done"
+res = "48 × 8 核，每组 9600 MiB"
+after = ["24775"]

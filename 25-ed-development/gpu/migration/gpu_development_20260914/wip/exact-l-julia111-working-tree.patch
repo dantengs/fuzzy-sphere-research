@@ -1,0 +1,1045 @@
+diff --git a/README.md b/README.md
+index e9b0083..1d0b02d 100644
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,92 @@
+ # O(5) fuzzy-sphere quick calculation and GPU validation
+ 
++## Paper-native exact-L status
++
++The paper-native path is now separated strictly from the older full-m-scheme
++penalty oracle. `scripts/O5NativeExactLMinimal.jl` recursively couples six
++single-flavour highest-weight towers directly to fixed total `L`; its vectors
++therefore have the native exact-L dimension. The first implemented ordinary
++O(5) operator is the diagonal `n6` field component. Its N=4 spectrum agrees
++level by level with an independent dense `L^2` projection to below `1e-12`,
++and its N=6,7,8 dimensions agree exactly with the independent identity
++`dim(M=L)-dim(M=L+1)`.
++
++```powershell
++.\scripts\run_o5_native_exact_l_minimal.ps1 -N '6,7,8' -Sector 00p -Ell 0
++```
++
++The density and gradient interactions are not yet implemented in this native
++basis. They require six-tower reduced matrix elements and 6j recoupling tasks;
++until those are present, no result from this path is described as a full O(5)
++Hamiltonian spectrum or full-solver GPU-memory benchmark.
++
++## Full-m-scheme penalty oracle (not the paper-native method)
++
++The isolated projection oracle builds the real N=4 or N=6 O(5) Hamiltonian in the current
++FuzzifiED m-scheme sector, diagonalizes `L^2`, projects to one exact total
++angular momentum, and solves the projected Hamiltonian:
++
++```powershell
++$env:JULIA_DEPOT_PATH=(Resolve-Path '.julia-depot').Path
++& '..\fuzzy sphere技术学习\.runtime\julia-1.10.12\bin\julia.exe' -g0 --project=. scripts\run_exact_l_o5_pilot.jl --N 4 --sector 00p --ell 0 --nev 8
++```
++
++`--mode auto` (the default) applies a 6000-dimensional safety cap. N=6 runs
++the full dense projection oracle; N=7 writes an exact fixed-M multiplicity
++census and refuses dense projection because one 39751-square FP64 matrix alone
++would require about 11.8 GiB. Use `--mode census` to request only this cheap
++dimension test at any supported N.
++
++The checked `00p`, L=0 runs give 4450 -> 284 states at N=6 (15.67x),
++with a complete physical projected spectrum and residual checks, and
++39751 -> 1456 states at N=7 (27.30x) from the exact multiplicity census.
++The N=7 number is a target-size result, not evidence that the native coupled
++basis or its reduced GPU operator has already been implemented.
++
++For an actual N=7 or N=8 target-L spectrum without dense `L^2`, use the sparse
++positive-penalty oracle. The PowerShell entry point samples total device memory
++throughout the run and also attempts process-level sampling (which can be
++unavailable under Windows/WDDM):
++
++```powershell
++.\scripts\run_exact_l_o5_n7.ps1 -Sector 00p -Ell 0 -Nev 8 -Backend cuda
++```
++
++The same sparse entry point supports N=8 with `-N 8`; dense projection remains
++disabled at that size. CUDA physical runs default to the validated
++`SolveStates=16, Ncv=80` fast configuration. The exact-L dimension census is
++skipped because it is not needed to obtain or certify the spectrum; add
++`-Census` when the dimension report itself is required.
++
++It solves `H + mu*L^2`, applies a returned-subspace Rayleigh--Ritz repair, then
++independently checks every published vector against both the original `H` and
++`L^2`. On this Windows host it also replaces CUDA.jl's compiler-log pipe with a
++temporary-file capture before GPU calls. This produces a physical exact-L
++spectrum at N=7 and N=8, but still stores the full m-scheme sparse operator; it is an
++oracle for the future native coupled-basis implementation, not that
++implementation itself.
++
++If an oversized CUDA solve does not converge its entire requested tail, only a
++contiguous low-energy prefix passing the full-space residual gate is retained;
++the run still fails unless that prefix contains the requested states plus an
++oversolve state for the cutoff-cluster check.
++
++It writes `exact_l_spectrum.csv`, `summary.json`, and, for CUDA runs,
++`gpu_telemetry.json` under `results/exact-l-penalty/<UTC-run-id>/`. This is a
++physics and dimension oracle:
++because it obtains the projector from the already-built m-scheme `L^2`, it does
++not yet claim the construction-time or GPU-memory savings of a native coupled
++exact-L basis.
++
++The CUDA physical-fast path constructs only `H` and `L^2`, forms
++`H + mu*L^2` by sparse addition, transfers that matrix once, and calls
++KrylovKit directly so the device CSC remains resident and convergence metadata
++is retained. It deliberately keeps Arnoldi: an explicit scalar Lanczos trial
++was faster but certified only six of the nine low-energy states needed for the
++eight-state result and boundary check. A 12-state Arnoldi trial also missed one
++member of a low-energy triplet despite small individual residuals, so N>=7
++CUDA runs reject fewer than 16 solve states or `Ncv < 80`.
++
+ ## Quick start: real N=4 spectrum
+ 
+ Run the real O(5) fuzzy-sphere Hamiltonian for all seven supported sectors and
+diff --git a/docs/ai/agent-registry.json b/docs/ai/agent-registry.json
+index 2ad3564..41a1a6d 100644
+--- a/docs/ai/agent-registry.json
++++ b/docs/ai/agent-registry.json
+@@ -204,7 +204,19 @@
+       "role": "fresh independent implementation, dense-spectrum, and CUDA-result reviewer",
+       "status": "completed",
+       "verdict": "pass; confidence 0.99; no remaining P0/P1 finding"
++    },
++    {
++      "task": "n67_final_code_review",
++      "role": "independent N6/N7 quick-run implementation and fail-closed review",
++      "status": "completed",
++      "verdict": "pass; no P0/P1/P2; final-r3 source binding verified"
++    },
++    {
++      "task": "n67_final_numerical_validation",
++      "role": "independent N6/N7 final-r3 numerical, historical-spectrum, provenance, and device audit",
++      "status": "completed",
++      "verdict": "numerical pass; no P0/P1; one nonblocking performance-noise P2"
+     }
+   ],
+-  "next_route": "Scientific-compute-first M2: keep the quick command and output stable, integrate resident half-CSC matvec as eigensolver backend half_csc_cuda, and require N=4 spectrum/residual agreement with block-CUDA and dense CPU before N=6."
++  "next_route": "Instrument phase timings and add a persistent prepared-operator/session path, then integrate resident half-CSC as a preallocated solver-facing device operator and compare it directly with full-CSC CUDA."
+ }
+diff --git a/docs/ai/project-state.md b/docs/ai/project-state.md
+index e988a36..8aa5a77 100644
+--- a/docs/ai/project-state.md
++++ b/docs/ai/project-state.md
+@@ -1,11 +1,31 @@
+ # Project state
+ 
+-Last updated: 2026-09-10
++Last updated: 2026-09-14
+ 
+ ## Current checkpoint
+ 
+-- The quick scientific-compute M1 is complete. `scripts/run_o5_quick.ps1` and `scripts/o5_quick_compute.jl` now run the real O(5) N=4 Hamiltonian for all seven sectors or one selected sector and write `spectrum.csv`, `summary.json`, and raw logs. The CUDA route uses the accepted FP64 block-size-8 KrylovKit BlockLanczos adapter over CUDA/cuSPARSE; the N=4 CPU reference uses complete dense symmetric diagonalization.
++- Julia 1.11.7 now completes the native exact-L O(5) CUDA path for N=6, 7,
++  and 8 on branch `codex/exact-l-julia111-gpu-benchmark`.  A narrow Windows
++  compilecache transport workaround and isolated pinned environment remove
++  the former `pipe_open EBADF` startup failure without changing the physical
++  operator or numerical package versions.
++- The formal two-runtime batch contains two fresh-process runs per N and
++  runtime, with reversed second-pass order.  Julia 1.11.7 runs at
++  0.717x/0.715x/0.805x the Julia 1.10.12 total-compute speed for N=6/7/8,
++  but the N=8 paired warm profile reverses the result: warmed eigensolve and
++  total compute are 1.167x and 1.040x faster.  The difference is a 5.552 s
++  larger first-call GPU/Krylov compilation cost in Julia 1.11.
++- N=8 process-owned CUDA pool use changes from 90.19 MiB in Julia 1.10 to
++  80.22 MiB in Julia 1.11; reserved high water changes from 160 to 128 MiB.
++  Cross-runtime energies agree within `1.55e-15`, maximum matvec error is
++  `3.55e-16`, and maximum residual is `8.72e-9`.  Formal evidence is under
++  `results/julia-runtime-comparison/systematic-20260914T142300000Z/`.
++- The quick scientific-compute path now supports real O(5) N=4 and N=6 calculations across all seven frozen sectors, plus the bounded N=7 `00m` sector, and writes `spectrum.csv`, `summary.json`, preflight/baseline data, raw logs, and a source-hashed `runner.json`. N=6 uses the accepted FP64 block-size-8 KrylovKit BlockLanczos adapter over CUDA/cuSPARSE; N=7 keeps the accepted 128-state upstream scalar-CUDA route. N>4 CPU execution remains a reference benchmark rather than a user-facing quick backend.
+ - The verified CUDA run `results/quick/20260910T032613918Z` produced 56 rows (seven sectors times eight states), all finite, ascending, and converged, with maximum relative residual `3.1477430035362073e-9`, total runtime `24.3368384 s`, and no backend fallback. Independent dense diagonalization agrees sector-by-sector to at worst `1.3e-14`; an independent fresh CUDA rerun also passed.
++- The final source-bound N=6 correctness run `results/quick/n6-all-nev8-cuda-final-r4-20260910` produced 56 rows across all seven sectors, maximum relative residual `4.549610193693181e-15`, maximum projected device use `1945.751 MiB`, and no fallback. Its summed CUDA solve time was an anomalous `281.0457760 s`; concurrent GPU utilization near 82% was observed, so this run is not used as a representative performance point. Four earlier successful trials with the same numerical route span `79.94--100.10 s`, median `88.43 s`; against matching CPU solve medians totaling `17.96 s`, CUDA is `4.45--5.57x` slower, median `4.92x`.
++- The final source-bound N=7 correctness run `results/quick/n7-00m-nev8-cuda-final-r4-20260910` is intentionally limited to `00m`. It produced eight rows, maximum relative residual `1.8978378275706293e-14`, projected device use `1939.728 MiB`, and no fallback. Its `240.1319221 s` solve was likewise recorded under near-82% GPU utilization and excluded from representative timing. A direct same-host CPU reference solved the same `39683`-dimensional, `2926909`-nonzero, 128-state/`ncv=256` problem in `12.4614822 s`. Across five earlier successful CUDA trials the solve range is `53.83--63.20 s`, median `56.77 s` (`4.32--5.07x`, median `4.56x` slower).
++- The comparison host uses an AMD Ryzen 9 9950X (16 physical cores, 32 logical processors). The measured FuzzifiED sparse build/CPU solver path ran with one Julia thread and `FuzzifiED.NumThreads=1`; BLAS reported 16 threads. These figures therefore are not a fully parallel 16-core CPU scaling result.
++- Final independent review passed the pre-wrapper-fix numerical route with no P0/P1; final-r4 re-review is recorded in `docs/ai/validation-state.md`. Contended final timings lack continuous utilization telemetry and must not be used for bottleneck attribution.
+ - Fixed `Nev=8` cuts a continuing degenerate cluster in `00p`, `00m`, `20m`, and `11m`. The quick command warns in the terminal and records `cutoff_cluster_continues=true` in CSV and JSON; it intentionally emits exactly the requested eight rows and does not claim a complete boundary multiplet.
+ - Effective 2026-09-10, the highest development priority is scientific-compute-first: a one-command real O(5) calculation and human-readable result must precede any further receipt/schema/telemetry expansion. The controlling execution plan is `docs/ai/rapid-scientific-compute-first-plan.md`.
+ - Phase 2 development now continues on `codex/phase2-half-csc-cuda` from handoff commit `60cd9af`; `9a92cae` is in its history.
+@@ -36,13 +56,14 @@ Last updated: 2026-09-10
+ 
+ ## Next authorized development step
+ 
+-Integrate the resident half-CSC matvec into an eigensolver-facing operator without changing the quick command or output format, expose it as `-Backend half_csc_cuda`, and compare its N=4 spectra and residuals with the current block-CUDA and dense CPU references. Do not enter N=6 until this M2 path produces the same physical result. Formal receipt/schema/telemetry expansion remains deferred.
++First remove repeated setup costs from the measured quick path: introduce a persistent prepared-operator/session API and record separate startup/JIT, Hamiltonian build, CSC materialization, host-to-device, Krylov, device-to-host, residual, and cleanup timings. Then integrate resident half-CSC as a solver-facing device-vector-in/device-vector-out operator with preallocated buffers and compare it against full-CSC CUDA. Preserve the accepted N=6 per-sector solve-state schedule and the N=7 `00m` boundary; the failed 12-state N=6 pilot is evidence that oversolve must not be reduced without degeneracy/projector gates.
+ 
+ ## Scope boundaries
+ 
+ - Phase 0 does not physically validate the O(5) model.
+ - Aggregate Phase 1 is not accepted; successful bounded subclaims do not validate all O(5) sectors or production performance.
+ - The accepted full-N=6 Phase 1b evidence covers all seven frozen N=6 sectors under the project-owned adapter; it does not validate N>6, the unmodified upstream eigensolver, or production use.
++- The new quick N=7 result covers only the first eight energies of `00m`; it is not a new 95-state result and says nothing about other N=7 sectors.
+ - The N=7 result validates 95 complete states, not 96 isolated states; states 96--98 form the excluded boundary cluster.
+ - Multi-GPU execution remains future work.
+ - CUDA debug metadata is disabled with Julia `-g0` because CUDA 12.9 `ptxas` rejects the workspace's non-ASCII path in PTX line metadata; FP64 computation is unchanged.
+diff --git a/docs/ai/rapid-scientific-compute-first-plan.md b/docs/ai/rapid-scientific-compute-first-plan.md
+index 3483527..c6feb53 100644
+--- a/docs/ai/rapid-scientific-compute-first-plan.md
++++ b/docs/ai/rapid-scientific-compute-first-plan.md
+@@ -1,7 +1,7 @@
+ # 科学计算快速上手优先计划
+ 
+ 日期：2026-09-10  
+-状态：M1 已于 2026-09-10 完成；当前进入 M2，仍覆盖旧计划中与之冲突的执行顺序
++状态：M1 已于 2026-09-10 完成；用户随后明确授权提前尝试 N=6/N=7，已完成受限扩展和实测
+ 
+ ## 第一要义
+ 
+@@ -70,6 +70,12 @@ M1 的完成定义不是“测试通过”，而是仓库能实际生成一组 O
+ - 根据真实计算瓶颈决定是否实现 streamed tiling 或 host-Krylov；
+ - 每次扩展都必须先给出可用结果，再补充性能和稳定性分析。
+ 
++提前执行记录：N=6 七个 sector 已在接受的 block-size-8 CUDA 路径上实际跑通；
++N=7 仅跑通受限的 `00m` 八个低能态。当前 GPU 求解时间分别比可比 CPU
++参考的四次成功 CUDA 试验分别慢约 `4.45--5.57x`（中位 `4.92x`）和
++`4.32--5.07x`（中位 `4.54x`），因此下一阶段不应以更大 N 掩盖启动、构造、传输和
++Krylov 粒度问题。
++
+ ## 最小必要验证
+ 
+ 快速计算默认只执行会阻止错误科学结果的检查：
+@@ -104,7 +110,8 @@ M1 的完成定义不是“测试通过”，而是仓库能实际生成一组 O
+ 
+ ## 下一项唯一代码任务
+ 
+-M1 已完成。下一项唯一代码任务是保持 `run_o5_quick.ps1` 的调用和输出格式
+-不变，把 resident half-CSC matvec 接入 eigensolver-facing operator，新增
+-`-Backend half_csc_cuda`，并在 N=4 上与当前 CUDA 和 dense CPU 能谱做最小一致性
+-比较。通过前不进入 N=6。
++保持 `run_o5_quick.ps1` 的调用和输出格式不变，先实现可复用的
++prepared-operator/持久 Julia session，并分开记录 startup/JIT、Hamiltonian 构造、CSC
++物化、H2D、Krylov、D2H、残差和清理时间。这一步验证重复计算的固定成本后，
++再把 resident half-CSC matvec 以预分配、device-vector-in/device-vector-out 形式接入
++eigensolver，并与 full-CSC CUDA 直接比较。
+diff --git a/docs/ai/validation-state.md b/docs/ai/validation-state.md
+index f881493..a45a01c 100644
+--- a/docs/ai/validation-state.md
++++ b/docs/ai/validation-state.md
+@@ -1,6 +1,28 @@
+ # Validation state
+ 
+-Last updated: 2026-09-10
++Last updated: 2026-09-14
++
++## Native exact-L Julia 1.11.7 GPU migration
++
++- Status: **pass** for N=6, 7, and 8 full physical calculations under Julia
++  1.11.7; twelve formal fresh-process runs across Julia 1.10.12/1.11.7 all
++  completed.
++- Locked protocol: ordinary O(5) `00p,L=0`, FP64, 16 solve states, eight
++  reported states, `ncv=80`, `eig_tol=1e-8`, one Julia thread, one BLAS
++  thread, CUDA.jl 5.11.3, KrylovKit 0.10.4, FuzzifiED 1.3.0, CUDA runtime
++  12.9, RTX 4070.
++- Maximum cross-runtime first-eight energy error is `1.55e-15`; maximum
++  GPU/CPU matvec relative error is `3.55e-16`; maximum physical residual is
++  `8.72e-9`; maximum orthogonality defect is `1.02e-14`.
++- Fresh-process performance favors Julia 1.10.12.  Julia 1.11.7 relative
++  total-compute speed is 0.717x/0.715x/0.805x at N=6/7/8.  The N=8
++  same-process second solve favors Julia 1.11.7 by 1.167x in eigensolve and
++  1.040x in total compute, localizing the fresh-process regression to larger
++  first-call compilation overhead.
++- Primary N=8 CUDA pool used/reserved high water is 90.19/160 MiB in Julia
++  1.10 and 80.22/128 MiB in Julia 1.11.  Device-wide WDDM increments remain
++  secondary because of the 4+ GiB desktop baseline and unrelated activity.
++- Evidence: `results/julia-runtime-comparison/systematic-20260914T142300000Z/systematic_summary.json`.
+ 
+ ## Quick scientific-compute M1
+ 
+@@ -12,6 +34,17 @@ Last updated: 2026-09-10
+ - Independent verdict: **pass**, confidence `0.99`, with no remaining P0/P1 finding. P2 follow-ups are launcher portability and regression coverage.
+ - `Nev=8` intersects a continuing degenerate cluster in `00p`, `00m`, `20m`, and `11m`; terminal, CSV, and JSON warnings make this explicit. This is a fixed-count energy list, not a claim that the eighth state closes a full multiplet.
+ 
++## Quick N=6/N=7 extension and performance comparison
++
++- Final source-bound N=6 correctness output: `results/quick/n6-all-nev8-cuda-final-r4-20260910`; seven sectors, 56 published energies, summed build/solve times `2.8782321/281.0457760 s`, total Julia runtime `293.9923798 s`, maximum relative residual `4.549610193693181e-15`, maximum projected device use `1945.751 MiB`, and no fallback. GPU utilization near 82% was observed during this abnormally slow run, so it is retained for source-bound correctness rather than representative timing.
++- N=6 uses the accepted per-sector solve-state schedule: `00m=104`, `11m=32`, and 56 for the other five sectors; effective `ncv` is twice the solve-state request. A smaller 12-state pilot failed to return all requested states, so the accepted oversolve schedule is retained.
++- Final source-bound N=7 correctness output: `results/quick/n7-00m-nev8-cuda-final-r4-20260910`; bounded to `00m`, eight published energies from a 128-state solve with `ncv=256`, dimension `39683`, `2926909` nonzeros, build/solve times `3.8933873/240.1319221 s`, total Julia runtime `252.4194891 s`, maximum relative residual `1.8978378275706293e-14`, projected device use `1939.728 MiB`, and no fallback. This run also saw near-82% GPU utilization and is excluded from representative timing.
++- Both final runners bind SHA-256 values for the current Julia/PowerShell launchers and `Project.toml`/`Manifest.toml`; Julia selects the larger of wrapper and active-CUDA-UUID-matched `nvidia-smi` samples before applying the fail-closed 7.2 GiB guard.
++- CPU comparison host: AMD Ryzen 9 9950X, 16 physical cores and 32 logical processors. Actual CPU benchmark configuration was one Julia thread, `FuzzifiED.NumThreads=1`, and 16 BLAS threads. N=6 historical matching CPU solve medians sum to `17.96 s`; four non-contended/less-contended CUDA trials are `4.45--5.57x` slower (median `4.92x`). The direct N=7 `00m` CPU solve took `12.4614822 s`; five CUDA trials are `4.32--5.07x` slower (median `4.56x`). The final source-bound N=7 run is `4.93x` slower. These are solve-only comparisons, not whole-process or fully parallel CPU scaling claims.
++- Current performance conclusion: this workload does not yet amortize CUDA startup, transfers, and iterative-solver overhead. Prioritize a persistent prepared session and phase-level timing; then batch initialization/result transfers and connect resident half-CSC directly to the eigensolver with preallocated device buffers. Do not infer speed from the synthetic half-CSC storage fixture alone.
++- Scope: the new N=7 quick output is only an eight-energy `00m` result. The historical accepted 95-state complete prefix remains separate evidence and must not be attributed to this quick run.
++- Independent final-r3 review passed before the CPU-wrapper whitelist repair. Final-r4 repeats bind the repaired wrapper; their definitive independent result is recorded after the final re-review. Contended timings have no continuous utilization trace, so their slowdown cannot be assigned to a specific cause.
++
+ ## Phase 2 contract checkpoint
+ 
+ - Development branch: `codex/phase2-half-csc-cuda`, created from clean handoff HEAD `60cd9af`; `9a92cae` is an ancestor.
+diff --git a/scripts/o5_quick_compute.jl b/scripts/o5_quick_compute.jl
+index 1c8aa72..b474f63 100644
+--- a/scripts/o5_quick_compute.jl
++++ b/scripts/o5_quick_compute.jl
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env julia
+ 
+-"""Thin, user-facing O(5) N=4 spectrum calculator."""
++"""Thin, user-facing O(5) N=4/6/7 spectrum calculator."""
+ 
+ include(joinpath(@__DIR__, "O5Phase1Common.jl"))
+ using .O5Phase1Common
+@@ -20,6 +20,18 @@ const CPU_RESIDUAL_TOL = 1e-12
+ const BOUNDARY_TOL = 1e-9
+ const CUDA_BLOCK_SIZE = 8
+ const CUDA_MAXITER = 100
++const N7_SOLVER_STATES = 128
++const N6_SOLVER_STATES = Dict(
++    "00p" => 56,
++    "00m" => 104,
++    "10p" => 56,
++    "10m" => 56,
++    "20p" => 56,
++    "20m" => 56,
++    "11m" => 32,
++)
++const MEMORY_LIMIT_GIB = 7.2
++const MEMORY_LIMIT_BYTES = floor(Int, MEMORY_LIMIT_GIB * 2.0^30)
+ const CPU_DENSE_BACKEND_ID = "julia-linearalgebra-dense-symmetric-fp64-n4-reference-v1"
+ const SECTOR_TAGS = Tuple(spec.tag for spec in COARSE_SECTORS)
+ 
+@@ -30,6 +42,7 @@ function parse_cli(args)
+         "nev" => "8",
+         "backend" => "cuda",
+         "output" => "",
++        "external_used_bytes" => "",
+     )
+     aliases = Dict(
+         "--N" => "N",
+@@ -37,6 +50,7 @@ function parse_cli(args)
+         "--nev" => "nev",
+         "--backend" => "backend",
+         "--output" => "output",
++        "--external-used-bytes" => "external_used_bytes",
+     )
+     iseven(length(args)) || error("arguments must be --name value pairs")
+     for i in 1:2:length(args)
+@@ -47,33 +61,181 @@ function parse_cli(args)
+ 
+     N = tryparse(Int, values["N"])
+     N === nothing && error("--N must be an integer")
+-    N == 4 || error("quick calculator v1 supports only N=4 (received N=$N)")
++    N in (4, 6, 7) || error("quick calculator supports only N in {4,6,7} (received N=$N)")
+     nev = tryparse(Int, values["nev"])
+     nev === nothing && error("--nev must be an integer")
+     nev > 0 || error("--nev must be positive")
+     backend = lowercase(values["backend"])
+     backend in ("cpu", "cuda") || error("--backend must be cpu or cuda")
++    N > 4 && backend != "cuda" && error("N=$N supports only --backend cuda; dense CPU is restricted to N=4")
+     selection = lowercase(values["sectors"])
+     selection == "all" || selection in SECTOR_TAGS ||
+         error("--sectors must be all or one of $(join(SECTOR_TAGS, ", "))")
++    N == 7 && selection != "00m" && error("N=7 quick scope is restricted to --sectors 00m")
++    N == 7 && nev > N7_SOLVER_STATES &&
++        error("N=7 Nev=$nev exceeds the accepted fixed solver request $N7_SOLVER_STATES")
++    external_used_bytes = if isempty(values["external_used_bytes"])
++        backend == "cuda" && error("CUDA runs require --external-used-bytes from the wrapper preflight")
++        0
++    else
++        parsed = tryparse(Int, values["external_used_bytes"])
++        parsed === nothing && error("--external-used-bytes must be an integer")
++        parsed >= 0 || error("--external-used-bytes must be nonnegative")
++        parsed
++    end
+     output = isempty(values["output"]) ?
+         joinpath(@__DIR__, "..", "results", "quick", Dates.format(Dates.now(Dates.UTC), dateformat"yyyymmddTHHMMSSsssZ")) :
+         values["output"]
+     specs = selection == "all" ? collect(COARSE_SECTORS) : [only(filter(s -> s.tag == selection, COARSE_SECTORS))]
+-    return (N=N, nev=nev, backend=backend, output=abspath(output), specs=specs)
++    route = backend == "cpu" ? "n4-dense-reference" : N == 7 ? "n7-upstream-scalar-cuda" : "block8-cusparse-cuda"
++    return (N=N, nev=nev, backend=backend, output=abspath(output), specs=specs,
++        external_used_bytes=external_used_bytes, route=route)
++end
++
++function request_record(request)
++    Dict(
++        "N" => request.N,
++        "sectors" => [s.tag for s in request.specs],
++        "Nev" => request.nev,
++        "backend" => request.backend,
++        "output" => request.output,
++        "solver_route" => request.route,
++        "external_gpu_used_bytes" => request.external_used_bytes,
++        "gpu_baseline" => request.gpu_baseline,
++        "wrapper_gpu_baseline_artifact" => get(ENV, "O5_QUICK_GPU_BASELINE_ARTIFACT", ""),
++    )
++end
++
++function best_effort(action::Function)
++    try
++        action()
++        return true
++    catch
++        return false
++    end
++end
++
++function nvidia_smi_baseline(wrapper_used_bytes::Integer)
++    CUDA.functional() || error("CUDA run rejected: CUDA is not functional")
++    cuda_device = CUDA.device()
++    cuda_uuid = lowercase(replace(string(CUDA.uuid(cuda_device)), "gpu-" => ""))
++    executable = Sys.which("nvidia-smi.exe")
++    executable === nothing && (executable = Sys.which("nvidia-smi"))
++    executable === nothing && error("CUDA run rejected: nvidia-smi is required inside the Julia process")
++    command = Cmd([executable, "--query-gpu=index,uuid,memory.total,memory.used",
++        "--format=csv,noheader,nounits"])
++    lines = filter(!isempty, strip.(split(read(command, String), '\n')))
++    matches = filter(lines) do line
++        fields = strip.(split(line, ','))
++        length(fields) == 4 && replace(lowercase(fields[2]), "gpu-" => "") == cuda_uuid
++    end
++    length(matches) == 1 || error("CUDA run rejected: nvidia-smi UUID match count $(length(matches)) for active CUDA device")
++    fields = strip.(split(only(matches), ','))
++    length(fields) == 4 || error("CUDA run rejected: malformed Julia-side nvidia-smi row")
++    total_mib = tryparse(Int, fields[3])
++    used_mib = tryparse(Int, fields[4])
++    total_mib !== nothing && total_mib > 0 || error("CUDA run rejected: invalid total GPU memory")
++    used_mib !== nothing && used_mib >= 0 || error("CUDA run rejected: invalid used GPU memory")
++    julia_used_bytes = Base.checked_mul(used_mib, 2^20)
++    selected_used_bytes = max(Int(wrapper_used_bytes), julia_used_bytes)
++    return Dict(
++        "source" => "Julia-side nvidia-smi sample matched to active CUDA UUID; selected=max(wrapper,Julia)",
++        "index" => fields[1],
++        "uuid" => fields[2],
++        "cuda_device_ordinal" => Int(CUDA.deviceid(cuda_device)),
++        "cuda_device_name" => string(CUDA.name(cuda_device)),
++        "cuda_device_uuid" => string(CUDA.uuid(cuda_device)),
++        "total_mib" => total_mib,
++        "julia_sample_used_mib" => used_mib,
++        "julia_sample_used_bytes" => julia_used_bytes,
++        "wrapper_sample_used_bytes" => Int(wrapper_used_bytes),
++        "selected_used_bytes" => selected_used_bytes,
++        "captured_utc" => utc_now(),
++    )
++end
++
++function csc_validation(A)
++    dim = size(A, 1)
++    colptr_shape = length(A.colptr) == dim + 1
++    pointer_bounds = colptr_shape && first(A.colptr) == 1 && last(A.colptr) == nnz(A) + 1
++    pointer_monotone = colptr_shape && issorted(A.colptr)
++    row_bounds = length(A.rowval) == nnz(A) && all(i -> 1 <= i <= dim, A.rowval)
++    rows_sorted = pointer_bounds && all(1:dim) do j
++        first_index, next_index = A.colptr[j], A.colptr[j + 1]
++        first_index == next_index || issorted(view(A.rowval, first_index:(next_index - 1)))
++    end
++    report = Dict(
++        "matrix_type" => string(typeof(A)),
++        "value_eltype" => string(eltype(A.nzval)),
++        "column_pointer_eltype" => string(eltype(A.colptr)),
++        "row_index_eltype" => string(eltype(A.rowval)),
++        "sparse_csc_float64_int64" => A isa SparseMatrixCSC{Float64,Int64},
++        "column_pointer_shape_valid" => colptr_shape,
++        "column_pointer_bounds_valid" => pointer_bounds,
++        "column_pointers_monotone" => pointer_monotone,
++        "row_indices_in_bounds" => row_bounds,
++        "row_indices_sorted_per_column" => rows_sorted,
++        "exactly_symmetric" => issymmetric(A),
++    )
++    report["pass"] = all(report[key] === true for key in (
++        "sparse_csc_float64_int64", "column_pointer_shape_valid",
++        "column_pointer_bounds_valid", "column_pointers_monotone",
++        "row_indices_in_bounds", "row_indices_sorted_per_column", "exactly_symmetric"))
++    return report
++end
++
++function write_preflight_snapshot(path, request, preflights)
++    write_json(path, Dict(
++        "status" => all(get(p, "pass", false) for p in preflights) ? "pass" : "failed",
++        "generated_utc" => utc_now(),
++        "request" => request_record(request),
++        "memory_limit_gib" => MEMORY_LIMIT_GIB,
++        "memory_limit_bytes" => MEMORY_LIMIT_BYTES,
++        "memory_limit_mib" => MEMORY_LIMIT_BYTES / 2.0^20,
++        "sectors" => preflights,
++    ))
++end
++
++function gpu_preflight(A, spec, solver_states, ncv, route, external_used_bytes)
++    validation = csc_validation(A)
++    vectors = route == "block8-cusparse-cuda" ? ncv + solver_states + 16 : max(2 * solver_states, solver_states + 10)
++    estimate = conservative_memory_estimate(A, solver_states; vectors=vectors)
++    projected = Base.checked_add(external_used_bytes, estimate["conservative_total_bytes"])
++    pass = validation["pass"] && projected <= MEMORY_LIMIT_BYTES
++    reasons = String[]
++    validation["pass"] || push!(reasons, "CSC structure/type validation failed")
++    projected <= MEMORY_LIMIT_BYTES || push!(reasons, "external use plus conservative estimate exceeds 7.2 GiB")
++    return Dict(
++        "sector" => spec.tag,
++        "solver_route" => route,
++        "solver_states" => solver_states,
++        "effective_ncv" => ncv,
++        "estimate_vectors" => vectors,
++        "estimate" => estimate,
++        "external_gpu_used_bytes" => external_used_bytes,
++        "external_gpu_used_mib" => external_used_bytes / 2.0^20,
++        "projected_total_bytes" => projected,
++        "projected_total_mib" => projected / 2.0^20,
++        "memory_limit_bytes" => MEMORY_LIMIT_BYTES,
++        "memory_limit_mib" => MEMORY_LIMIT_BYTES / 2.0^20,
++        "csc_validation" => validation,
++        "pass" => pass,
++        "failure_reasons" => reasons,
++    )
+ end
+ 
+ function relative_residuals(A, values, vectors)
+     result = Vector{Float64}(undef, length(values))
+     for i in eachindex(values)
+-        v = Vector{Float64}(view(vectors, :, i))
++        v = Vector(view(vectors, :, i))
+         hv = A * v
+         result[i] = norm(hv - values[i] * v) / max(norm(hv), abs(values[i]), 1.0)
+     end
+     return result
+ end
+ 
+-function solve_sector(N, spec, nev, backend)
++function solve_sector(request, spec, preflights, preflight_path)
++    N, nev, backend = request.N, request.nev, request.backend
+     build_start = time_ns()
+     model = build_o5_sector(N, spec; observables=false)
+     A = SparseMatrixCSC(model.hmat)
+@@ -84,11 +246,29 @@ function solve_sector(N, spec, nev, backend)
+     nev <= safe_limit || error("sector $(spec.tag): Nev=$nev exceeds safe limit $safe_limit for backend $backend")
+     build_seconds = (time_ns() - build_start) / 1e9
+ 
+-    solver_states = backend == "cuda" ? min(dim - 2, nev + 4) : dim
++    solver_states = backend == "cpu" ? dim :
++        N == 7 ? N7_SOLVER_STATES :
++        N == 6 ? min(dim - 2, N6_SOLVER_STATES[spec.tag]) :
++        min(dim - 2, nev + 4)
+     ncv = backend == "cuda" ? effective_ncv(0, solver_states, dim) : nothing
++    memory_preflight = nothing
++    if backend == "cuda"
++        memory_preflight = gpu_preflight(A, spec, solver_states, ncv, request.route, request.external_used_bytes)
++        push!(preflights, memory_preflight)
++        write_preflight_snapshot(preflight_path, request, preflights)
++        @printf("  preflight: dim=%d nnz=%d estimate=%.1f MiB external=%.1f MiB projected=%.1f/%.1f MiB pass=%s\n",
++            dim, nnz(A), memory_preflight["estimate"]["conservative_total_bytes"] / 2.0^20,
++            memory_preflight["external_gpu_used_mib"], memory_preflight["projected_total_mib"],
++            memory_preflight["memory_limit_mib"], string(memory_preflight["pass"]))
++        memory_preflight["pass"] || error("sector $(spec.tag): fail-closed CUDA preflight rejected run: $(join(memory_preflight["failure_reasons"], "; "))")
++    else
++        validation = csc_validation(A)
++        validation["pass"] || error("sector $(spec.tag): CPU matrix CSC validation failed")
++    end
++
+     solver_report = Dict{String,Any}()
+     solve_start = time_ns()
+-    if backend == "cuda"
++    if request.route == "block8-cusparse-cuda"
+         CUDA.functional() || error("CUDA backend requested, but CUDA is not functional")
+         dim > CUDA_BLOCK_SIZE || error("sector $(spec.tag): dimension $dim is too small for CUDA block size $CUDA_BLOCK_SIZE")
+         initial_block, initialization_report = block_initialization(
+@@ -114,6 +294,36 @@ function solve_sector(N, spec, nev, backend)
+             "raw_max_h_residual" => solved.report["raw_max_h_residual"],
+             "raw_gram_operator_norm" => solved.report["raw_gram_operator_norm"],
+         )
++    elseif request.route == "n7-upstream-scalar-cuda"
++        CUDA.functional() || error("CUDA backend requested, but CUDA is not functional")
++        extension = Base.get_extension(FuzzifiED, :FuzzifiEDCUDAExt)
++        extension === nothing && error("FuzzifiED CUDA extension is unavailable")
++        init = explicit_initvec(dim)
++        gpu_init = CUDA.CuArray(init)
++        vals, states = FuzzifiED.GetEigensystemCuda(
++            model.hmat, solver_states;
++            tol=EIG_TOL,
++            ncv=ncv,
++            initvec=gpu_init,
++            disp_std=false,
++        )
++        CUDA.synchronize()
++        raw_values = collect(vals)
++        max_eigenvalue_imaginary = maximum(abs, imag.(raw_values))
++        max_eigenvalue_imaginary <= 1e-10 ||
++            error("N=7 upstream CUDA returned materially complex eigenvalues: max imaginary=$max_eigenvalue_imaginary")
++        values = Float64.(real.(raw_values))
++        vectors = Matrix(Array(states))
++        solver_report = Dict(
++            "algorithm" => "FuzzifiED.GetEigensystemCuda (upstream scalar KrylovKit route)",
++            "block_size" => nothing,
++            "max_iterations" => nothing,
++            "initialization" => "deterministic analytic explicit_initvec transferred after preflight",
++            "requested_solver_states" => solver_states,
++            "returned_vector_eltype" => string(eltype(vectors)),
++            "max_eigenvalue_imaginary" => max_eigenvalue_imaginary,
++            "convergence_metadata" => "upstream wrapper does not return iteration metadata; published residual gate is authoritative",
++        )
+     else
+         issymmetric(A) || error("sector $(spec.tag): dense CPU reference requires an exactly symmetric Hamiltonian")
+         dense = eigen(Symmetric(Matrix(A)))
+@@ -157,6 +367,7 @@ function solve_sector(N, spec, nev, backend)
+         "solver_request_fully_returned" => length(values) >= solver_states,
+         "published_states" => length(published_values),
+         "effective_ncv" => ncv,
++        "solver_route" => request.route,
+         "eig_tol" => backend == "cuda" ? EIG_TOL : nothing,
+         "residual_convergence_tolerance" => residual_tol,
+         "converged" => converged,
+@@ -169,6 +380,7 @@ function solve_sector(N, spec, nev, backend)
+         "solve_seconds" => solve_seconds,
+         "total_seconds" => build_seconds + solve_seconds,
+         "fallback_used" => false,
++        "memory_preflight" => memory_preflight,
+         "solver_report" => solver_report,
+     )
+     return row, published_values, published_residuals
+@@ -176,81 +388,173 @@ end
+ 
+ function write_spectrum_csv(path, request, results)
+     open(path, "w") do io
+-        println(io, "N,sector,state,energy,relative_residual,converged,backend,dimension,hamiltonian_nnz,build_seconds,solve_seconds,cutoff_cluster_continues,fallback_used")
++        println(io, "N,sector,state,energy,relative_residual,converged,backend,solver_route,dimension,hamiltonian_nnz,build_seconds,solve_seconds,cutoff_cluster_continues,memory_preflight_pass,fallback_used")
+         for (row, values, residuals) in results
+             for state in eachindex(values)
+                 cutoff = row["cutoff_cluster_continues"] === nothing ? "" : string(row["cutoff_cluster_continues"])
+-                @printf(io, "%d,%s,%d,%.17g,%.17g,%s,%s,%d,%d,%.9f,%.9f,%s,false\n",
++                memory_pass = row["memory_preflight"] === nothing ? "" : string(row["memory_preflight"]["pass"])
++                @printf(io, "%d,%s,%d,%.17g,%.17g,%s,%s,%s,%d,%d,%.9f,%.9f,%s,%s,false\n",
+                     request.N, row["sector"], state, values[state], residuals[state],
+-                    string(row["converged"]), request.backend, row["dimension"],
+-                    row["hamiltonian_nnz"], row["build_seconds"], row["solve_seconds"], cutoff)
++                    string(row["converged"]), request.backend, row["solver_route"],
++                    row["dimension"], row["hamiltonian_nnz"], row["build_seconds"],
++                    row["solve_seconds"], cutoff, memory_pass)
+             end
+         end
+     end
+     return path
+ end
+ 
++function solver_summary(request)
++    if request.route == "block8-cusparse-cuda"
++        return Dict(
++            "backend_id" => phase1b_backend_id,
++            "algorithm" => "KrylovKit.BlockLanczos over CUDA.CUSPARSE",
++            "block_size" => CUDA_BLOCK_SIZE,
++            "max_iterations" => CUDA_MAXITER,
++            "eig_tol" => EIG_TOL,
++            "residual_convergence_tolerance" => RESIDUAL_TOL,
++            "published_convergence_basis" => "all published relative residuals <= residual_convergence_tolerance",
++            "initialization" => "deterministic analytic block, canonical QR",
++            "oversolve_rule" => request.N == 6 ?
++                "accepted per-sector N=6 solve-state schedule: 00m=104, 11m=32, all others=56" :
++                "min(dimension-2, Nev+4)",
++            "ncv_rule" => "min(dimension, max(2*solver_states, solver_states+10))",
++            "fallback_used" => false,
++        )
++    elseif request.route == "n7-upstream-scalar-cuda"
++        return Dict(
++            "backend_id" => gpu_backend_id,
++            "algorithm" => "FuzzifiED.GetEigensystemCuda upstream scalar KrylovKit route",
++            "block_size" => nothing,
++            "max_iterations" => nothing,
++            "eig_tol" => EIG_TOL,
++            "residual_convergence_tolerance" => RESIDUAL_TOL,
++            "published_convergence_basis" => "all published relative residuals <= residual_convergence_tolerance",
++            "initialization" => "deterministic analytic explicit_initvec",
++            "oversolve_rule" => "fixed accepted N=7 solver request of 128 states",
++            "ncv_rule" => "min(dimension, max(2*128, 128+10)) = 256",
++            "scope" => "N=7 00m only; no claim for other N=7 sectors",
++            "fallback_used" => false,
++        )
++    end
++    return Dict(
++        "backend_id" => CPU_DENSE_BACKEND_ID,
++        "algorithm" => "LinearAlgebra.eigen(Symmetric(Matrix(H)))",
++        "block_size" => nothing,
++        "max_iterations" => nothing,
++        "eig_tol" => nothing,
++        "residual_convergence_tolerance" => CPU_RESIDUAL_TOL,
++        "published_convergence_basis" => "all published relative residuals <= residual_convergence_tolerance",
++        "initialization" => "not applicable",
++        "oversolve_rule" => "full dense spectrum",
++        "ncv_rule" => "not applicable",
++        "fallback_used" => false,
++    )
++end
++
+ function main(args=ARGS)
+     request = parse_cli(args)
+-    mkpath(request.output)
+-    request.backend == "cuda" && CUDA.allowscalar(false)
++    request = merge(request, (gpu_baseline=nothing,))
++    wrapper_baseline = get(ENV, "O5_QUICK_GPU_BASELINE_ARTIFACT", "")
++    wrapper_output = get(ENV, "O5_QUICK_WRAPPER_OUTPUT_DIR", "")
++    wrapper_entry = !isempty(wrapper_output) && abspath(wrapper_output) == request.output
++    !isempty(wrapper_output) && !wrapper_entry &&
++        error("wrapper output directory must exactly match the requested output directory")
++    wrapper_entry && !ispath(request.output) &&
++        error("wrapper output directory must already exist")
++    !isempty(wrapper_baseline) && !wrapper_entry &&
++        error("wrapper baseline metadata requires an exact wrapper output-directory binding")
++    wrapper_entry && request.backend == "cuda" && isempty(wrapper_baseline) &&
++        error("CUDA wrapper entry requires an output-local gpu_baseline.json artifact")
++    wrapper_entry && request.backend == "cpu" && !isempty(wrapper_baseline) &&
++        error("CPU wrapper entry must not provide GPU baseline metadata")
++    !isempty(wrapper_baseline) && abspath(wrapper_baseline) != joinpath(request.output, "gpu_baseline.json") &&
++        error("wrapper baseline artifact must be the output-local gpu_baseline.json")
++    allowed_entries = wrapper_entry ? ["run.stdout.log", "run.stderr.log"] : String[]
++    !isempty(wrapper_baseline) && push!(allowed_entries, basename(wrapper_baseline))
++    if ispath(request.output)
++        isdir(request.output) || error("output exists and is not a directory: $(request.output)")
++        entries = sort(readdir(request.output))
++        entries == sort(allowed_entries) ||
++            error("output directory must be empty except for the current wrapper baseline artifact: $(request.output)")
++    else
++        mkpath(request.output)
++    end
+     total_start = time_ns()
+     results = Any[]
+-    for spec in request.specs
+-        println("Building and solving N=$(request.N) sector $(spec.tag) on $(request.backend)...")
+-        row, values, residuals = solve_sector(request.N, spec, request.nev, request.backend)
+-        push!(results, (row, values, residuals))
+-        @printf("  dim=%d, states=%d/%d, solve=%.3f s, max residual=%.3e\n",
+-            row["dimension"], row["published_states"], row["returned_states"],
+-            row["solve_seconds"], row["max_relative_residual"])
+-        if row["cutoff_cluster_continues"] === true
+-            @printf(stderr,
+-                "WARNING: sector %s: Nev=%d cuts a degenerate cluster at E=%.17g; publishing exactly %d rows and recording cutoff_cluster_continues=true.\n",
+-                row["sector"], request.nev, row["maximum_energy"], request.nev)
++    preflights = Any[]
++    preflight_path = joinpath(request.output, "preflight.json")
++    try
++        gpu_baseline = request.backend == "cuda" ? nvidia_smi_baseline(request.external_used_bytes) : nothing
++        selected_used_bytes = gpu_baseline === nothing ? 0 : gpu_baseline["selected_used_bytes"]
++        request = merge(request, (external_used_bytes=selected_used_bytes, gpu_baseline=gpu_baseline))
++        request.backend == "cuda" && CUDA.allowscalar(false)
++        for spec in request.specs
++            println("Building and solving N=$(request.N) sector $(spec.tag) via $(request.route)...")
++            row, values, residuals = solve_sector(request, spec, preflights, preflight_path)
++            push!(results, (row, values, residuals))
++            @printf("  dim=%d, states=%d/%d, solve=%.3f s, max residual=%.3e\n",
++                row["dimension"], row["published_states"], row["returned_states"],
++                row["solve_seconds"], row["max_relative_residual"])
++            if row["cutoff_cluster_continues"] === true
++                @printf(stderr,
++                    "WARNING: sector %s: Nev=%d cuts a degenerate cluster at E=%.17g; publishing exactly %d rows and recording cutoff_cluster_continues=true.\n",
++                    row["sector"], request.nev, row["maximum_energy"], request.nev)
++            end
++            request.backend == "cuda" && (GC.gc(); CUDA.reclaim(); CUDA.synchronize())
+         end
+-        request.backend == "cuda" && (GC.gc(); CUDA.reclaim(); CUDA.synchronize())
++        total_seconds = (time_ns() - total_start) / 1e9
++        spectrum_path = joinpath(request.output, "spectrum.csv")
++        summary_path = joinpath(request.output, "summary.json")
++        write_spectrum_csv(spectrum_path, request, results)
++        sector_rows = [x[1] for x in results]
++        summary = Dict(
++            "status" => "success",
++            "mode" => "quick",
++            "model" => "O(5) fuzzy-sphere",
++            "generated_utc" => utc_now(),
++            "request" => request_record(request),
++            "solver" => solver_summary(request),
++            "memory_preflight" => request.backend == "cuda" ? Dict(
++                "artifact" => preflight_path,
++                "all_passed" => all(p["pass"] for p in preflights),
++                "memory_limit_bytes" => MEMORY_LIMIT_BYTES,
++                "memory_limit_mib" => MEMORY_LIMIT_BYTES / 2.0^20,
++                "external_gpu_used_bytes" => request.external_used_bytes,
++                "sectors" => preflights,
++            ) : Dict("required" => false, "reason" => "CPU dense N=4 reference"),
++            "all_converged" => all(row["converged"] for row in sector_rows),
++            "max_relative_residual" => maximum(row["max_relative_residual"] for row in sector_rows),
++            "total_runtime_seconds" => total_seconds,
++            "files" => Dict("spectrum_csv" => spectrum_path, "summary_json" => summary_path),
++            "sectors" => sector_rows,
++        )
++        write_json(summary_path, summary)
++        println("Spectrum written to $spectrum_path")
++        println("Summary written to $summary_path")
++        @printf("Completed %d sector(s) in %.3f s; max relative residual %.3e; fallback_used=false\n",
++            length(results), total_seconds, summary["max_relative_residual"])
++    catch err
++        failure_path = joinpath(request.output, "failure.json")
++        error_text = sprint(showerror, err, catch_backtrace())
++        failure_written = best_effort() do
++            write_json(failure_path, Dict(
++                "status" => "failed",
++                "generated_utc" => utc_now(),
++                "request" => request_record(request),
++                "error" => error_text,
++                "memory_preflight" => preflights,
++                "completed_sectors" => [x[1]["sector"] for x in results],
++                "fallback_used" => false,
++            ))
++        end
++        best_effort() do
++            !failure_written && println(stderr, "FAILURE RECEIPT WRITE ALSO FAILED")
++            @printf(stderr, "FAILURE: %s\n", sprint(showerror, err))
++            failure_written && @printf(stderr, "Failure artifact: %s\n", failure_path)
++        end
++        rethrow()
+     end
+-    total_seconds = (time_ns() - total_start) / 1e9
+-    spectrum_path = joinpath(request.output, "spectrum.csv")
+-    summary_path = joinpath(request.output, "summary.json")
+-    write_spectrum_csv(spectrum_path, request, results)
+-    sector_rows = [x[1] for x in results]
+-    summary = Dict(
+-        "status" => "success",
+-        "mode" => "quick",
+-        "model" => "O(5) fuzzy-sphere",
+-        "generated_utc" => utc_now(),
+-        "request" => Dict(
+-            "N" => request.N,
+-            "sectors" => [s.tag for s in request.specs],
+-            "Nev" => request.nev,
+-            "backend" => request.backend,
+-            "output" => request.output,
+-        ),
+-        "solver" => Dict(
+-            "backend_id" => request.backend == "cuda" ? phase1b_backend_id : CPU_DENSE_BACKEND_ID,
+-            "algorithm" => request.backend == "cuda" ? "KrylovKit.BlockLanczos over CUDA.CUSPARSE" : "LinearAlgebra.eigen(Symmetric(Matrix(H)))",
+-            "block_size" => request.backend == "cuda" ? CUDA_BLOCK_SIZE : nothing,
+-            "max_iterations" => request.backend == "cuda" ? CUDA_MAXITER : nothing,
+-            "eig_tol" => request.backend == "cuda" ? EIG_TOL : nothing,
+-            "residual_convergence_tolerance" => request.backend == "cuda" ? RESIDUAL_TOL : CPU_RESIDUAL_TOL,
+-            "published_convergence_basis" => "all published relative residuals <= residual_convergence_tolerance",
+-            "initialization" => request.backend == "cuda" ? "deterministic analytic block, canonical QR" : "not applicable",
+-            "oversolve_rule" => request.backend == "cuda" ? "min(dimension-2, Nev+4)" : "full dense spectrum",
+-            "ncv_rule" => request.backend == "cuda" ? "min(dimension, max(2*solver_states, solver_states+10))" : "not applicable",
+-            "fallback_used" => false,
+-        ),
+-        "all_converged" => all(row["converged"] for row in sector_rows),
+-        "max_relative_residual" => maximum(row["max_relative_residual"] for row in sector_rows),
+-        "total_runtime_seconds" => total_seconds,
+-        "files" => Dict("spectrum_csv" => spectrum_path, "summary_json" => summary_path),
+-        "sectors" => sector_rows,
+-    )
+-    write_json(summary_path, summary)
+-    println("Spectrum written to $spectrum_path")
+-    println("Summary written to $summary_path")
+-    @printf("Completed %d sector(s) in %.3f s; max relative residual %.3e; fallback_used=false\n",
+-        length(results), total_seconds, summary["max_relative_residual"])
+ end
+ 
+ abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()
+diff --git a/scripts/run_o5_quick.ps1 b/scripts/run_o5_quick.ps1
+index 334c7dd..e4222e8 100644
+--- a/scripts/run_o5_quick.ps1
++++ b/scripts/run_o5_quick.ps1
+@@ -10,15 +10,15 @@ param(
+ $ErrorActionPreference = 'Stop'
+ Set-StrictMode -Version Latest
+ 
+-if ($N -ne 4) { throw "Quick calculator v1 supports only N=4 (received N=$N)." }
++if ($N -notin @(4, 6, 7)) { throw "Quick calculator supports only N in {4,6,7} (received N=$N)." }
++if (($N -gt 4) -and ($Backend -ne 'cuda')) { throw "N=$N supports only Backend=cuda; dense CPU is restricted to N=4." }
++if (($N -eq 7) -and ($Sectors -ne '00m')) { throw "N=7 quick scope is restricted to Sectors=00m." }
++if (($N -eq 7) -and ($Nev -gt 128)) { throw "N=7 Nev=$Nev exceeds the accepted fixed solver request of 128 states." }
+ 
+ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+-$julia = 'C:\Users\researcher\Documents\ChatGPT\fuzzy sphere技术学习\.runtime\julia-1.10.12\bin\julia.exe'
++$julia = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $root) 'fuzzy sphere技术学习\.runtime\julia-1.10.12\bin\julia.exe'))
+ $depot = Join-Path $root '.julia-depot'
+ $script = Join-Path $root 'scripts\o5_quick_compute.jl'
+-if (-not (Test-Path -LiteralPath $julia)) { throw "Confirmed Julia runtime not found: $julia" }
+-if (-not (Test-Path -LiteralPath $depot)) { throw "Project-local Julia depot not found: $depot" }
+-if (-not (Test-Path -LiteralPath $script)) { throw "Quick calculator script not found: $script" }
+ 
+ if ([string]::IsNullOrWhiteSpace($Output)) {
+     $runId = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffZ')
+@@ -28,37 +28,172 @@ if ([string]::IsNullOrWhiteSpace($Output)) {
+ } else {
+     $out = [System.IO.Path]::GetFullPath((Join-Path $root $Output))
+ }
+-New-Item -ItemType Directory -Force -Path $out | Out-Null
+-
+-$env:JULIA_DEPOT_PATH = $depot
+-$env:JULIA_LOAD_PATH = '@;@stdlib'
+-$env:JULIA_NUM_THREADS = '1'
+-if ($Backend -eq 'cuda') { $env:CUDA_VISIBLE_DEVICES = '0' }
++if (Test-Path -LiteralPath $out) {
++    $item = Get-Item -Force -LiteralPath $out
++    if (-not $item.PSIsContainer) { throw "Output path exists and is not a directory: $out" }
++    if (@(Get-ChildItem -Force -LiteralPath $out).Count -ne 0) {
++        throw "Output directory must be empty to prevent stale-result confusion: $out"
++    }
++} else {
++    New-Item -ItemType Directory -Path $out | Out-Null
++}
+ 
+ $stdout = Join-Path $out 'run.stdout.log'
+ $stderr = Join-Path $out 'run.stderr.log'
+-$juliaArgs = @(
+-    '-g0',
+-    '--startup-file=no',
+-    '--history-file=no',
+-    "`"--project=$root`"",
+-    "`"$script`"",
+-    '--N', [string]$N,
+-    '--sectors', $Sectors,
+-    '--nev', [string]$Nev,
+-    '--backend', $Backend,
+-    '--output', "`"$out`""
+-)
++$runnerPath = Join-Path $out 'runner.json'
++$baselinePath = Join-Path $out 'gpu_baseline.json'
++$timeoutSeconds = 30 * 60
++$startedUtc = (Get-Date).ToUniversalTime().ToString('o')
++$externalUsedBytes = [int64]0
++$gpuBaseline = $null
++$process = $null
++$timer = $null
++$timedOut = $false
++$sourceHashes = $null
++$requestRecord = [ordered]@{ N = $N; sectors = $Sectors; Nev = $Nev; backend = $Backend; output = $out }
+ 
+-Write-Host "O(5) quick calculation: N=$N sectors=$Sectors Nev=$Nev backend=$Backend"
+-Write-Host "Output directory: $out"
+-$process = Start-Process -FilePath $julia -ArgumentList $juliaArgs -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru -Wait -WindowStyle Hidden
+-if (Test-Path -LiteralPath $stdout) { Get-Content -LiteralPath $stdout }
+-if (Test-Path -LiteralPath $stderr) {
+-    Get-Content -LiteralPath $stderr | ForEach-Object { [Console]::Error.WriteLine($_) }
+-}
+-if ($process.ExitCode -ne 0) {
+-    throw "O(5) quick calculation failed with Julia exit code $($process.ExitCode). No backend fallback was attempted. See $stderr"
++try {
++    if (-not (Test-Path -LiteralPath $julia)) { throw "Confirmed Julia runtime not found: $julia" }
++    if (-not (Test-Path -LiteralPath $depot)) { throw "Project-local Julia depot not found: $depot" }
++    if (-not (Test-Path -LiteralPath $script)) { throw "Quick calculator script not found: $script" }
++    $sourceHashes = [ordered]@{
++        o5_quick_compute_jl = (Get-FileHash -Algorithm SHA256 -LiteralPath $script).Hash.ToLowerInvariant()
++        run_o5_quick_ps1 = (Get-FileHash -Algorithm SHA256 -LiteralPath $PSCommandPath).Hash.ToLowerInvariant()
++        project_toml = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'Project.toml')).Hash.ToLowerInvariant()
++        manifest_toml = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $root 'Manifest.toml')).Hash.ToLowerInvariant()
++    }
++    $env:JULIA_DEPOT_PATH = $depot
++    $env:JULIA_LOAD_PATH = '@;@stdlib'
++    $env:JULIA_NUM_THREADS = '1'
++    $env:O5_QUICK_WRAPPER_OUTPUT_DIR = $out
++    if ($Backend -eq 'cuda') {
++        $env:CUDA_VISIBLE_DEVICES = '0'
++        $nvidiaSmi = Get-Command 'nvidia-smi.exe' -ErrorAction SilentlyContinue
++        if ($null -eq $nvidiaSmi) { throw 'CUDA run rejected: nvidia-smi.exe is required for the fail-closed external-memory preflight.' }
++        $gpuLine = @(& $nvidiaSmi.Source '--query-gpu=index,uuid,memory.total,memory.used' '--format=csv,noheader,nounits' '-i' '0')
++        if (($LASTEXITCODE -ne 0) -or ($gpuLine.Count -ne 1)) {
++            throw "CUDA run rejected: expected exactly one nvidia-smi baseline row for device 0 (exit=$LASTEXITCODE, rows=$($gpuLine.Count))."
++        }
++        $gpuParts = @($gpuLine[0].Split(',') | ForEach-Object { $_.Trim() })
++        if ($gpuParts.Count -ne 4) { throw "CUDA run rejected: malformed nvidia-smi baseline row: $($gpuLine[0])" }
++        $totalMiB = [int64]0
++        $usedMiB = [int64]0
++        if ((-not [int64]::TryParse($gpuParts[2], [ref]$totalMiB)) -or
++            (-not [int64]::TryParse($gpuParts[3], [ref]$usedMiB)) -or
++            ($totalMiB -le 0) -or ($usedMiB -lt 0)) {
++            throw "CUDA run rejected: invalid nvidia-smi memory values: $($gpuLine[0])"
++        }
++        $externalUsedBytes = [int64]($usedMiB * 1MB)
++        $gpuBaseline = [ordered]@{
++            source = 'PowerShell wrapper nvidia-smi device-0 sample'
++            raw_row = $gpuLine[0]
++            executable = $nvidiaSmi.Source
++            index = $gpuParts[0]
++            uuid = $gpuParts[1]
++            total_mib = $totalMiB
++            used_mib = $usedMiB
++            used_bytes = $externalUsedBytes
++            captured_utc = (Get-Date).ToUniversalTime().ToString('o')
++        }
++        $gpuBaseline | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $baselinePath -Encoding UTF8
++        $env:O5_QUICK_GPU_BASELINE_ARTIFACT = $baselinePath
++        Write-Host "GPU baseline: index=$($gpuBaseline.index) uuid=$($gpuBaseline.uuid) used=$usedMiB MiB total=$totalMiB MiB"
++    } else {
++        $env:O5_QUICK_GPU_BASELINE_ARTIFACT = ''
++    }
++
++    $juliaArgs = @(
++        '-g0',
++        '--startup-file=no',
++        '--history-file=no',
++        "`"--project=$root`"",
++        "`"$script`"",
++        '--N', [string]$N,
++        '--sectors', $Sectors,
++        '--nev', [string]$Nev,
++        '--backend', $Backend,
++        '--output', "`"$out`"",
++        '--external-used-bytes', [string]$externalUsedBytes
++    )
++    $command = "& '$julia' " + ($juliaArgs -join ' ')
++    Write-Host "O(5) quick calculation: N=$N sectors=$Sectors Nev=$Nev backend=$Backend"
++    Write-Host "Output directory: $out"
++    $process = Start-Process -FilePath $julia -ArgumentList $juliaArgs -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru -WindowStyle Hidden
++    $timer = [System.Diagnostics.Stopwatch]::StartNew()
++    while (-not $process.HasExited) {
++        if ($timer.Elapsed.TotalSeconds -ge $timeoutSeconds) {
++            $timedOut = $true
++            $owned = Get-Process -Id $process.Id -ErrorAction SilentlyContinue
++            if ($null -ne $owned) {
++                $ownedPath = $owned.Path
++                if ((-not [string]::Equals($ownedPath, $julia, [System.StringComparison]::OrdinalIgnoreCase)) -or
++                    ($owned.StartTime -ne $process.StartTime)) {
++                    throw "Timeout reached, but PID $($process.Id) no longer resolves to the owned Julia process identity; refusing to terminate it."
++                }
++                $owned.Kill()
++                $owned.WaitForExit(10000) | Out-Null
++            }
++            break
++        }
++        Start-Sleep -Milliseconds 500
++        $process.Refresh()
++    }
++    $timer.Stop()
++    $process.Refresh()
++    if (Test-Path -LiteralPath $stdout) { Get-Content -LiteralPath $stdout }
++    if (Test-Path -LiteralPath $stderr) {
++        Get-Content -LiteralPath $stderr | ForEach-Object { [Console]::Error.WriteLine($_) }
++    }
++    if ($timedOut) {
++        throw "O(5) quick calculation exceeded the 30-minute hard wall and the owned Julia PID was terminated."
++    }
++    if ($process.ExitCode -ne 0) {
++        throw "O(5) quick calculation failed with Julia exit code $($process.ExitCode). No backend fallback was attempted."
++    }
++    foreach ($required in @('summary.json', 'spectrum.csv')) {
++        if (-not (Test-Path -LiteralPath (Join-Path $out $required))) { throw "Successful Julia exit lacks required artifact: $required" }
++    }
++    $runner = [ordered]@{
++        status = 'success'
++        started_utc = $startedUtc
++        completed_utc = (Get-Date).ToUniversalTime().ToString('o')
++        request = $requestRecord
++        command = $command
++        julia_pid = $process.Id
++        exit_code = $process.ExitCode
++        elapsed_seconds = $timer.Elapsed.TotalSeconds
++        timeout_seconds = $timeoutSeconds
++        source_sha256 = $sourceHashes
++        gpu_baseline_artifact = if ($Backend -eq 'cuda') { $baselinePath } else { $null }
++        gpu_baseline = $gpuBaseline
++        stdout_log = $stdout
++        stderr_log = $stderr
++        fallback_used = $false
++    }
++    $runner | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $runnerPath -Encoding UTF8
++    Write-Host "Done: $(Join-Path $out 'spectrum.csv')"
++    Write-Host "      $(Join-Path $out 'summary.json')"
++} catch {
++    if ($null -ne $timer -and $timer.IsRunning) { $timer.Stop() }
++    $exitCode = if ($null -ne $process -and $process.HasExited) { $process.ExitCode } else { $null }
++    $runner = [ordered]@{
++        status = 'failed'
++        started_utc = $startedUtc
++        completed_utc = (Get-Date).ToUniversalTime().ToString('o')
++        request = $requestRecord
++        error = $_.Exception.Message
++        timed_out = $timedOut
++        timeout_seconds = $timeoutSeconds
++        elapsed_seconds = if ($null -ne $timer) { $timer.Elapsed.TotalSeconds } else { 0.0 }
++        julia_pid = if ($null -ne $process) { $process.Id } else { $null }
++        exit_code = $exitCode
++        source_sha256 = $sourceHashes
++        gpu_baseline_artifact = if (Test-Path -LiteralPath $baselinePath) { $baselinePath } else { $null }
++        gpu_baseline = $gpuBaseline
++        stdout_log = $stdout
++        stderr_log = $stderr
++        fallback_used = $false
++    }
++    $runner | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $runnerPath -Encoding UTF8
++    throw
+ }
+-Write-Host "Done: $(Join-Path $out 'spectrum.csv')"
+-Write-Host "      $(Join-Path $out 'summary.json')"

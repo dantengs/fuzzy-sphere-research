@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "batch_id": "20260904_batch01",
+  "job_root": "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830",
+  "status": "preflight",
+  "reserved_for_user": {"node": "example-node-384-4", "policy": "Explicitly excluded from every batch submission. This is a batch-scoped exclusion, not a scheduler reservation against other users."},
+  "reuse_manifest": "clusterseu_20260904_batch01_reuse.sha256",
+  "reuse_policy": "Reference original paths; no copying, moving, overwriting, or recomputation of hash-valid outputs. Sector solves are fresh only for missing sectors; completed eigensystems are reused as final sector inputs, not as Krylov iteration checkpoints.",
+  "reused_spectrum": [
+    {"sectors": [1,2,3,4,5,6,7,8,9,10,11,12], "directory": "results/nm10_spectrum/sectors", "filename": "sector_%02d.csv"},
+    {"sectors": [13], "directory": "results/clusterseu_cal_20260903T160439Z_intel_n10_spectrum_s13", "filename": "sector_%02d.csv"}
+  ],
+  "reused_ope": [
+    {"stage": "zero", "path": "results/nm10_ope_block/zero.csv"},
+    {"sectors": [1,2,3], "directory": "results/nm10_ope_block", "filenames": ["weight11_sector_%d.csv", "weight11_sector_%d.jls", "weight11_sector_%d_states.jls"]},
+    {"sectors": [4], "directory": "results/clusterseu_cal_20260903T160439Z_amd_n10_ope_s4", "filenames": ["weight11_sector_%d.csv", "weight11_sector_%d.jls", "weight11_sector_%d_states.jls"]}
+  ],
+  "new_spectrum": {
+    "sectors": [14,15,16,17,18,19,20],
+    "run_root_pattern": "results/clusterseu_prod_20260904_batch01_spec_s%d",
+    "node": "xeon8474c-512-0", "partition": "normal", "physical_cores_allocated": 96,
+    "omp_workers": 48, "memory_GiB": 400, "time_limit": "12:00:00",
+    "maximum_concurrent": 1,
+    "gate": "afterok dependency and verified predecessor success/validation/hash before each next sector"
+  },
+  "new_ope": {
+    "wave1": [5,6], "wave2": [7,8],
+    "run_root_pattern": "results/clusterseu_prod_20260904_batch01_ope_s%d",
+    "node_constraint": "amd", "partition": "normal", "physical_cores_allocated": 256,
+    "omp_workers": 48, "memory_GiB": 260, "time_limit": "12:00:00",
+    "maximum_concurrent": 2,
+    "gate": "Main agent independent review of completed 5 and 6, resource samples and NFS health before submitting 7 and 8"
+  },
+  "resource_baseline": {
+    "spectrum13": {"job_id": 50, "start_utc": "2026-09-03T16:04:40Z", "finish_utc": "2026-09-03T17:02:47Z", "wall_seconds": 3487, "max_residual": 8.698771854142745e-9},
+    "ope4": {"job_id": 51, "start_utc": "2026-09-03T16:04:40Z", "finish_utc": "2026-09-03T17:27:34Z", "wall_seconds": 4974, "max_residual": 6.734931617915866e-8},
+    "note": "OPE4 duration corrects an earlier arithmetic error: 1h22m54, not 2h23m. Live sstat samples are measured observations, not proof of peak memory for all sectors."
+  },
+  "storage_budget": {
+    "observed_free_bytes": 2407525466112,
+    "remaining_state_files_estimate_bytes": 58200000000,
+    "conservative_total_new_output_allowance_bytes": 150000000000,
+    "note": "Four new roughly14.5GB state files plus compact JLS, logs and bounded two-writer temporary headroom. Rename publishes the same inode without a second full copy. No Atlas output is in scope."
+  },
+  "not_authorized_in_this_wave": ["monolithic OPE", "merge", "Atlas", "sudo", "system configuration changes", "permission changes", "old directory moves"],
+  "scheduler_evidence_policy": "Durable job-local exit and validation markers plus live sstat; do not infer terminal Slurm success merely from absence in squeue."
+}

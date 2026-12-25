@@ -1,0 +1,13 @@
+N = 3
+g = 0.9
+out = "C:/projects/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/results/N3_g090"
+bond_dimensions = [32, 64]
+sweeps_per_dimension = 8
+lambda_L = 5.0
+lambda_C = 5.0
+projector_weight = 100.0
+seed = 2718
+cutoff = 1e-12
+ed_oracle = true
+blas_threads = 1
+resume = true

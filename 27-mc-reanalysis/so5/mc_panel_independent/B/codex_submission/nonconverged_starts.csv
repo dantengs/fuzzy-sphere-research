@@ -1,0 +1,8 @@
+block,panel,Nmin,model,start,status,chi2
+joint9,all_S1,49,j_cfp_fs_strict,30,0,149.8311498647109
+joint6,all_S1,25,j_cfp_fs_strict,8,0,139.5312082299377
+joint6,all_S1,25,j_cfp_fs_strict,15,0,139.5317740868
+joint6,all_S1,25,j_cfp_fs_strict,26,0,139.5311721452082
+joint6,all_S1,25,j_cfp_fs_strict,30,0,139.5320376620037
+joint6,all_S1,25,j_nordic_fs,6,0,166.22247235379712
+joint6,all_S1,49,j_boot_fs_out,24,0,124.84240963653963

@@ -1,0 +1,48 @@
+{
+  "comparisons": [
+    {
+      "source1": "direct/input.csv",
+      "source2": "evolution/input.csv",
+      "n": 128,
+      "maxima": {
+        "abs_angle_diff": 0.0,
+        "abs_Q_diff": 1.729227435687264e-07,
+        "abs_halfwidth_diff": 5.043009364356227e-08,
+        "fraction_Q": 0.0001955159323047033,
+        "fraction_halfwidth": 4.560777389021003e-05
+      },
+      "inspect_source": false
+    },
+    {
+      "source1": "direct/input.csv",
+      "source2": "audit/panel_a.csv",
+      "n": 128,
+      "maxima": {
+        "abs_angle_diff": 0.0,
+        "abs_Q_diff": 1.6206418473885265e-07,
+        "abs_halfwidth_diff": 4.3348237446826435e-08,
+        "fraction_Q": 0.0002855542970166074,
+        "fraction_halfwidth": 3.9549556485080134e-05
+      },
+      "inspect_source": false
+    },
+    {
+      "source1": "evolution/input.csv",
+      "source2": "audit/panel_a.csv",
+      "n": 128,
+      "maxima": {
+        "abs_angle_diff": 0.0,
+        "abs_Q_diff": 6.254207507438991e-08,
+        "abs_halfwidth_diff": 2.692850169759564e-08,
+        "fraction_Q": 9.990136792321177e-05,
+        "fraction_halfwidth": 2.761477075338272e-05
+      },
+      "inspect_source": false
+    }
+  ],
+  "files": {
+    "direct/input.csv": "e96e805ae32673bf2f0f02bfed53fd690ef2f40d996eaedb5b8bcfb90e03f61e",
+    "evolution/input.csv": "24108ad568cd230850a968fb440f266372c125002068953afbc154298b7c929c",
+    "audit/panel_a.csv": "ebda31fb79aedbbe5b7ac9407111562b5110a96bbea8b71da4fa2496240333a0"
+  }
+}

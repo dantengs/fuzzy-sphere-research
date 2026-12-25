@@ -1,0 +1,16 @@
+{
+  "id":"legacy-measure-n5-v1",
+  "root":"/nfs/work/researcher/DQCP_PQMC_20261130/so5_sphere_qmc",
+  "cases":[
+    {"job":43290,"mode":"zeros","node":"example-node-384-2","seal":"cb5ffbf676e25fe68d70f49279489e356b59cca342db65749b4085ba9137af00"},
+    {"job":43291,"mode":"gaussian","node":"example-node-384-3","seal":"fa35ea0772457825daf1f06c9f2a9ec9b7cf8cf0553819c814d06db9ea61e228"}
+  ],
+  "input":"Read only the 200 physical 10x10 B matrices and sealed reference data from these N=5 cases. No legacy sampler, HS remapping, ED, spectra, fitting or larger N. The legacy joint exponential is a different finite-step decomposition from the quadrature product.",
+  "basis":"Rows 2a+v with increasing orbital m=a-2 and valley v. Trial T_up=e_{2a}, T_down=e_{2a+1}. Spin is block diagonal. Pair flavors 03+12 at common orbital CG L=4-k. The old H_pair label means V0, V2_pair and V4_pair mean V2 and V4. H=D0-V0 is the separate ContactMeasurement energy.",
+  "time":"Use CorrelatorAccumulator with g=1, dt=.04, one anchor, 12 step displacements 2i, i=0..11. Pairs are strictly (100-i,100+i). Legacy t2 is late row, t1 early column. Compare the entire ordered matrix without symmetrization or connected subtraction.",
+  "current":"Y10=sqrt(3) m/(s+1), Y1,+1 by commutator, Y1,-1= -Y1,+1^T. Phase cancels in each Y_dag G Y H. The old sigma_x current is Re mean_M [Tr(Y_dag G_up Y H_down)+Tr(Y_dag G_down Y H_up)]. The new raising current includes only the first trace. Compare to independent two-spin contractions under these definitions. Report old/2 minus raising as a convention diagnostic, not a gate.",
+  "checks":"Compare trials, signed CG and harmonic tables, pseudo-unitarity, all equal/unequal Green blocks using independent spin propagation and the sealed Green, one/late/ordered two against original and independent paired Wick data, real and complex references, midpoint H. Preserve original kernels. No fitting. Retain failures and stop.",
+  "limit":2e-8,
+  "pseudo_limit":1e-11,
+  "error":"Max abs(actual-reference)/max(1,abs(reference)), strict limit for every comparison. No division by a small signal."
+}

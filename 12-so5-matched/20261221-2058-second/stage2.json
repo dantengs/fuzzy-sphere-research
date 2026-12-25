@@ -1,0 +1,14 @@
+{
+  "v": 2,
+  "basis": "same geometry and operators as plan; no new stochastic data until diagnostic and exact gates",
+  "model": "independent raw-domain positive spectral fit; exact thresholds as plan; MC thresholds as plan replacing only fit quality by blind2.extract.RULES",
+  "order": [
+    "synthetic checks",
+    "same blind a b c arrays; reference labels withheld until automatic gate",
+    "diagnostic only on full frozen baseline if exact passed",
+    "no reuse of baseline for validation, new streams independent"
+  ],
+  "diagnostic": "failure retained; inspect precision and stability diagnostics only, no energy feedback",
+  "source": "p03.sha256 82317b4c02ff81790d26649302a619ffc230415bc814f90c6bcf1852b712ec77",
+  "clock": "2026-12-21T12:58:25Z"
+}

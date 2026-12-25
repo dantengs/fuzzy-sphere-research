@@ -1,0 +1,96 @@
+CPU 优化分支独立审查：codex/zhou-n11-cpu-opt 与最新 codex/zhou-v0.0.5
+日期：2026-10-10。仅分析；未提交/停止任何作业，未查询集群，未运行 Julia 或昂贵测试，未改运行源码。
+
+一、结论
+
+值得提取进一般 N 的 v0.0.6 的，是“有界 pair 生命周期 + 元数据/校验缓存 + 分阶段线程策略 + 明确 checkpoint 物理身份”，不是新的底层算符算法。底层 FuzzifiED 源树仍为673810c166db112aa57c4ec0f28ed744c65745e77154b250f960d494371db3f1，CompOperator 仍为93765825d833e466eddbb067b9a3548eb1f9d1fb8f85cf6891d99ccb5f3ce600。不能把已经在 v005 验证过的共享 SG/terms 和线程扫描收益重复算作本分支新增加速。
+
+实际 N4/N6 数值证据较强；现有 N11 性能证据仍未闭合。不能宣布本分支快于“最新 v005”，也不能因此冻结一个一般 N 的生产版本。
+
+二、比较对象和源码身份
+
+新分支 head3a66e5a；当前 v005 headc2e976e；共同祖先8a1b3e3。新分支已有5ce6322引入共享 KK/线程 benchmark；它的 zhou_v0.0.5/kk_ope_perf_20261010 与 c2e976e 对应目录 git diff 为空。因此两节点 N8/N10≈2倍共享收益和线程政策扫描是共同基础，不是新的增量证据。
+
+沙箱不能直接进入 C:/Users/researcher/.codex/worktrees/n11-complete-kk-ope 下的目录；本审查使用当前仓库可读 git 对象及 n11_cpu_opt_20261010 副本。已比较 common.jl、run_kk.jl、extend_targets.jl、pair_runner.jl、physical_model.jl、so5_c2_density_phase.jl 的实际字节与3a66e5a，均一致。
+
+按 Linux/Julia 的规范排序独立复算：
+候选 code+import helper SHA：62e1607f3e624a7b2942408e1649d4c3b7585cadca4b07176442dee8bca5ae62。
+本分支内 reference code SHA：d37e6b646f565e9b3f37a7f16bc41cf181e734ee4d7de8b91f8e69e79c4ab75d。
+两者与 actual_lowN_review.json 一致。physical_model、奇偶 C2 phase、ZhouGenerator、KKProjection 在该 reference/candidate 间保持原字节；这不能被替换成“对所有 N 已物理验证”。
+
+三、真正新增了什么
+
+1. production/code/common.jl:18,81,255,280：文件 stat 身份缓存 SHA，检查读取前后是否改变；索引元数据绑定原 payload SHA，metadata-only 路径避免反序列化大 V；小对象和同 pair 的原始 V 可复用。与先前 v005 仅共享两方向 SG 相比，这是实际新增的 IO/生命周期优化。
+2. common.jl:174,192,202 与 pair_runner.jl：PairContext 保存有序 segment spaces、H/C2 segment operators、按 L 构建的 CompSpace、受预算约束的向量/元数据缓存。target阶段与 KK阶段在同进程同 pair 中连续执行，释放过期 H/C2 后再建 KK SG。仅在阶段边界 GC，未改 action kernel。
+3. run_kk.jl:7,59,73,261：同一有序 sector pair 的两套 generator SG/terms 复用于全部七方向。每个角方向仍新建独立 CompOperator；不能跨不同 ordered basis 复用。旧 v005 已有 L0↔L1 的同一思想，这里新增的是覆盖七方向、跨阶段上下文与多个 pair 的工程整合，不能把14→2调用计数当成相对 v005 的14倍性能收益。
+4. common.jl:113,148：build/action/projection/orthog 分开设线程；当前 profile 为 build8/BLAS32、action64/BLAS1、projection32、orthog32。projection BLAS调优本身不是首次出现；独立 orthog 政策和 solver callback 分解是新增实验内容。全局 BLAS 设置仍只能在串行阶段边界修改，不能据此直接并发多个 pair。
+5. semantic_identity 与 execution_policy 分离；migration 保留原 payload/producer，独立 import receipt 说明新消费者接受旧物理数据。这可成为通用组件，但当前 migration/continuation 包含特定 N11、路径、源码、Job3264 和 scancel 流程，不能整体搬进一般 N 库。
+
+四、实际物理验收覆盖
+
+已只读检查 receipts/lowN-3269/scientific_acceptance.toml 和 review/actual_lowN_review.json，并对后者列出的173个已下载输入逐一重算 SHA：全部存在且全部一致。
+
+N4：34个原始态、4个 target、7条角向 edge，52个投影通道、54个模式。
+N6：156个原始态、8个 target、14条 edge，100个投影通道、145个模式。
+共享测试覆盖 N4 pair00；N6 pair00/pair01，每个 pair 七方向，2次 SG 构建对照14次独立构建。真实全 image 差范数最大约2.25e-17，overlap最大约6.94e-18；包括原 V不变、SG内容不变、真实 held output未被下一次 action覆盖、全部四阈值0.05/0.1/0.25/0.5的 projector/K2/Hmix对照。
+
+生产结果比较使用实际 target子空间重叠对齐，未把任意符号或简并旋转当错误；验收覆盖绝对 H/C2残差、正交、全部返回能量、映射后 H/C2、K2及其谱、Q projector和 projected H/mixing。Gamma0/Gamma2 使用真实原始态作用，重新做 Q†Gamma Q、带符号收缩和归一化；下载的独立记录中归一化差约1e-16量级。
+
+这比只用随机向量校验 kernel更有科学意义。但大 V 本身未下载，本次没有重新执行全 V/SVD/Julia；本审查对这些部分接受源码绑定的实际节点回执，并独立校验下载文件 SHA。N4/N6 benchmark 的完整 solver比较分别为21维和417维，走 dense 分支，不能支撑大 Krylov性能结论。生产 N6测试另有 pair01 L3维数579的 unfiltered_SR窗口37态，因此不是完全没有小 Krylov覆盖。
+
+五、性能证据的严格界限
+
+最新本地 snapshot status_20261010_2235 和父任务约22:56的只读状态均为：8个计划 N11案例仅 baseline64完成；candidate64运行中，128/256未闭合；不存在性能 acceptance。
+基线已记录 whole case2123.0195s、solver793.3815s、平均48.379 busy cores、整机256核18.898%；H残差5.81e-12、C2残差2.74e-11、正交6.11e-13，返回52态。这些只是一个基线点，不能推算候选加速。
+
+benchmark/run_case.jl:46,55,97 的测试是 pair00、L2→L1单条 KK edge，原态三轮 H/C2/KK动作与投影，再做一次k48 full eigensolve。全 image只保留首/中/末三个源态供独立比较，投影与 Gram覆盖全部源态；solver比较覆盖全部返回 V/能量/子空间。这是合理的代表性 solver/投影实验，但不直接计时七方向SG复用、所有目标延拓、生产第二种子或完整OPE。
+
+本地 reference 是 n11_complete 旧流程，projection/orthog BLAS=1；候选改为32，并叠加64/128/256 action政策。即使今后测出加速，也首先是这个 reference→candidate 的组合改善；不是对当前 v005 最佳共享/线程版本的直接 A/B。要分离增量，未来应在相同现有共享基础上逐项比较 IO/context、projection/orthog、action线程，并统计完整有代表性的 pair生命周期；此处仅提出验收建议，不执行。
+
+assess.py要求正反序完整8例、实际N11、全solver/独立结果比较，以及 solver和whole-case几何平均至少1.03且两方向均改善，才发切换回执。这种拒绝缺证据的策略应保留。它不证明所测线程数对所有 N 最优。
+
+六、发现的可复现移植问题与工程约束
+
+A. 源树 SHA 排序存在 Windows可移植性缺陷。review/aggregate_lowN.py:35和benchmark/assess.py:9使用 sorted(Path)。WindowsPath按大小写折叠比较，Linux/Julia按字符顺序，目录同时有 KKProjection.jl、ZhouGenerator.jl及小写文件时会产生不同摘要。本次在相同字节上直接观察到默认 Windows算法候选摘要6a4e8b74...，改用显式 relative POSIX字符串排序后才复现接受值62e1607f...。这不是物理数据坏，也不否定Linux回执；v006需要一处统一、平台无关的 canonical tree-hash定义。
+
+B. process_metrics 的 /proc 和 ccall(:clock)/1e6、benchmark 的 numactl、cgroup和Slurm逻辑面向Linux。不能把它们作为跨平台公共层的无条件实现。计时器需说明包含哪些阶段，clock常数和RSS不可用状态应平台化。
+
+C. PairContext 的64GiB预算仅约束登记到缓存中的对象；sp/m、spaces字典、sh/sc和solver工作空间还有额外占用。某些共享引用的summarysize又可能保守重复计数。因此这是缓存预算，不是进程RSS上限；当前源码另用worker预算/RSS和作业guard，v006应继续区分这些口径。命中缓存不调整FIFO顺序，不应把它宣传成LRU优化。
+
+D. stat缓存避免重复SHA只在输入不可变契约下可靠；读盘前后stat检查不等于对任意可写文件的通用内容认证。manifest固定来源、原payload不改写、所有新结果独立输出的规则应保留。
+
+E. 当前 load_profile明确只允许N4/N6/N11，并固定N11 g=.9753477137817606；PairContext只允许0<=a<=b<=2，source L0..2/target L0..3、索引格式、旧manifest schema和多个锚点均具体绑定本任务。audit_new/new_target_identity等还有N11 SHA、旧系数、旧态编号/宇称锚点。它目前不是通用N接口。
+
+七、奇偶 N 与 v006 建议
+
+physical_model.jl 的 cross_density_coefficient 正确保留 isodd(N)?−0.5:+0.5，源自固定版本 density mode相位；ZhouGenerator 的配对 m反转/rank相位也保持原实现。不能从N11提取时把−0.5写死，也不能照搬偶N路径固定+0.5。N4/N6是偶数测试；N11候选只完成物理身份预检，完整奇数性能/结果A/B尚待运行结果。
+
+建议把一般N支持限定为“同一物理模型、明确基底/sector inventory、明确coupling与calibration profile”，不要扩展为所有 SO5表示/填充数/任意复数模型。现有Float64、Casimir近整数检查适用于当前已验证的全局态约定；不能无条件用于其他粒子数/自旋表示或不同序列化布局。小奇数N（如5或7）与偶数N各至少有一套完整模型/CG/残差/投影/OPE回归，才能独立覆盖奇偶推广，而不是只给白名单加N。
+
+可提取：不可变输入认证与metadata index适配层、限pair的context生命周期、显式stage thread policy、只读SG/terms复用、独立projection/subspace/OPE验收。
+不应整体并入：N11固定g/旧calibration/态编号、Job3264切换脚本、固定node/核数、特定旧manifest和全局写死cap。基准和物理配置分离；不因已有缓存改变实际Hamiltonian、C2、源态、求解容差或完整第二种子验收。
+
+最终判断：可以进入v006架构设计/小范围提取评估，尚无证据支持宣称比最新v005更快的通用生产发布。本报告未冻结新版本，未改变正在运行的实验，也未发起新计算。
+
+
+附：Windows 排序问题的只读复现
+
+涉及位置：n11_cpu_opt_20261010/review/aggregate_lowN.py:35；benchmark/assess.py:9。对应Julia定义在production/code/common.jl:27-29。
+下面只读取文件、不运行任何求解或改变源码。在Windows上分别用 key=None 和显式POSIX key，会得到不同结果：
+
+from pathlib import Path
+import hashlib
+r = Path("n11_cpu_opt_20261010")
+c = r / "production/code"
+h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+for key in (None, lambda p: p.relative_to(c).as_posix()):
+    ordered = sorted(c.rglob("*.jl"), key=key)
+    text = "\n".join(p.relative_to(c).as_posix()+":"+h(p) for p in ordered)
+    inner = hashlib.sha256(text.encode()).hexdigest()
+    outer = hashlib.sha256((inner+"|import="+h(r/"migration/CheckpointImport.jl")).encode()).hexdigest()
+    print(outer)
+
+本次实际输出（两种顺序）：
+默认 Windows Path：6a4e8b74b256e2e3ca5120590f137f2ba9538d0d0eb7f5518318a52cc8d6f983
+规范 POSIX字符串：62e1607f3e624a7b2942408e1649d4c3b7585cadca4b07176442dee8bca5ae62
+后者与scientific_acceptance/actual_lowN_review的实际Linux回执一致。相同原始文件字节与git3a66e5a核对通过，差异来自排序，而非未提交的物理代码变化。

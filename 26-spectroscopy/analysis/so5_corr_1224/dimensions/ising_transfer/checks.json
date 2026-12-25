@@ -1,0 +1,20 @@
+{
+  "models": 98,
+  "attempts": 294,
+  "success": 294,
+  "input_files": 36,
+  "max_error_Ising": 0.0,
+  "invariance": {
+    "all": 4.264916797502849e-08,
+    "slopes": 5.782333056814082e-09,
+    "six_qmc": 1.3666401343925827e-10
+  },
+  "checked_levels": 72,
+  "max_error_raw": 7.482903185973555e-14,
+  "max_error_Dnull": 1.542654892716655e-13,
+  "python": "3.14.6",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "PyPDF2": "3.0.1",
+  "matplotlib": "3.10.9"
+}

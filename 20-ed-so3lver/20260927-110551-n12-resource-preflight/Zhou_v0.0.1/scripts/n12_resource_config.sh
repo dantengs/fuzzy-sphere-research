@@ -1,0 +1,10 @@
+#!/bin/bash
+# Source before the reviewed N12 submission; this file does not submit a job.
+export N12_ROOT=/nfs/work/researcher/ZhouN12Resource_20260926
+export N12_PACKAGE_DIR=/nfs/work/researcher/tile_segment_n11_20260926/vendor/FuzzifiED.jl
+export N12_PACKAGE_MODE=tiled
+export N12_PACKAGE_TREE_SHA=8f161689bcca6482b9af367de8a1d6520bf78e851eb778bee338df57e9a8ad67
+export N12_SEG_OPERATOR_SHA=e27ce6de01af5100233b699cad40905ba40b8ab9554f7c72dbb5d5147211cd36
+export N12_RUNNER_SHA=83f127cd2994b7520a73acecdac11b3f17cac979a48c84df9e3e57e492747aaf
+export N12_C2_HELPER_SHA=3a92964f877d23dce7b59d15865c969091f92e81cec0383c40dd674c887fcc75
+export N12_PREFLIGHT_SHA=08ad4d76e4678c1297b6c173ff54ff4ce9c0c638e3b7de4cfc133699a6d23219

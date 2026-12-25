@@ -1,0 +1,213 @@
+# Read-only input lock for the minimal N10 charged-F/G calculation.  No output
+# root or task command is present: this file cannot submit work by itself.
+protocol_id = "dqcp-vst-blind-comparison/v1"
+model_id = "so5_dqcp_sp4_half_filled"
+nm = 10
+selection_rule = "fixed_SO5_labels_then_K2_threshold_then_energy_ordinal; never target proximity"
+projection_artifact = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_kk_n10_cached_projected_ope_v3/projection_coefficients.jls"
+projection_artifact_sha256 = "c213366c2677c1cb0a73f22361c8bd0068bad8da47c113bb4afd4c4e6f92fb49"
+projection_cache_index = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_kk_n10_cached_projected_ope_v3/cache_index.tsv"
+projection_cache_index_sha256 = "7f9ffb35a7c557c2403d044b0e9c4b94dff2a52f23cb5999e857635280cf76b1"
+projected_ope_audit = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_kk_n10_cached_projected_ope_v3/projected_ope.csv"
+projected_ope_audit_sha256 = "e7aee9fa12f23df324f96eab45bb77737e937df925e5cb5382a985fb99f2081d"
+# Deployment copies this input snapshot into the control root and verifies the
+# digest before it is read.  A Windows workstation path is intentionally not
+# a ResearchCluster contract path.
+k2_modes_deployment_path = "${CONTROL_ROOT}/inputs/n10/k2_modes.csv"
+k2_modes_sha256 = "e390a26f6b360d3094fe8019b744e4231644a1a246f0efd90affe4037458277d"
+k2_modes_schema = "signed_complex/v1"
+
+[[endpoint_caches]]
+role = "F_source"
+labels = "P=+;X=+;Ry=+"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/nm10_ope_block/weight11_sector_1_states.jls"
+sha256 = "e23ee7cdb7aef1e51c48471c7f2a12b83e12b9b548d6334c4682760deb66b1c0"
+state_count = 50
+[[endpoint_caches]]
+role = "F_K_target"
+labels = "P=+;X=+;Ry=-"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/nm10_ope_block/weight11_sector_2_states.jls"
+sha256 = "f33ec67bc31a4e4955d3c46b2d044bb269f8523a124d7fe878c3ffaa9db49ce9"
+state_count = 50
+[[endpoint_caches]]
+# Signed vector mode 1 is fixed to this source block by the projection
+# artifact.  It is read only long enough to materialize raw indices 1;3;14;29.
+role = "V_source"
+labels = "P=-;X=-;Ry=+"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260904_batch01_ope_s7/weight11_sector_7_states.jls"
+sha256 = "a65c536bcdf0bf6593ab1225acd5310bc1e1e7f061a191f57e1f103eb1fa5d8d"
+state_count = 50
+[[endpoint_caches]]
+role = "V_K_target"
+labels = "P=-;X=-;Ry=-"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260904_batch01_ope_s8/weight11_sector_8_states.jls"
+sha256 = "315074f8d215f1f5fc907db545ef938ec2fa99812b8f715b9469a7d7248e9bf2"
+state_count = 50
+[[endpoint_caches]]
+role = "zero_0_S_stress"
+labels = "P=+;Z=++;X=+;Ry=+"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_01_02/cache/P1_Z11_X1_Ry1_states.jls"
+sha256 = "47e180b8fc086067eee19714bec5ef33f005babc36d9f1c298debdc1c6fb6770"
+state_count = 72
+[[endpoint_caches]]
+role = "zero_0_S_stress_K_target"
+labels = "P=+;Z=++;X=+;Ry=-"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_01_02/cache/P1_Z11_X1_Rym1_states.jls"
+sha256 = "a390b17c6fe79910638d75585a6293248fc6661ce0c381d5bd60a2a29b648638"
+state_count = 72
+[[endpoint_caches]]
+role = "T_G"
+labels = "P=+;Z=--;X=+;Ry=+"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_07_08/cache/P1_Zm1m1_X1_Ry1_states.jls"
+sha256 = "5c5031a439a94dcbbfb5c5da1e4c1927d36820fae823550fefdd7c56c7a9e53b"
+state_count = 72
+[[endpoint_caches]]
+role = "T_G_K_target"
+labels = "P=+;Z=--;X=+;Ry=-"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_07_08/cache/P1_Zm1m1_X1_Rym1_states.jls"
+sha256 = "3955867f5de126682ed43c23321bcf76f42c72ef09e9e52be57287e0b4021c77"
+state_count = 72
+[[endpoint_caches]]
+# The unprojected phi(0,0) control is a separate 50-state full-spectrum cache;
+# it is not interchangeable with the 72-state neutral endpoint caches.
+role = "phi00"
+labels = "P=-;Z=++;X=-;Ry=+"
+state_path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_kk_n10_zero_s13/zero_sector_13_states.jls"
+sha256 = "21bc67d603063b1879578fe1f0931ea55fe84b9a8a5a81df7dcdfe6105f39f45"
+state_count = 50
+
+[[operator_mappings]]
+id="F_0_to_weight11"
+source="zero_0_S_stress"
+target="F_source"
+operator="unit_cartesian_F=L0 symmetrized vector-density bilinear"
+red_q=0
+[[operator_mappings]]
+id="Fdagger_weight11_to_0"
+source="F_source"
+target="zero_0_S_stress"
+operator="adjoint(F_0_to_weight11)"
+red_q=0
+[[operator_mappings]]
+id="G_zero_preserving"
+source="zero_0_S_stress"
+target="zero_0_S_stress"
+operator="unit_cartesian_G=diag(-1,4,-1,-1,-1)/sqrt(20)"
+red_q=0
+[[operator_mappings]]
+id="G_F_preserving"
+source="F_source"
+target="F_source"
+operator="unit_cartesian_G"
+red_q=0
+[[operator_mappings]]
+id="V_0_to_s7"
+source="zero_0_S_stress"
+target="V_source"
+operator="density_plus=L0 committed SO5 vector component"
+red_q=0
+[[operator_mappings]]
+id="Vdagger_s7_to_0"
+source="V_source"
+target="zero_0_S_stress"
+operator="adjoint(V_0_to_s7)"
+red_q=0
+[[operator_mappings]]
+id="G_V_preserving"
+source="V_source"
+target="V_source"
+operator="unit_cartesian_G=diag(-1,4,-1,-1,-1)/sqrt(20)"
+red_q=0
+[[operator_mappings]]
+id="V_0_to_phi00"
+source="zero_0_S_stress"
+target="phi00"
+operator="density_plus=L0 committed SO5 vector component"
+red_q=0
+
+# Every external leg is selected solely by a hash-bound channel/mode record.
+# `raw_state_indices` and signed coefficients repeat the audited CSV values so
+# an adapter can reject an artifact whose content changed while keeping its
+# file name.  T_F is bound to the historical signed projection payload, whose
+# source cache is the 50-state charged sector above.
+[[projection_roles]]
+role="vacuum"
+source_cache_role="zero_0_S_stress"
+artifact="k2_modes"
+channel_id="n10_ch_0059"
+mode_index=1
+raw_state_indices="1;3;25"
+coefficient_real="1.0;0.0;0.0"
+coefficient_imag="0.0;0.0;0.0"
+k2=0.0
+energy_variance=0.0
+[[projection_roles]]
+role="S"
+source_cache_role="zero_0_S_stress"
+artifact="k2_modes"
+channel_id="n10_ch_0059"
+mode_index=2
+raw_state_indices="1;3;25"
+coefficient_real="0.0;1.0;0.0"
+coefficient_imag="0.0;0.0;0.0"
+k2=0.0
+energy_variance=0.0
+[[projection_roles]]
+role="stress"
+source_cache_role="zero_0_S_stress"
+artifact="k2_modes"
+channel_id="n10_ch_0060"
+mode_index=2
+raw_state_indices="4;15;20;22"
+coefficient_real="1.0;0.0;0.0;0.0"
+coefficient_imag="0.0;0.0;0.0;0.0"
+k2=0.0
+energy_variance=0.0
+[[projection_roles]]
+role="T_G"
+source_cache_role="T_G"
+artifact="k2_modes"
+channel_id="n10_ch_0040"
+mode_index=1
+raw_state_indices="1;4;6"
+coefficient_real="1.0;0.0;0.0"
+coefficient_imag="0.0;0.0;0.0"
+k2=0.0
+energy_variance=0.0
+[[projection_roles]]
+role="T_F"
+source_cache_role="F_source"
+artifact="projection_coefficients.jls"
+artifact_sha256="c213366c2677c1cb0a73f22361c8bd0068bad8da47c113bb4afd4c4e6f92fb49"
+channel_id="weight11_s1_C2_5"
+mode_index=1
+raw_state_indices="1;5;13"
+coefficient_real="1.0;0.0;0.0"
+coefficient_imag="0.0;0.0;0.0"
+k2=0.0
+energy_variance=0.0
+[[projection_roles]]
+role="V"
+source_cache_role="V_source"
+artifact="projection_coefficients.jls"
+artifact_sha256="c213366c2677c1cb0a73f22361c8bd0068bad8da47c113bb4afd4c4e6f92fb49"
+channel_id="weight11_s7_vector"
+mode_index=1
+raw_state_indices="1;3;14;29"
+coefficient_real="0.9999999999999991;0.0;0.0;0.0"
+coefficient_imag="0.0;0.0;0.0;0.0"
+k2=0.0
+energy_variance=0.0
+[[projection_roles]]
+# A declared raw role, not a hidden energy search.  It is used only for the
+# phi00 endpoint-control action and does not assert an OPE value.
+role="phi00"
+source_cache_role="phi00"
+artifact="raw_cache_state"
+channel_id="zero_s13"
+mode_index=1
+raw_state_indices="1"
+coefficient_real="1.0"
+coefficient_imag="0.0"
+k2=0.0
+energy_variance=0.0

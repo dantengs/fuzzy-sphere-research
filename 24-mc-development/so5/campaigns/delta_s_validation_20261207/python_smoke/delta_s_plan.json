@@ -1,0 +1,588 @@
+{
+  "schema": 1,
+  "campaign": "delta_s_scan_20261207",
+  "ed_used": false,
+  "task_count": 2,
+  "tasks": [
+    {
+      "task_id": "ds_smoke_N03_g1.00_python",
+      "n": 3,
+      "g": 1.0,
+      "seed": 14451207243715,
+      "cfg": {
+        "dt": 0.04,
+        "theta": 5.92,
+        "slices": 148,
+        "min_buffer": 65,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "n_anchors": 6,
+        "anchor_grid_step": null,
+        "task_id": "ds_smoke_N03_g1.00_python",
+        "suite": "delta_s_focus9_smoke",
+        "n": 3,
+        "g": 1.0,
+        "seed": 14451207243715,
+        "workers": 1,
+        "chains": 4,
+        "sweeps": 6,
+        "warmup": 2,
+        "batch_sweeps": 2,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "python",
+        "step": 0.9402756618569352,
+        "propagator": "strang4",
+        "fss_lmax": 2,
+        "bridge_weight": 0.25,
+        "bridge_theta0": 0.9,
+        "auto_tune_step": true,
+        "measure_every": 1,
+        "angular": false,
+        "multipoles": false,
+        "avg_spatial": true
+      },
+      "geometry": {
+        "dt": 0.04,
+        "slices": 148,
+        "theta": 5.92,
+        "min_buffer": 65,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "anchor_grid_step": 1,
+        "n_anchors": 6,
+        "lag_intervals": 12,
+        "time_alpha_heuristic": 0.34641016151377546,
+        "target_tau_max": 0.32908965343808666,
+        "actual_tau_max": 0.48,
+        "requested_exterior_depth": 5.196152422706632,
+        "actual_exterior_depth": 5.2,
+        "g_theta": 5.92,
+        "g_dt": 0.04,
+        "scaled_exterior_depth": 3.002221399786054,
+        "pair_count": 78,
+        "endpoint_count": 19,
+        "n_fields": 63,
+        "historical_floor_source": "run_cpp_fss_refine_n16_32.py:C_THETA_MAP (read only)",
+        "time_scale_interpretation": "design heuristic; not a calibrated energy velocity"
+      },
+      "sweep_stages": [
+        2,
+        4,
+        6
+      ],
+      "operator_names": [
+        "singlet_S",
+        "current_J",
+        "phi_perp",
+        "dphi",
+        "ddphi",
+        "dJ",
+        "tensor_T",
+        "dT",
+        "phi_para"
+      ],
+      "resource": {
+        "task_id": "ds_smoke_N03_g1.00",
+        "pool": "epyc9755",
+        "node_slot": 0,
+        "workers": 1,
+        "arch": "v4",
+        "constraint": "epyc9755",
+        "planned_start_hours": 0.0,
+        "planned_finish_hours": 1.571321888130252e-05,
+        "available_after_hours": 0.0,
+        "heavy_epyc_only": false,
+        "time": {
+          "baseline_hours": 5.237739627100841e-06,
+          "nominal_hours": 1.571321888130252e-05,
+          "range_hours": [
+            7.85660944065126e-06,
+            4.1901917016806725e-05
+          ],
+          "anchor": "User reported 115 min: N32, L340, 4200 total sweeps, equal-time, 256 chains/workers",
+          "measurement_factor_nominal": 3.0,
+          "measurement_factor_range": [
+            1.5,
+            8.0
+          ],
+          "status": "uncalibrated extrapolation; singlet/pair and hardware factors require timing",
+          "not_a_completion_promise": true
+        },
+        "memory": {
+          "kind": "source_based_reservation_bound_not_measured_rss",
+          "components_bytes": {
+            "python_fields_one_copy_exact": 298368,
+            "python_old_fields_and_serialization_reserve": 596736,
+            "native_layers_exact": 340992,
+            "native_chain_upper_exact": 85248,
+            "native_four_cut_stack_payloads_exact": 516096,
+            "joint_two_extra_cut_stacks_exact": 85824,
+            "joint_upper_exact": 21312,
+            "joint_endpoint_densities_exact": 10944,
+            "legacy_endpoint_effective_matrices_exact": 87552,
+            "legacy_pair_work_matrices_exact": 9216,
+            "joint_greens_and_coordinates_exact": 5184,
+            "chain_workspaces_binary128_strang_blas_reserve": 589824,
+            "operator_plan_tables_python_construction_reserve": 20160,
+            "exact_reduction_wide_limb_reserve": 3635200,
+            "python_batch_outputs_and_accumulators_reserve": 1078272,
+            "worker_runtime_reserve": 134217728,
+            "parent_runtime_and_merge_reserve": 2147483648
+          },
+          "subtotal_bytes": 2289082304,
+          "allocator_headroom_factor": 1.35,
+          "bound_bytes": 3090261111,
+          "bound_gib": 2.878029934130609,
+          "slurm_mem": "8G",
+          "active_workers": 1,
+          "chains_per_worker_max": 4,
+          "native_chain_count": 4,
+          "joint_measurement_count": 1,
+          "n_fields": 63,
+          "measured_peak_rss_bytes": null,
+          "sources": [
+            "cpp_cpu/sampler.hpp:Chain",
+            "cpp_cpu/correlators.hpp:PropagatorCache,CorrelatorEstimator",
+            "cpp_cpu/engine.cpp:JointMeasurement,LiveReduction",
+            "cpp_cpu/xf_reduce.hpp",
+            "cpp_cpu/wrapper.py:run_chains_raw",
+            "so5_sphere_qmc/parallel.py:_run_chunk"
+          ],
+          "limits": "Reservation model, not a proven allocator-level peak; validate RSS in first production batches."
+        },
+        "slurm_mem": "8G",
+        "slurm_time": "00:30:00"
+      },
+      "pool": "epyc9755",
+      "arch": "v4",
+      "constraint": "epyc9755",
+      "slurm_mem": "8G",
+      "slurm_time": "00:30:00",
+      "slurm_cpus": 1,
+      "fingerprint": "b75d3d0563f98a5fc23eb97f66efdc3157fad9496da07cbadbe1655c0b671d80",
+      "operators": [
+        {
+          "builtin_python_correlators": true,
+          "test_only": true
+        }
+      ]
+    },
+    {
+      "task_id": "ds_smoke_N03_g4.00_python",
+      "n": 3,
+      "g": 4.0,
+      "seed": 120399326580124,
+      "cfg": {
+        "dt": 0.01,
+        "theta": 1.48,
+        "slices": 148,
+        "min_buffer": 65,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "n_anchors": 6,
+        "anchor_grid_step": null,
+        "task_id": "ds_smoke_N03_g4.00_python",
+        "suite": "delta_s_focus9_smoke",
+        "n": 3,
+        "g": 4.0,
+        "seed": 120399326580124,
+        "workers": 1,
+        "chains": 4,
+        "sweeps": 6,
+        "warmup": 2,
+        "batch_sweeps": 2,
+        "method": "pcn",
+        "backend": "banded",
+        "engine": "python",
+        "step": 0.95,
+        "propagator": "strang4",
+        "fss_lmax": 2,
+        "bridge_weight": 0.25,
+        "bridge_theta0": 0.9,
+        "auto_tune_step": true,
+        "measure_every": 1,
+        "angular": false,
+        "multipoles": false,
+        "avg_spatial": true
+      },
+      "geometry": {
+        "dt": 0.01,
+        "slices": 148,
+        "theta": 1.48,
+        "min_buffer": 65,
+        "correlator_tau_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "anchor_grid_step": 1,
+        "n_anchors": 6,
+        "lag_intervals": 12,
+        "time_alpha_heuristic": 0.08660254037844387,
+        "target_tau_max": 0.08227241335952167,
+        "actual_tau_max": 0.12,
+        "requested_exterior_depth": 1.299038105676658,
+        "actual_exterior_depth": 1.3,
+        "g_theta": 5.92,
+        "g_dt": 0.04,
+        "scaled_exterior_depth": 3.002221399786054,
+        "pair_count": 78,
+        "endpoint_count": 19,
+        "n_fields": 45,
+        "historical_floor_source": "run_cpp_fss_refine_n16_32.py:C_THETA_MAP (read only)",
+        "time_scale_interpretation": "design heuristic; not a calibrated energy velocity"
+      },
+      "sweep_stages": [
+        2,
+        4,
+        6
+      ],
+      "operator_names": [
+        "singlet_S",
+        "current_J",
+        "phi_perp",
+        "dphi",
+        "ddphi",
+        "dJ",
+        "tensor_T",
+        "dT",
+        "phi_para"
+      ],
+      "resource": {
+        "task_id": "ds_smoke_N03_g4.00",
+        "pool": "epyc9755",
+        "node_slot": 0,
+        "workers": 1,
+        "arch": "v4",
+        "constraint": "epyc9755",
+        "planned_start_hours": 1.571321888130252e-05,
+        "planned_finish_hours": 3.142643776260504e-05,
+        "available_after_hours": 0.0,
+        "heavy_epyc_only": false,
+        "time": {
+          "baseline_hours": 5.237739627100841e-06,
+          "nominal_hours": 1.571321888130252e-05,
+          "range_hours": [
+            7.85660944065126e-06,
+            4.1901917016806725e-05
+          ],
+          "anchor": "User reported 115 min: N32, L340, 4200 total sweeps, equal-time, 256 chains/workers",
+          "measurement_factor_nominal": 3.0,
+          "measurement_factor_range": [
+            1.5,
+            8.0
+          ],
+          "status": "uncalibrated extrapolation; singlet/pair and hardware factors require timing",
+          "not_a_completion_promise": true
+        },
+        "memory": {
+          "kind": "source_based_reservation_bound_not_measured_rss",
+          "components_bytes": {
+            "python_fields_one_copy_exact": 213120,
+            "python_old_fields_and_serialization_reserve": 426240,
+            "native_layers_exact": 340992,
+            "native_chain_upper_exact": 85248,
+            "native_four_cut_stack_payloads_exact": 516096,
+            "joint_two_extra_cut_stacks_exact": 85824,
+            "joint_upper_exact": 21312,
+            "joint_endpoint_densities_exact": 10944,
+            "legacy_endpoint_effective_matrices_exact": 87552,
+            "legacy_pair_work_matrices_exact": 9216,
+            "joint_greens_and_coordinates_exact": 5184,
+            "chain_workspaces_binary128_strang_blas_reserve": 589824,
+            "operator_plan_tables_python_construction_reserve": 20160,
+            "exact_reduction_wide_limb_reserve": 3635200,
+            "python_batch_outputs_and_accumulators_reserve": 1078272,
+            "worker_runtime_reserve": 134217728,
+            "parent_runtime_and_merge_reserve": 2147483648
+          },
+          "subtotal_bytes": 2288826560,
+          "allocator_headroom_factor": 1.35,
+          "bound_bytes": 3089915856,
+          "bound_gib": 2.87770839035511,
+          "slurm_mem": "8G",
+          "active_workers": 1,
+          "chains_per_worker_max": 4,
+          "native_chain_count": 4,
+          "joint_measurement_count": 1,
+          "n_fields": 45,
+          "measured_peak_rss_bytes": null,
+          "sources": [
+            "cpp_cpu/sampler.hpp:Chain",
+            "cpp_cpu/correlators.hpp:PropagatorCache,CorrelatorEstimator",
+            "cpp_cpu/engine.cpp:JointMeasurement,LiveReduction",
+            "cpp_cpu/xf_reduce.hpp",
+            "cpp_cpu/wrapper.py:run_chains_raw",
+            "so5_sphere_qmc/parallel.py:_run_chunk"
+          ],
+          "limits": "Reservation model, not a proven allocator-level peak; validate RSS in first production batches."
+        },
+        "slurm_mem": "8G",
+        "slurm_time": "00:30:00"
+      },
+      "pool": "epyc9755",
+      "arch": "v4",
+      "constraint": "epyc9755",
+      "slurm_mem": "8G",
+      "slurm_time": "00:30:00",
+      "slurm_cpus": 1,
+      "fingerprint": "b73402229b43421c4276ba700bcf921b2900c6ca26dbb0c6073473ac655c2394",
+      "operators": [
+        {
+          "builtin_python_correlators": true,
+          "test_only": true
+        }
+      ]
+    }
+  ],
+  "resource_plan": {
+    "schema": 1,
+    "pools": [
+      {
+        "pool": "epyc9755",
+        "nodes": 5,
+        "workers": 256,
+        "arch": "v4",
+        "constraint": "epyc9755",
+        "available_after_hours": 0.0,
+        "relative_speed_penalty": 1.0
+      },
+      {
+        "pool": "epyc7j13",
+        "nodes": 3,
+        "workers": 128,
+        "arch": "v3",
+        "constraint": "epyc7j13",
+        "available_after_hours": 5.0,
+        "relative_speed_penalty": 1.6
+      },
+      {
+        "pool": "xeon84xx",
+        "nodes": 3,
+        "workers": 96,
+        "arch": "v4",
+        "constraint": "xeon8474c|xeon8488c",
+        "available_after_hours": 5.0,
+        "relative_speed_penalty": 1.8
+      }
+    ],
+    "allocations": [
+      {
+        "task_id": "ds_smoke_N03_g1.00",
+        "pool": "epyc9755",
+        "node_slot": 0,
+        "workers": 1,
+        "arch": "v4",
+        "constraint": "epyc9755",
+        "planned_start_hours": 0.0,
+        "planned_finish_hours": 1.571321888130252e-05,
+        "available_after_hours": 0.0,
+        "heavy_epyc_only": false,
+        "time": {
+          "baseline_hours": 5.237739627100841e-06,
+          "nominal_hours": 1.571321888130252e-05,
+          "range_hours": [
+            7.85660944065126e-06,
+            4.1901917016806725e-05
+          ],
+          "anchor": "User reported 115 min: N32, L340, 4200 total sweeps, equal-time, 256 chains/workers",
+          "measurement_factor_nominal": 3.0,
+          "measurement_factor_range": [
+            1.5,
+            8.0
+          ],
+          "status": "uncalibrated extrapolation; singlet/pair and hardware factors require timing",
+          "not_a_completion_promise": true
+        },
+        "memory": {
+          "kind": "source_based_reservation_bound_not_measured_rss",
+          "components_bytes": {
+            "python_fields_one_copy_exact": 298368,
+            "python_old_fields_and_serialization_reserve": 596736,
+            "native_layers_exact": 340992,
+            "native_chain_upper_exact": 85248,
+            "native_four_cut_stack_payloads_exact": 516096,
+            "joint_two_extra_cut_stacks_exact": 85824,
+            "joint_upper_exact": 21312,
+            "joint_endpoint_densities_exact": 10944,
+            "legacy_endpoint_effective_matrices_exact": 87552,
+            "legacy_pair_work_matrices_exact": 9216,
+            "joint_greens_and_coordinates_exact": 5184,
+            "chain_workspaces_binary128_strang_blas_reserve": 589824,
+            "operator_plan_tables_python_construction_reserve": 20160,
+            "exact_reduction_wide_limb_reserve": 3635200,
+            "python_batch_outputs_and_accumulators_reserve": 1078272,
+            "worker_runtime_reserve": 134217728,
+            "parent_runtime_and_merge_reserve": 2147483648
+          },
+          "subtotal_bytes": 2289082304,
+          "allocator_headroom_factor": 1.35,
+          "bound_bytes": 3090261111,
+          "bound_gib": 2.878029934130609,
+          "slurm_mem": "8G",
+          "active_workers": 1,
+          "chains_per_worker_max": 4,
+          "native_chain_count": 4,
+          "joint_measurement_count": 1,
+          "n_fields": 63,
+          "measured_peak_rss_bytes": null,
+          "sources": [
+            "cpp_cpu/sampler.hpp:Chain",
+            "cpp_cpu/correlators.hpp:PropagatorCache,CorrelatorEstimator",
+            "cpp_cpu/engine.cpp:JointMeasurement,LiveReduction",
+            "cpp_cpu/xf_reduce.hpp",
+            "cpp_cpu/wrapper.py:run_chains_raw",
+            "so5_sphere_qmc/parallel.py:_run_chunk"
+          ],
+          "limits": "Reservation model, not a proven allocator-level peak; validate RSS in first production batches."
+        },
+        "slurm_mem": "8G",
+        "slurm_time": "00:30:00"
+      },
+      {
+        "task_id": "ds_smoke_N03_g4.00",
+        "pool": "epyc9755",
+        "node_slot": 0,
+        "workers": 1,
+        "arch": "v4",
+        "constraint": "epyc9755",
+        "planned_start_hours": 1.571321888130252e-05,
+        "planned_finish_hours": 3.142643776260504e-05,
+        "available_after_hours": 0.0,
+        "heavy_epyc_only": false,
+        "time": {
+          "baseline_hours": 5.237739627100841e-06,
+          "nominal_hours": 1.571321888130252e-05,
+          "range_hours": [
+            7.85660944065126e-06,
+            4.1901917016806725e-05
+          ],
+          "anchor": "User reported 115 min: N32, L340, 4200 total sweeps, equal-time, 256 chains/workers",
+          "measurement_factor_nominal": 3.0,
+          "measurement_factor_range": [
+            1.5,
+            8.0
+          ],
+          "status": "uncalibrated extrapolation; singlet/pair and hardware factors require timing",
+          "not_a_completion_promise": true
+        },
+        "memory": {
+          "kind": "source_based_reservation_bound_not_measured_rss",
+          "components_bytes": {
+            "python_fields_one_copy_exact": 213120,
+            "python_old_fields_and_serialization_reserve": 426240,
+            "native_layers_exact": 340992,
+            "native_chain_upper_exact": 85248,
+            "native_four_cut_stack_payloads_exact": 516096,
+            "joint_two_extra_cut_stacks_exact": 85824,
+            "joint_upper_exact": 21312,
+            "joint_endpoint_densities_exact": 10944,
+            "legacy_endpoint_effective_matrices_exact": 87552,
+            "legacy_pair_work_matrices_exact": 9216,
+            "joint_greens_and_coordinates_exact": 5184,
+            "chain_workspaces_binary128_strang_blas_reserve": 589824,
+            "operator_plan_tables_python_construction_reserve": 20160,
+            "exact_reduction_wide_limb_reserve": 3635200,
+            "python_batch_outputs_and_accumulators_reserve": 1078272,
+            "worker_runtime_reserve": 134217728,
+            "parent_runtime_and_merge_reserve": 2147483648
+          },
+          "subtotal_bytes": 2288826560,
+          "allocator_headroom_factor": 1.35,
+          "bound_bytes": 3089915856,
+          "bound_gib": 2.87770839035511,
+          "slurm_mem": "8G",
+          "active_workers": 1,
+          "chains_per_worker_max": 4,
+          "native_chain_count": 4,
+          "joint_measurement_count": 1,
+          "n_fields": 45,
+          "measured_peak_rss_bytes": null,
+          "sources": [
+            "cpp_cpu/sampler.hpp:Chain",
+            "cpp_cpu/correlators.hpp:PropagatorCache,CorrelatorEstimator",
+            "cpp_cpu/engine.cpp:JointMeasurement,LiveReduction",
+            "cpp_cpu/xf_reduce.hpp",
+            "cpp_cpu/wrapper.py:run_chains_raw",
+            "so5_sphere_qmc/parallel.py:_run_chunk"
+          ],
+          "limits": "Reservation model, not a proven allocator-level peak; validate RSS in first production batches."
+        },
+        "slurm_mem": "8G",
+        "slurm_time": "00:30:00"
+      }
+    ],
+    "node_finish_hours": {
+      "epyc9755": [
+        3.142643776260504e-05,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "epyc7j13": [
+        5.0,
+        5.0,
+        5.0
+      ],
+      "xeon84xx": [
+        5.0,
+        5.0,
+        5.0
+      ]
+    },
+    "nominal_makespan_hours": 5.0,
+    "limits": "Frozen full-grid LPT placement; selected subsets retain original worker/seed identity. Node slots and release times are estimates, not Slurm reservations."
+  },
+  "raw_exactness": "Integer dyadic differences of recorded cumulative numerators; does not undo floating-point rounding during batch accumulation."
+}

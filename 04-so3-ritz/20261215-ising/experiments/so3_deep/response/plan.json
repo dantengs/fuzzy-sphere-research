@@ -1,0 +1,673 @@
+{
+  "schema": "so3-response-plan/1",
+  "modules": {
+    "stream": [
+      "experiments/so3_deep/response/measure.py",
+      "experiments/so3_deep/response/response.cpp",
+      "so3_deep/capped/orbit.cpp",
+      "so3_deep/capped/spectrum.py"
+    ],
+    "explicit": [
+      "experiments/so3_deep/response/measure.py",
+      "experiments/so3_deep/response/small.py",
+      "experiments/so3_deep/capped/charges.py",
+      "experiments/so3_deep/capped/explicit.py",
+      "so3_deep/validation/neutral.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/response/compare.py",
+      "experiments/so3_deep/response/observe.py",
+      "experiments/so3_deep/response/independent.py",
+      "experiments/so3_deep/capped/reconstruct.py",
+      "so3_deep/capped/spectrum.py"
+    ]
+  },
+  "stages": {
+    "vc2": {
+      "anchor": "pc_check1",
+      "jobs": {
+        "vca3": {
+          "entry": "measure",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "vcb3": {
+          "entry": "measure",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "vce": {
+          "entry": "measure",
+          "minutes": 35,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "vc_check2": {
+      "anchor": "pc_check1",
+      "source": "vc2",
+      "jobs": {
+        "vcverify": {
+          "entry": "compare",
+          "minutes": 15,
+          "mem_gib": 4,
+          "inputs": [
+            "vca3",
+            "vcb3",
+            "vce"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "inputs": {
+              "vca3": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "vcb3": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "vce": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "kind": "explicit"
+              }
+            },
+            "anchors": {
+              "pca3sjt": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pcb3sjt": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "checks": [
+              "anchor",
+              "cluster",
+              "contact",
+              "density",
+              "explicit",
+              "fidelity",
+              "flags",
+              "fullspace",
+              "metric",
+              "pencil",
+              "positivity",
+              "projection",
+              "sign"
+            ]
+          }
+        }
+      }
+    },
+    "vd1": {
+      "anchor": "pd_check1",
+      "gate": "vc_check2",
+      "jobs": {
+        "vda5": {
+          "entry": "measure",
+          "minutes": 18,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "vdb5": {
+          "entry": "measure",
+          "minutes": 18,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "vde": {
+          "entry": "measure",
+          "minutes": 35,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "vd_check1": {
+      "anchor": "pd_check1",
+      "gate": "vc_check2",
+      "source": "vd1",
+      "jobs": {
+        "vdverify": {
+          "entry": "compare",
+          "minutes": 15,
+          "mem_gib": 4,
+          "inputs": [
+            "vda5",
+            "vdb5",
+            "vde"
+          ],
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "inputs": {
+              "vda5": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "vdb5": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "vde": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "kind": "explicit"
+              }
+            },
+            "anchors": {
+              "pda5sjt": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pdb5sjt": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "checks": [
+              "anchor",
+              "cluster",
+              "contact",
+              "density",
+              "explicit",
+              "fidelity",
+              "flags",
+              "fullspace",
+              "metric",
+              "pencil",
+              "positivity",
+              "projection",
+              "sign"
+            ]
+          }
+        }
+      }
+    },
+    "ve1": {
+      "anchor": "pe_check1",
+      "gate": "vd_check1",
+      "jobs": {
+        "vea7": {
+          "entry": "measure",
+          "minutes": 26,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "veb7": {
+          "entry": "measure",
+          "minutes": 26,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        }
+      }
+    },
+    "ve_check1": {
+      "anchor": "pe_check1",
+      "gate": "vd_check1",
+      "source": "ve1",
+      "jobs": {
+        "veverify": {
+          "entry": "compare",
+          "minutes": 15,
+          "mem_gib": 4,
+          "inputs": [
+            "vea7",
+            "veb7"
+          ],
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "inputs": {
+              "vea7": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "veb7": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "anchors": {
+              "pea7sjt": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "peb7sjt": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "checks": [
+              "anchor",
+              "cluster",
+              "contact",
+              "density",
+              "explicit",
+              "fidelity",
+              "flags",
+              "fullspace",
+              "metric",
+              "pencil",
+              "positivity",
+              "projection",
+              "sign"
+            ]
+          }
+        }
+      }
+    },
+    "vf1": {
+      "anchor": "pf_check1",
+      "gate": "ve_check1",
+      "jobs": {
+        "vfa9": {
+          "entry": "measure",
+          "minutes": 75,
+          "mem_gib": 10,
+          "cases": {
+            "sizes": [
+              9,
+              10
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "vfb9": {
+          "entry": "measure",
+          "minutes": 75,
+          "mem_gib": 10,
+          "cases": {
+            "sizes": [
+              9,
+              10
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "vfa11": {
+          "entry": "measure",
+          "minutes": 150,
+          "mem_gib": 14,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "vfb11": {
+          "entry": "measure",
+          "minutes": 150,
+          "mem_gib": 14,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "vfa12": {
+          "entry": "measure",
+          "minutes": 210,
+          "mem_gib": 24,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "vfb12": {
+          "entry": "measure",
+          "minutes": 210,
+          "mem_gib": 24,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        }
+      }
+    },
+    "vf_check1": {
+      "anchor": "pf_check1",
+      "gate": "ve_check1",
+      "source": "vf1",
+      "jobs": {
+        "vfverify": {
+          "entry": "compare",
+          "minutes": 15,
+          "mem_gib": 4,
+          "inputs": [
+            "vfa9",
+            "vfb9",
+            "vfa11",
+            "vfb11",
+            "vfa12",
+            "vfb12"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "inputs": {
+              "vfa9": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "vfb9": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "vfa11": {
+                "sizes": [
+                  11
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "vfb11": {
+                "sizes": [
+                  11
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "vfa12": {
+                "sizes": [
+                  12
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "vfb12": {
+                "sizes": [
+                  12
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "anchors": {
+              "pfa9sjt": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb9sjt": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pfa11sjt": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb11sjt": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pfa12s": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "S"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb12s": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "S"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pfa12jt": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb12jt": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "checks": [
+              "anchor",
+              "cluster",
+              "contact",
+              "density",
+              "explicit",
+              "fidelity",
+              "flags",
+              "fullspace",
+              "metric",
+              "pencil",
+              "positivity",
+              "projection",
+              "sign"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

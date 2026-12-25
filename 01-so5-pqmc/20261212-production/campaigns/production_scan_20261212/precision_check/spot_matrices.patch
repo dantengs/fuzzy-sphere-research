@@ -1,0 +1,53 @@
+diff --git a/campaigns/production_scan_20261212/precision_check/spot_frozen_reference.cpp b/campaigns/production_scan_20261212/precision_check/spot_matrices.cpp
+index ad80406..e96400c 100644
+--- a/campaigns/production_scan_20261212/precision_check/spot_frozen_reference.cpp
++++ b/campaigns/production_scan_20261212/precision_check/spot_matrices.cpp
+@@ -53,13 +53,18 @@ void weights(const Config& c,const Inputs& in,const std::vector<Z>& layers,Input
+     out.sample("weight",std::exp(logs[0]-target));
+ }
+ 
+-void replay(const char* input,const char* folder,const char* blas,bool promote) {
++void replay(const char* input,const char* folder,const char* blas,bool promote,bool matrices) {
+     check(std::fesetround(FE_TONEAREST)==0,"rounding mode");
+     transport::blas.init(blas);
+     auto in=read_arrays(input);
+     auto c=configuration(in);
+     if(promote)c.dd_threshold=0.;
+-    check(c.n==8 && c.g==1. && c.bridge_weight>0.,"expected guarded N=8 field");
++    if (matrices) {
++        check(c.n>=3 && c.bridge_weight>0.,"expected a bridged field with N >= 3");
++    } else {
++        check((c.n==8 || c.n==12) && c.g==1. && c.bridge_weight>0.,
++              "expected N=8 or N=12 field with g=1 and a bridge");
++    }
+     const size_t n=c.n,d=2*n,L=c.slices,p=c.pairs.size(),r=c.relatives.size(),points=n*(2*n-1);
+     auto fields=in.get<double>("fields",{L,size_t(c.width)});
+     auto u=in.get<Z>("u_hat",{points,n});
+@@ -85,6 +90,11 @@ void replay(const char* input,const char* folder,const char* blas,bool promote)
+     out.put("singlet_two",y.singlet_two,{p,r,r});
+     out.put("spin",y.spin,{p,8});
+     out.put("components",y.components,{p,22});
++    if (matrices) {
++        out.put("spin_one",y.spin_one,{times.size(),8});
++        out.put("structure",y.structure,{3});
++        out.put("greens",f.packed,{p,4,d,d});
++    }
+     for (size_t j=0;j<p;++j) {
+         double norm2=0;
+         for (size_t k=0;k<d*d;++k) norm2+=std::norm(f.packed[(4*j+2)*d*d+k]);
+@@ -97,9 +107,12 @@ void replay(const char* input,const char* folder,const char* blas,bool promote)
+ 
+ int main(int argc,char** argv) {
+     try {
+-        bool promote=argc==5 && std::string(argv[4])=="--promote";
+-        if (argc!=4 && !promote) throw std::runtime_error("usage: spot INPUT.bin SCRATCH BLAS [--promote]");
+-        replay(argv[1],argv[2],argv[3],promote);
++        const bool matrices=argc>=5 && std::string(argv[4])=="--matrices";
++        const int next=matrices ? 5 : 4;
++        const bool promote=argc==next+1 && std::string(argv[next])=="--promote";
++        if (argc!=next && !promote)
++            throw std::runtime_error("usage: spot INPUT.bin SCRATCH BLAS [--matrices] [--promote]");
++        replay(argv[1],argv[2],argv[3],promote,matrices);
+         return 0;
+     } catch (const std::exception& e) {
+         std::cerr << e.what() << '\n';

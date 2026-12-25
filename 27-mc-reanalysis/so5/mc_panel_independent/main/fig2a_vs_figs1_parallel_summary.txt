@@ -1,0 +1,53 @@
+=== FIG 2(a) VS FIG S1 PARALLEL SENSITIVITY SUMMARY ===
+Differing points: [{"N_orb": 25, "theta_idx": 15, "theta_label": "255pi/512", "fig2a_gbar": 0.568256, "fig2a_sigma": 0.003059, "figs1_gbar": 0.5725, "figs1_sigma": 0.00093, "delta_gbar_s1_minus_2a": 0.004245, "weight_ratio_s1_over_2a": 10.823}, {"N_orb": 49, "theta_idx": 15, "theta_label": "255pi/512", "fig2a_gbar": 0.546599, "fig2a_sigma": 0.00265, "figs1_gbar": 0.548757, "figs1_sigma": 0.001327, "delta_gbar_s1_minus_2a": 0.002158, "weight_ratio_s1_over_2a": 3.988}]
+
+[1] REAL-FP VS COMPLEX-FP DECISION DELTAS (dAIC = AIC_RealFP - AIC_ComplexFP):
+  - {"window": "p2_global_N25_all", "dAIC_BSlin_minus_CFPlin_fig2a": 38.28, "dAIC_BSlin_minus_CFPlin_figs1": 59.3, "dAIC_BSquad_minus_CFPlin_fig2a": -75.93, "dAIC_BSquad_minus_CFPlin_figs1": -74.38, "winner_flip_lin": false, "winner_flip_quad": false}
+  - {"window": "p2_global_N25_high_theta", "dAIC_BSlin_minus_CFPlin_fig2a": -2.88, "dAIC_BSlin_minus_CFPlin_figs1": -2.61, "dAIC_BSquad_minus_CFPlin_fig2a": 0.32, "dAIC_BSquad_minus_CFPlin_figs1": 0.34, "winner_flip_lin": false, "winner_flip_quad": false}
+  - {"window": "p2_global_N49_all", "dAIC_BSlin_minus_CFPlin_fig2a": 6.67, "dAIC_BSlin_minus_CFPlin_figs1": 7.41, "dAIC_BSquad_minus_CFPlin_fig2a": -12.2, "dAIC_BSquad_minus_CFPlin_figs1": -16.14, "winner_flip_lin": false, "winner_flip_quad": false}
+  - {"window": "p2_global_N13_all", "dAIC_BSlin_minus_CFPlin_fig2a": 272.09, "dAIC_BSlin_minus_CFPlin_figs1": 294.75, "dAIC_BSquad_minus_CFPlin_fig2a": -19.65, "dAIC_BSquad_minus_CFPlin_figs1": -12.58, "winner_flip_lin": false, "winner_flip_quad": false}
+  - {"window": "p2_global_holdout_13_97", "dAIC_BSlin_minus_CFPlin_fig2a": 306.12, "dAIC_BSlin_minus_CFPlin_figs1": 319.06, "dAIC_BSquad_minus_CFPlin_fig2a": 72.55, "dAIC_BSquad_minus_CFPlin_figs1": 76.45, "winner_flip_lin": false, "winner_flip_quad": false}
+  - {"window": "p1_anchored_N25_all", "dAIC_PriorFreeRealFP_minus_CFP_fig2a": -2.21, "dAIC_PriorFreeRealFP_minus_CFP_figs1": -0.22, "winner_flip": false}
+  - {"window": "p1_anchored_N25_high_theta", "dAIC_PriorFreeRealFP_minus_CFP_fig2a": 0.2, "dAIC_PriorFreeRealFP_minus_CFP_figs1": -0.07, "winner_flip": true}
+  - {"window": "p1_anchored_holdout_13_97", "dAIC_PriorFreeRealFP_minus_CFP_fig2a": 112.88, "dAIC_PriorFreeRealFP_minus_CFP_figs1": 114.94, "winner_flip": false}
+
+[2] KEY MODEL ROWS (FIG 2a -> FIG S1):
+  - [p2_global_N25_all] BS_Fixed_1curv_FSE_lin_omegaFree: chi2/dof 3.3284 -> 3.6313 | p 7.161e-21 -> 1.746e-24 | AIC 292.96 -> 315.98 (d=+23.02) | om 1.71797 -> 1.71749 | ho None -> None
+  - [p2_global_N25_all] BS_Fixed_2curv_FSE_quad_omegaFree: chi2/dof 1.8209 -> 1.8689 | p 2.056e-05 -> 8.658e-06 | AIC 178.75 -> 182.3 (d=+3.55) | om 1.67087 -> 1.68845 | ho None -> None
+  - [p2_global_N25_all] CFP_Walking_FSE_lin_omegaFree: chi2/dof 2.847 -> 2.874 | p 4.710e-15 -> 2.425e-15 | AIC 254.68 -> 256.68 (d=+2.00) | om 0.2912 -> 0.2804 | ho None -> None
+  - [p2_global_N25_high_theta] BS_Fixed_1curv_FSE_lin_omegaFree: chi2/dof 1.14 -> 1.2108 | p 2.484e-01 -> 1.668e-01 | AIC 72.74 -> 75.64 (d=+2.90) | om 1.7478 -> 1.68707 | ho None -> None
+  - [p2_global_N25_high_theta] BS_Fixed_2curv_FSE_quad_omegaFree: chi2/dof 1.178 -> 1.2458 | p 2.066e-01 -> 1.397e-01 | AIC 75.94 -> 78.59 (d=+2.65) | om 1.72664 -> 1.64769 | ho None -> None
+  - [p2_global_N25_high_theta] CFP_Walking_FSE_lin_omegaFree: chi2/dof 1.1696 -> 1.2373 | p 2.162e-01 -> 1.471e-01 | AIC 75.62 -> 78.25 (d=+2.63) | om 3.65165 -> 1.64775 | ho None -> None
+  - [p2_global_N49_all] BS_Fixed_1curv_FSE_lin_omegaFree: chi2/dof 1.5808 -> 1.6884 | p 2.773e-03 -> 6.855e-04 | AIC 134.85 -> 141.3 (d=+6.45) | om 2.06514 -> 2.01631 | ho None -> None
+  - [p2_global_N49_all] BS_Fixed_2curv_FSE_quad_omegaFree: chi2/dof 1.2411 -> 1.2716 | p 1.025e-01 -> 7.950e-02 | AIC 115.98 -> 117.75 (d=+1.77) | om 1.83258 -> 1.86191 | ho None -> None
+  - [p2_global_N49_all] CFP_Walking_FSE_lin_omegaFree: chi2/dof 1.4514 -> 1.5498 | p 1.395e-02 -> 4.599e-03 | AIC 128.18 -> 133.89 (d=+5.71) | om 0.05 -> 0.08395 | ho None -> None
+  - [p2_global_N13_all] BS_Fixed_1curv_FSE_lin_omegaFree: chi2/dof 7.0002 -> 7.229 | p 9.892e-84 -> 1.123e-87 | AIC 684.01 -> 705.07 (d=+21.06) | om 1.34854 -> 1.32396 | ho None -> None
+  - [p2_global_N13_all] BS_Fixed_2curv_FSE_quad_omegaFree: chi2/dof 3.8697 -> 3.9304 | p 4.718e-32 -> 6.060e-33 | AIC 392.27 -> 397.74 (d=+5.47) | om 1.42071 -> 1.42292 | ho None -> None
+  - [p2_global_N13_all] CFP_Walking_FSE_lin_omegaFree: chi2/dof 4.0881 -> 4.0702 | p 2.802e-35 -> 5.165e-35 | AIC 411.92 -> 410.32 (d=-1.60) | om 0.48663 -> 0.48999 | ho None -> None
+  - [p2_global_holdout_13_97] BS_Fixed_1curv_FSE_lin_omegaFree: chi2/dof 8.4513 -> 8.6729 | p 5.164e-72 -> 1.413e-74 | AIC 547.08 -> 560.37 (d=+13.29) | om 1.3064 -> 1.27364 | ho 5.1808 -> 5.4456
+  - [p2_global_holdout_13_97] BS_Fixed_2curv_FSE_quad_omegaFree: chi2/dof 4.6467 -> 4.72 | p 5.250e-29 -> 9.673e-30 | AIC 313.51 -> 317.76 (d=+4.25) | om 1.42524 -> 1.42747 | ho 5.1305 -> 5.178
+  - [p2_global_holdout_13_97] CFP_Walking_FSE_lin_omegaFree: chi2/dof 3.3958 -> 3.402 | p 5.055e-17 -> 4.444e-17 | AIC 240.96 -> 241.31 (d=+0.35) | om 0.59551 -> 0.59988 | ho 9.2326 -> 9.0482
+  - [p1_anchored_N25_all] Anchored_H1a_Unitary_InRange_RealFP+FSE: chi2/dof 2.9569 -> 3.0915 | p 0.000e+00 -> 0.000e+00 | AIC 262.81 -> 272.77 (d=+9.96) | om 2.1384 -> 2.1307 | ho None -> None
+  - [p1_anchored_N25_all] Anchored_H1b_Unitary_OutOfRange_RealFP+FSE: chi2/dof 2.9558 -> 3.0806 | p 0.000e+00 -> 0.000e+00 | AIC 262.73 -> 271.97 (d=+9.24) | om 2.1686 -> 2.2179 | ho None -> None
+  - [p1_anchored_N25_all] Anchored_H2_ComplexFP_Walking+FSE: chi2/dof 2.9856 -> 3.0837 | p 0.000e+00 -> 0.000e+00 | AIC 264.94 -> 272.19 (d=+7.25) | om 2.3359 -> 2.2693 | ho None -> None
+  - [p1_anchored_N25_high_theta] Anchored_H1a_Unitary_InRange_RealFP+FSE: chi2/dof 1.1755 -> 1.2355 | p 2.094e-01 -> 1.487e-01 | AIC 75.85 -> 78.18 (d=+2.33) | om 2.1098 -> 1.594 | ho None -> None
+  - [p1_anchored_N25_high_theta] Anchored_H1b_Unitary_OutOfRange_RealFP+FSE: chi2/dof 1.179 -> 1.2518 | p 2.055e-01 -> 1.347e-01 | AIC 75.98 -> 78.82 (d=+2.84) | om 2.3309 -> 1.9712 | ho None -> None
+  - [p1_anchored_N25_high_theta] Anchored_H2_ComplexFP_Walking+FSE: chi2/dof 1.1705 -> 1.2373 | p 2.152e-01 -> 1.471e-01 | AIC 75.65 -> 78.25 (d=+2.60) | om 3.0 -> 1.6478 | ho None -> None
+  - [p1_anchored_holdout_13_97] Anchored_H1a_Unitary_InRange_RealFP+FSE: chi2/dof 5.3455 -> 5.3853 | p 0.000e+00 -> 0.000e+00 | AIC 354.04 -> 356.35 (d=+2.31) | om 1.4961 -> 1.4153 | ho 8.9187 -> 9.2151
+  - [p1_anchored_holdout_13_97] Anchored_H1b_Unitary_OutOfRange_RealFP+FSE: chi2/dof 5.342 -> 5.3837 | p 0.000e+00 -> 0.000e+00 | AIC 353.84 -> 356.25 (d=+2.41) | om 1.511 -> 1.4252 | ho 8.7601 -> 9.084
+  - [p1_anchored_holdout_13_97] Anchored_H2_ComplexFP_Walking+FSE: chi2/dof 3.3958 -> 3.402 | p 0.000e+00 -> 0.000e+00 | AIC 240.96 -> 241.31 (d=+0.35) | om 0.5955 -> 0.5999 | ho 9.2326 -> 9.0482
+  - [local_N>=13] physical_U>=0_(theta_c<=pi/2): chi2/dof 3.7402 -> 3.7416 | p 6.883e-20 -> 6.680e-20 | AIC 225.19 -> 225.27 (d=+0.08) | om 1.74087 -> 1.71304 | ho None -> None
+  - [local_N>=13] Smooth_SlowFlow_6param_MatchedComplexity: chi2/dof 4.9034 -> 4.8716 | p 4.377e-31 -> 9.078e-31 | AIC 291.49 -> 289.68 (d=-1.81) | om None -> None | ho None -> None
+  - [local_N>=25] physical_U>=0_(theta_c<=pi/2): chi2/dof 3.0014 -> 3.2095 | p 1.548e-11 -> 4.769e-13 | AIC 156.07 -> 166.06 (d=+9.99) | om 2.29262 -> 1.93573 | ho None -> None
+  - [local_N>=25] Smooth_SlowFlow_6param_MatchedComplexity: chi2/dof 2.284 -> 2.4671 | p 1.008e-06 -> 6.988e-08 | AIC 121.63 -> 130.42 (d=+8.79) | om None -> None | ho None -> None
+  - [local_N>=49] physical_U>=0_(theta_c<=pi/2): chi2/dof 1.3485 -> 1.3527 | p 7.172e-02 -> 6.965e-02 | AIC 64.59 -> 64.76 (d=+0.17) | om 2.06683 -> 2.15194 | ho None -> None
+  - [local_N>=49] Smooth_SlowFlow_6param_MatchedComplexity: chi2/dof 0.9916 -> 1.1167 | p 4.847e-01 -> 2.839e-01 | AIC 50.67 -> 55.55 (d=+4.88) | om None -> None | ho None -> None
+
+[3] JOINT (beta=0, slope=+0.7416) GLS p-VALUES (FIG 2a -> FIG S1):
+  - omega=0.15: chi2/8 60.795 (p=3.253e-10) -> 58.13 (p=1.083e-09)
+  - omega=0.3: chi2/8 35.99 (p=1.763e-05) -> 34.671 (p=3.069e-05)
+  - omega=0.5: chi2/8 15.278 (p=5.397e-02) -> 17.567 (p=2.472e-02)
+  - omega=0.7725: chi2/8 6.76 (p=5.627e-01) -> 17.022 (p=2.988e-02)
+  - omega=1.0: chi2/8 13.979 (p=8.232e-02) -> 33.247 (p=5.559e-05)
+  - omega=1.5: chi2/8 62.646 (p=1.407e-10) -> 107.403 (p=1.300e-19)
+  - omega=2.0: chi2/8 138.508 (p=4.848e-26) -> 213.575 (p=8.759e-42)

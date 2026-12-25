@@ -1,0 +1,49 @@
+config_digest = "1dd77454fea96a13f52f7aa50991b074931de42ab4abc10055232ee0af238bf7"
+julia = "1.11.7"
+tcc_version = "0.1.11"
+git_commit = "3d26d39d52b505c65358727f03a304822dd48613"
+code_tree = "a09e2c5ab0c361508c225d53ef8eb342fa62058c40a122b52c01e09858301be5"
+physics_digest = "c35450c324d5e2c5c4509ba5b13430410e998894de14411d2e683a1d3a3023f6"
+
+[physics]
+exchange = "false"
+g = "0.9753477137817606"
+lmax = "2"
+tune = "Dict{Any, Any}()"
+N = "11"
+blocks = "[[0, 0, 0], [0, 0, 1], [0, 0, 2], [0, 1, 0], [0, 1, 1], [0, 1, 2], [0, 2, 0], [0, 2, 1], [0, 2, 2], [1, 1, 0], [1, 1, 1], [1, 1, 2], [1, 2, 0], [1, 2, 1], [1, 2, 2], [2, 2, 0], [2, 2, 1], [2, 2, 2]]"
+nev = "40"
+
+[stages.summary]
+config_digest = "1dd77454fea96a13f52f7aa50991b074931de42ab4abc10055232ee0af238bf7"
+status = "done"
+ET = 18.68816751363293
+wall_s = 0.5741240978240967
+finished = "1791723746"
+peak_rss_gib = 40.84794235229492
+summary = "/nfs/work/researcher/Tcc_v0.0.1_20261011/results/final2_3333/n11/summary.tsv"
+g = 0.9753477137817606
+EJ = 17.09444752526436
+E0 = 13.907015245143008
+F = 2.414675861039939e-6
+
+[stages.basis]
+config_digest = "1dd77454fea96a13f52f7aa50991b074931de42ab4abc10055232ee0af238bf7"
+sha256 = "1c502da9c71827746a4a3783976461554b0010bfabdd373b5dc812e5cecd8cb5"
+status = "done"
+segment_checkpoint = "/nfs/work/researcher/Zhou_v0.0.3_so5n11_epyc64_gstar_20260924/checkpoints/n11_gstar_k40/segment_spaces.ckpt"
+wall_s = 0.0012769699096679688
+finished = "1791716651"
+peak_rss_gib = 0.6620712280273438
+
+[stages.spectrum]
+max_C2_residual = 1.4309587467206873e-8
+config_digest = "1dd77454fea96a13f52f7aa50991b074931de42ab4abc10055232ee0af238bf7"
+residency = "all"
+status = "done"
+max_H_residual = 8.813415055050216e-9
+wall_s = 7094.816558837891
+concurrency = 1
+states = 720
+finished = "1791723746"
+peak_rss_gib = 40.84794235229492

@@ -1,0 +1,11 @@
+[deps]
+KrylovKit = "0b1a1467-8014-51b9-945f-bf0ae24f4b77"
+VectorInterface = "409d34a3-91d5-4945-b6ec-7529ddf182d8"
+MPI = "da04e1cc-30fd-572f-bb4f-1f8673147195"
+MPIPreferences = "3da0fdf6-3ccc-4f1b-acd9-58baa6c99267"
+
+[compat]
+KrylovKit = "0.10"
+VectorInterface = "0.6"
+MPI = "0.20"
+julia = "1.10, 1.11"

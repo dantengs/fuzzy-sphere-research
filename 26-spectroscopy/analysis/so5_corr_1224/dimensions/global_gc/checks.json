@@ -1,0 +1,38 @@
+{
+  "input": {
+    "rows": 128,
+    "energy_max": 2.5757174171303632e-14,
+    "overlap": 32,
+    "gap_max": 2.808864252301646e-14,
+    "slopes": 64,
+    "min_slope": -0.8464322826135908,
+    "max_slope": -0.5962273733820564
+  },
+  "joint": {
+    "design_max": 4.08006961549745e-15,
+    "rank": 45,
+    "heldout_delta": 0.0
+  },
+  "direct": [
+    {
+      "label": "stat_p1",
+      "direct_gc": 1.0533823348770803,
+      "direct_p": 1.0,
+      "rms": 0.0001786197125487412,
+      "difference_gc": 7.386153244581806e-08
+    },
+    {
+      "label": "stat_free",
+      "direct_gc": 1.1401823114059375,
+      "direct_p": 0.9230383525665541,
+      "rms": 0.00017843455340362758,
+      "difference_gc": 2.6937036453178465e-05
+    }
+  ],
+  "fits": 453,
+  "initializations": 1359,
+  "failed": 0,
+  "python": "3.14.6",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1"
+}

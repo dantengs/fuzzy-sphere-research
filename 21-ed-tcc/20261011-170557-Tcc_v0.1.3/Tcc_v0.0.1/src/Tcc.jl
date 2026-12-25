@@ -1,0 +1,40 @@
+module Tcc
+
+using FuzzifiED
+using FuzzifiED.SO3lver
+using LinearAlgebra
+using SparseArrays
+using Serialization
+using SHA
+using Random
+import KrylovKit
+
+FuzzifiED.ElementType = Float64
+
+include("version.jl")
+
+include("so5_c2_density_phase.jl")
+using .SO5C2DensityPhase: cross_density_coefficient
+include("digest.jl")
+include("model.jl")
+include("seglib.jl")
+include("exchange.jl")
+include("telemetry.jl")
+include("matvec.jl")
+include("runner.jl")
+include("fast_simplify.jl")
+include("ZhouGenerator.jl")
+include("edges.jl")
+
+export segment_setup, build_segment_spaces, build_terms, hamiltonian_template, set_g!, load_segment_spaces
+export SegLibrary, segops!, segop!, segops_shared!, segop_shared!, absorb!, scaled_segop, release!, resident_bytes, tiled_seg_operator, segop_difference
+export ExchangeSector, exchange_map, sector_reduce!, sector_expand!, reduced_action
+export enable_fast_simplify!
+export matvec_plan, tcc_mul!, tcc_mul_block!, MatvecPlan
+export edge_arrays, edge_arrays_reference, gamma2_terms, kk_terms
+export TCC_VERSION, file_digest, tree_digest
+export run_spectrum, pair_schedule
+export interleave_memory!
+export memory_kib, cpu_seconds, Stage, stage!
+
+end

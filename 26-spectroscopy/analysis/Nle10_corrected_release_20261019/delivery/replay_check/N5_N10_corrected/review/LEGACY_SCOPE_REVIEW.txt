@@ -1,0 +1,27 @@
+LEGACY SCOPE REVIEW — 2026-10-19
+范围：只审查legacy_reprocessing.py与verify_release.py的新增范围处理；未重跑生产流程，未修改生产代码。
+
+结论：将唯一N11-only历史曲线保留为明确范围外记录符合SPEC_CORRECTION_v1；无需虚构N≤10值或把N11强塞拟合。该行为不是丢弃第97条记录。独立标准库读取preferred_components.csv验证97个历史键中恰有1个只含N11：
+14|L0|P+1|r2;35|L1|P-1|r5;5|L0|P-1|r1|spin=1。
+证据保存review/legacy_scope_input_check.json。
+
+正确实现已看到：
+- component_match在查当前数据前排除不在sizes的N，并拒绝缺失fullQ、非integer命名空间、非零source tail、旧profile和非有限原始矩阵元；没有旧数值fallback。
+- outside_scope_curve保留历史键/名称/路线/排除尺寸，corrected key为空，拟合和逐N值来自空输入而为NaN，明确不假定N11外推身份。
+- 历史精确同N component证明保存在point_reprocessing.csv；新增现行directed rank-track拟合点另存curve_points.csv，并明确跨N身份只是假设。
+- old/new比较使用config.main_sizes与两边actual values的交集，避免把窗口改变混成数据修正差。
+- 若所有历史点都在范围外，不从N11仅凭相似新键寻找N≤10替代点，这一保守选择正确。
+
+需要加强的验证门（已实时通知root）：
+verify_release当前仅允许两个source_policy，并跳过blank corrected key；它没有把此豁免严格绑定到“确实全部历史点都outside”的那一行。建议在继续正式发布前增加：
+1. outside状态行的reference preferred_components中所有N均不属于sizes；corrected key、fit_Ns、scope_Ns必须空；所有逐N值、截距、SE、window/model误差必须非finite。
+2. 非outside行corrected key必须非空，并出现在preferred final表；状态必须非空。防止普通失败曲线悄然获得空键豁免。
+3. 扩展selected数据按(channel_key,directed_route_key,N)验证唯一后再填curve_by_N；目前dict赋值会覆盖，而后面的len(vals)==len(set(N...))检查恒真，不能发现重复。
+实际当前per_N_selected独立检查该复合键重复数为0，所以第3项是健壮性补强，不是已发现真实数据丢失。
+
+附加非阻断注意：
+- 若current_rows出现多个directed_route_key，同一channel仍不可默默混成一条route拟合；现有代码仅停止扩展而未halt。对当前冻结数据应核实为单direction，或显式失败。
+- normalization_statuses仍从历史匹配点current_rows汇总，扩展点curve_rows可能有额外状态；有需要可改为全curve_rows汇总，以免摘要遗漏。实际fit_points保留来源，所以这不是旧fallback。
+- 该审查不重新解释误差策略，也不扩大N范围。82测试的通过由root执行，本报告不伪称已独立重跑这些测试。
+
+建议：保留N11-only明确状态。补齐严格outside豁免验证后，可进行current_r2全量重跑；保留已失败current作为诊断，不覆盖它。

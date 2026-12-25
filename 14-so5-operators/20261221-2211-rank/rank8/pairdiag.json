@@ -1,0 +1,24 @@
+{
+  "created_utc": "2026-12-21 14:11:56 UTC",
+  "scope": "Diagnostic only. No Monte Carlo, no change to stage8 failure, no step reference, no new energy labels. All predictions and bias diagnostics sealed before numerical unblinding.",
+  "old": {
+    "stage8": "b9f481cf7b113c2af997090a792151813d29c8d03328d1f88f05255ad44be5b9",
+    "ab": "29352a9fb3bec011f6f8e7d4ed17ab94872edbdaa987060de0c5865ea91e29b2",
+    "gate": "c35709dee6869b62e718394b66a6b975b681e771703649be894a6f507d491cc7",
+    "truth": "53d55f5a6356f04854d3121e8c38a31ebda6de6bab0f3fc36e85e8a9f366e384",
+    "E": "eb23f5844058557961e5a1ba66a7dcfbfd2cf9468aa9bbbaa777a01b51f27ced"
+  },
+  "knowledge": "N8 historical approximate S was present in a legacy roadmap seen by the supervisor after stage8 lock. The N8 numerical labels, predictions and curves of the current study have not been opened. The failed criteria are known.",
+  "sizes": [
+    5,
+    8
+  ],
+  "order": "First N5 checked against existing mirror curves and a separate unprojected-basis fixed-P propagation. Require E reproduction on N5, then one targeted N8 check after review. No use of energy labels for basis or filter weights.",
+  "hamiltonian": "g=1. Same contact interaction 2 Q0 in the normalized SO(5) quintet. Change only the measured singlet pair operators.",
+  "observable": "Connected real, symmetrized, ordered singlet matrices. k=0 measured for checks but never fitted. Reference V2,V4. Only new basis: every permitted non-contact even relative k=2,4,...,2 floor((N-1)/2). No truncation and no subset search.",
+  "anchors": "Per basis and depth, solve C1 v = lambda C0 v with maximal root at fixed total Theta. Keep E normalization and checks. For d>2 operator dimensions use max/min of full scaled metric eigenvalues and top two transfer roots. No numerical rank pruning or pseudo-inverse. Explicitly fail unsolved cases.",
+  "primary": "Use original E moments (12,6,4,3)/25 and gap -log(M2/M0)/0.16 with original early and late checks for the single expanded basis, mirror Theta=8,12, and original J. No adjustments to J, 2S/J, p03 thresholds or windows.",
+  "diagnostic": "For each same direction v from mirror, hold it fixed in the matched external-leg control P=Theta/2. For both mirror and control compute all 12 c_j=v^T C_j v, M_r=sum w_k c_(k+r), 0<=r<=8. Compare shifts r=0 and r=6 via -log(M_(r+2)/M_r)/0.16. Retain all 10 closure residuals c_j*c_(j+2)/c_(j+1)^2-1 and the r=6/r=0 moment attenuation. Zero or nonpositive invalid data must be flagged. No late shift is an alternative result.",
+  "controls": "To compare P=4 to 6 on identical operators also apply each basis's Theta=8 fixed vector to P=6 and Theta=12. Match old N8 V2,V4 mirror estimates and raw submatrices. Do not equate finite projection curvature with strict positive spectral weights.",
+  "decision": "The 15 original continuous checks and the complete diagnostics must be reported, including failures. No posterior choice by closeness to FuzzifiED. This study cannot authorize production."
+}

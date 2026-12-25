@@ -1,0 +1,12 @@
+{
+  "retain_full_grid": true,
+  "padding": 32,
+  "window": 3,
+  "pilot_chains": 6,
+  "chains": 6,
+  "warmup": 480,
+  "block_length": 80,
+  "min_snr": 3,
+  "z": 2.5,
+  "max_relative_se": 0.35
+}

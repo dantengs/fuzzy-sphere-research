@@ -1,0 +1,13 @@
+schema_version = "exact-l-result-manifest-v1"
+result = "exact_l_n8"
+status = "CERTIFIED"
+runner = "../../exact_l_rbm_ec_regression.jl"
+result_files = ["summary.toml", "snapshots.csv", "queries.csv"]
+adapters = ["../../FourTowerRBMAdapter.jl", "../../RBMCore.jl"]
+backend_inputs = ["../../../exact_l_backend/FourTowerDQCP.jl"]
+
+[source_sha256]
+runner = "a4b180601548e2ff6657df42de625d4cde61106c3ed7e1309f12962e0366df95"
+four_tower_rbm_adapter = "ac83e924fd42143b9661172aa2c39db032e05bf4f02953069cad8e5e168686a8"
+rbm_core = "723d662d8192f9573cea61987329b788481dd6784b936cb721a77ccc77fecb38"
+four_tower_dqcp = "ea7236c002cd46ef136e128ee9bc27d6ef4ae1e6912b62a4be946b4725ac03b7"

@@ -1,0 +1,4 @@
+batch,job,name,node,ncores,slurm_cpu,submitted,start,end,queued_s,elapsed_s,physical_core_s,peak_kib,peak_stage,cpu_s,stage_s,read_blocks,write_blocks,state,exit_code,worker_record
+band,44530,bd-n6-ed,epyc7j13-256-0,4,8,2026-12-23T19:07:20+08:00,2026-12-23T19:07:20+08:00,2026-12-23T19:08:28+08:00,0,68,272,848328,band,146.626904,67.29142571566626,58056,424,COMPLETED,0:0,True
+band,44531,bd-n8-ed,epyc7j13-256-0,4,8,2026-12-23T19:07:20+08:00,2026-12-23T19:07:21+08:00,2026-12-23T19:10:00+08:00,1,159,636,944984,band,479.402804,158.97879887232557,52408,368,COMPLETED,0:0,True
+band,44533,bd-n10-ed,epyc7j13-256-0,16,32,2026-12-23T19:08:41+08:00,2026-12-23T19:08:41+08:00,2026-12-23T19:48:11+08:00,0,2370,37920,,,,,,,CANCELLED,0:15,False

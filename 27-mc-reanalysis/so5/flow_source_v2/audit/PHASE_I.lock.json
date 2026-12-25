@@ -1,0 +1,129 @@
+{
+  "utc": "2026-12-19T14:36:54.1829345Z",
+  "files": [
+    {
+      "relpath": "2612.27410v1.pdf",
+      "sha256": "8DD5DEDCCF6F69323910FD67D9EB1E409139886810C65950A858F2FBE06077DA"
+    },
+    {
+      "relpath": "a_to_b.csv",
+      "sha256": "8B9AFBD94BF5BBAA813422FEB621B025DCA0A39E08CEAE8D7B59B9DC990CB1E5"
+    },
+    {
+      "relpath": "AUDIT_PLAN.lock.json",
+      "sha256": "1D1BF4D939F4ADFC14729E76FC44457708E409D45D54F6E5CC89FF689C8C0960"
+    },
+    {
+      "relpath": "AUDIT_PLAN.md",
+      "sha256": "786BF87FD8B02F45B4CEC6C6E04E052ED42B30982742AAFDA769ABB6322591A7"
+    },
+    {
+      "relpath": "calibration.json",
+      "sha256": "4D60235B50963D723FFCD5009F2BB47519EB66F3C3481A887C5656F1F2DCF23E"
+    },
+    {
+      "relpath": "extract.py",
+      "sha256": "B403C07D7C685AE8852FA1148C8A5A76874256072E51B856FA135F27A6A53816"
+    },
+    {
+      "relpath": "fig2_10.svg",
+      "sha256": "F0E5AF3D05B63ABF6838240474AEA47159B82FB54292279E4EFF6594E8AF4E0E"
+    },
+    {
+      "relpath": "fig2_1000.svg",
+      "sha256": "9995AC7706273CE8A6ECE29A9F55A898D43549DB1AB3D7C7A2D38AE8FF4D59E0"
+    },
+    {
+      "relpath": "fig2.svg",
+      "sha256": "67C7ABE53663ACCD90DA9A21D0611132C5069AA992A75189BBA6F5A218FD6913"
+    },
+    {
+      "relpath": "figS2.svg",
+      "sha256": "7F460DE1F2DBB1D5267826564FFA6AB1819B39E7EA16E2FDA44773123D8C8744"
+    },
+    {
+      "relpath": "first_pass\\a_to_b.csv",
+      "sha256": "B454227D1E28C1DE961125E63853C32C0F83D08D49F1F3A1BF5A26D7BCE701EE"
+    },
+    {
+      "relpath": "first_pass\\calibration.json",
+      "sha256": "AF07DF980F18C4FA69DC7A83AE881352121BC54FADBC8B4D001C3467ACB28B5D"
+    },
+    {
+      "relpath": "first_pass\\extract.py",
+      "sha256": "3DD6585B23A5588FAD4FB1A78D67944E4F90465F0992D9988190879602EB015F"
+    },
+    {
+      "relpath": "first_pass\\panel_a.csv",
+      "sha256": "EBDA31FB79AEDBBE5B7AC9407111562B5110A96BBEA8B71DA4FA2496240333A0"
+    },
+    {
+      "relpath": "first_pass\\panel_b.csv",
+      "sha256": "FEB44A8E13E5F00047D1F565AC54223CD6B65BC23D814336A68EEE1904C15045"
+    },
+    {
+      "relpath": "first_pass\\panel_fit.csv",
+      "sha256": "8A131DF90B661FBCF318CEDED8BFE5CED5014A60531D1DBF2DD154BACEDDA1B5"
+    },
+    {
+      "relpath": "panel_a.csv",
+      "sha256": "EBDA31FB79AEDBBE5B7AC9407111562B5110A96BBEA8B71DA4FA2496240333A0"
+    },
+    {
+      "relpath": "panel_b.csv",
+      "sha256": "2150EB29826CC9E95843D8A6A281C6037A372405009DB51231134729C7BD9947"
+    },
+    {
+      "relpath": "panel_fit.csv",
+      "sha256": "8A131DF90B661FBCF318CEDED8BFE5CED5014A60531D1DBF2DD154BACEDDA1B5"
+    },
+    {
+      "relpath": "PHASE_I.md",
+      "sha256": "0B35CBAEC1792C5F8F9932E3E699D603A2F98E580CB5E77CA50891C737EDFF4B"
+    },
+    {
+      "relpath": "verify_first\\2612.27410v1.pdf",
+      "sha256": "8DD5DEDCCF6F69323910FD67D9EB1E409139886810C65950A858F2FBE06077DA"
+    },
+    {
+      "relpath": "verify_first\\a_to_b.csv",
+      "sha256": "8B9AFBD94BF5BBAA813422FEB621B025DCA0A39E08CEAE8D7B59B9DC990CB1E5"
+    },
+    {
+      "relpath": "verify_first\\calibration.json",
+      "sha256": "4D60235B50963D723FFCD5009F2BB47519EB66F3C3481A887C5656F1F2DCF23E"
+    },
+    {
+      "relpath": "verify_first\\extract.py",
+      "sha256": "B403C07D7C685AE8852FA1148C8A5A76874256072E51B856FA135F27A6A53816"
+    },
+    {
+      "relpath": "verify_first\\fig2_10.svg",
+      "sha256": "F0E5AF3D05B63ABF6838240474AEA47159B82FB54292279E4EFF6594E8AF4E0E"
+    },
+    {
+      "relpath": "verify_first\\fig2_1000.svg",
+      "sha256": "9995AC7706273CE8A6ECE29A9F55A898D43549DB1AB3D7C7A2D38AE8FF4D59E0"
+    },
+    {
+      "relpath": "verify_first\\fig2.svg",
+      "sha256": "67C7ABE53663ACCD90DA9A21D0611132C5069AA992A75189BBA6F5A218FD6913"
+    },
+    {
+      "relpath": "verify_first\\panel_a.csv",
+      "sha256": "EBDA31FB79AEDBBE5B7AC9407111562B5110A96BBEA8B71DA4FA2496240333A0"
+    },
+    {
+      "relpath": "verify_first\\panel_b.csv",
+      "sha256": "2150EB29826CC9E95843D8A6A281C6037A372405009DB51231134729C7BD9947"
+    },
+    {
+      "relpath": "verify_first\\panel_fit.csv",
+      "sha256": "8A131DF90B661FBCF318CEDED8BFE5CED5014A60531D1DBF2DD154BACEDDA1B5"
+    },
+    {
+      "relpath": "verify_first\\verify_log.txt",
+      "sha256": "C22D78C83B5C0C5B111782B2840C2C9C695C7C65089FEB015C1AB811E0B3BB64"
+    }
+  ]
+}

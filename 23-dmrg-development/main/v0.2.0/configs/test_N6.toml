@@ -1,0 +1,9 @@
+N = 6
+g = 0.9
+out = "/tmp/dmrg-example/fsrun/N6"
+scratch_root = "/tmp/dmrg-example/fsrun/N6_scratch"
+n_threads = 2
+stack_mem_gb = 2
+bond_dims = [200, 400, 800]
+sweeps_per_stage = 10
+iprint = 0

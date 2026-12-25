@@ -1,0 +1,18 @@
+name = "DQCPExactLAdapter"
+uuid = "8a45644b-52a4-43db-9b4d-52f01a158df4"
+authors = ["Codex DQCP fuzzy-sphere project"]
+version = "0.1.0"
+
+[deps]
+ExactLKKCore = "7b67ce8f-8d2b-4f64-b15a-3fbf7d8561ac"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+
+[compat]
+ExactLKKCore = "0.1"
+julia = "1.10, 1.11, 1.12"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

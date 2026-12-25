@@ -1,0 +1,692 @@
+{
+  "schema": "so3-scales-plan/1",
+  "modules": {
+    "stream": [
+      "experiments/so3_deep/scales/scale_worker.py",
+      "experiments/so3_deep/scales/scale_norm.cpp",
+      "experiments/so3_deep/residual/scalar_norm.cpp"
+    ],
+    "explicit": [
+      "experiments/so3_deep/scales/scale_worker.py",
+      "so3_deep/validation/neutral.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/scales/scale_audit.py"
+    ]
+  },
+  "stages": {
+    "us1": {
+      "jobs": {
+        "usl0n3": {
+          "entry": "scale_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "leg": 0
+          }
+        },
+        "usl1n3": {
+          "entry": "scale_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "leg": 1
+          }
+        },
+        "use": {
+          "entry": "scale_worker",
+          "minutes": 15,
+          "mem_gib": 6,
+          "cases": {
+            "kind": "explicit",
+            "sizes": [
+              3,
+              4,
+              5
+            ]
+          }
+        }
+      }
+    },
+    "us_matrix1": {
+      "matrix_source": "us1",
+      "jobs": {
+        "usmat": {
+          "entry": "scale_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "usl0n3",
+            "usl1n3",
+            "use"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "inputs": {
+              "usl0n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 0
+              },
+              "usl1n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 1
+              },
+              "use": {
+                "kind": "explicit",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            "extra": {},
+            "checks": [
+              "component",
+              "eigenpairs",
+              "explicit",
+              "full_action",
+              "hankel",
+              "joint_gram",
+              "rank",
+              "reference",
+              "sensitivity",
+              "trace"
+            ]
+          }
+        }
+      }
+    },
+    "us_check1": {
+      "source": "us1",
+      "matrix_gate": "us_matrix1",
+      "jobs": {
+        "usverify": {
+          "entry": "scale_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "usl0n3",
+            "usl1n3",
+            "use"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4,
+              5
+            ],
+            "inputs": {
+              "usl0n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 0
+              },
+              "usl1n3": {
+                "kind": "stream",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ],
+                "leg": 1
+              },
+              "use": {
+                "kind": "explicit",
+                "sizes": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            "extra": {
+              "bsp": {
+                "group": "bs4",
+                "proof": "bs_check4",
+                "sizes": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "kind": "pole"
+              },
+              "bsa": {
+                "group": "bs4",
+                "proof": "bs_check4",
+                "sizes": [
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "kind": "anchor"
+              }
+            },
+            "checks": [
+              "component",
+              "eigenpairs",
+              "explicit",
+              "full_action",
+              "hankel",
+              "joint_gram",
+              "rank",
+              "reference",
+              "sensitivity",
+              "trace"
+            ]
+          }
+        }
+      }
+    },
+    "um1": {
+      "jobs": {
+        "ume": {
+          "entry": "scale_worker",
+          "minutes": 15,
+          "mem_gib": 6,
+          "cases": {
+            "kind": "explicit",
+            "sizes": [
+              6,
+              7
+            ]
+          }
+        },
+        "uml0n6": {
+          "entry": "scale_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "leg": 0
+          }
+        },
+        "uml1n6": {
+          "entry": "scale_worker",
+          "minutes": 10,
+          "mem_gib": 2,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "leg": 1
+          }
+        }
+      },
+      "gate": "us_check1"
+    },
+    "um_matrix1": {
+      "matrix_source": "um1",
+      "jobs": {
+        "ummat": {
+          "entry": "scale_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "ume",
+            "uml0n6",
+            "uml1n6"
+          ],
+          "cases": {
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "inputs": {
+              "ume": {
+                "kind": "explicit",
+                "sizes": [
+                  6,
+                  7
+                ]
+              },
+              "uml0n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 0
+              },
+              "uml1n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {},
+            "checks": [
+              "component",
+              "eigenpairs",
+              "explicit",
+              "full_action",
+              "hankel",
+              "joint_gram",
+              "rank",
+              "reference",
+              "sensitivity",
+              "trace"
+            ]
+          }
+        }
+      }
+    },
+    "um_check1": {
+      "source": "um1",
+      "matrix_gate": "um_matrix1",
+      "jobs": {
+        "umverify": {
+          "entry": "scale_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "ume",
+            "uml0n6",
+            "uml1n6"
+          ],
+          "cases": {
+            "sizes": [
+              6,
+              7,
+              8
+            ],
+            "inputs": {
+              "ume": {
+                "kind": "explicit",
+                "sizes": [
+                  6,
+                  7
+                ]
+              },
+              "uml0n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 0
+              },
+              "uml1n6": {
+                "kind": "stream",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {
+              "bmp": {
+                "group": "bm1",
+                "proof": "bm_check1",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "kind": "pole"
+              },
+              "bma": {
+                "group": "bm1",
+                "proof": "bm_check1",
+                "sizes": [
+                  6,
+                  7,
+                  8
+                ],
+                "kind": "anchor"
+              }
+            },
+            "checks": [
+              "component",
+              "eigenpairs",
+              "explicit",
+              "full_action",
+              "hankel",
+              "joint_gram",
+              "rank",
+              "reference",
+              "sensitivity",
+              "trace"
+            ]
+          }
+        }
+      }
+    },
+    "ul1": {
+      "jobs": {
+        "ull0n9": {
+          "entry": "scale_worker",
+          "minutes": 35,
+          "mem_gib": 6,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              9,
+              10
+            ],
+            "leg": 0
+          }
+        },
+        "ull1n9": {
+          "entry": "scale_worker",
+          "minutes": 35,
+          "mem_gib": 6,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              9,
+              10
+            ],
+            "leg": 1
+          }
+        },
+        "ull0n11": {
+          "entry": "scale_worker",
+          "minutes": 60,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              11
+            ],
+            "leg": 0
+          }
+        },
+        "ull1n11": {
+          "entry": "scale_worker",
+          "minutes": 60,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              11
+            ],
+            "leg": 1
+          }
+        },
+        "ull0n12": {
+          "entry": "scale_worker",
+          "minutes": 60,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              12
+            ],
+            "leg": 0
+          }
+        },
+        "ull1n12": {
+          "entry": "scale_worker",
+          "minutes": 60,
+          "mem_gib": 12,
+          "cases": {
+            "kind": "stream",
+            "sizes": [
+              12
+            ],
+            "leg": 1
+          }
+        }
+      },
+      "gate": "um_check1"
+    },
+    "ul_matrix1": {
+      "matrix_source": "ul1",
+      "jobs": {
+        "ulmat": {
+          "entry": "scale_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "ull0n9",
+            "ull1n9",
+            "ull0n11",
+            "ull1n11",
+            "ull0n12",
+            "ull1n12"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "inputs": {
+              "ull0n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 0
+              },
+              "ull1n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 1
+              },
+              "ull0n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 0
+              },
+              "ull1n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 1
+              },
+              "ull0n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 0
+              },
+              "ull1n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {},
+            "checks": [
+              "component",
+              "eigenpairs",
+              "explicit",
+              "full_action",
+              "hankel",
+              "joint_gram",
+              "rank",
+              "reference",
+              "sensitivity",
+              "trace"
+            ]
+          }
+        }
+      }
+    },
+    "ul_check1": {
+      "source": "ul1",
+      "matrix_gate": "ul_matrix1",
+      "jobs": {
+        "ulverify": {
+          "entry": "scale_audit",
+          "minutes": 10,
+          "mem_gib": 3,
+          "inputs": [
+            "ull0n9",
+            "ull1n9",
+            "ull0n11",
+            "ull1n11",
+            "ull0n12",
+            "ull1n12"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "inputs": {
+              "ull0n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 0
+              },
+              "ull1n9": {
+                "kind": "stream",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "leg": 1
+              },
+              "ull0n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 0
+              },
+              "ull1n11": {
+                "kind": "stream",
+                "sizes": [
+                  11
+                ],
+                "leg": 1
+              },
+              "ull0n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 0
+              },
+              "ull1n12": {
+                "kind": "stream",
+                "sizes": [
+                  12
+                ],
+                "leg": 1
+              }
+            },
+            "extra": {
+              "blp9": {
+                "group": "bl1",
+                "proof": "bl_check1",
+                "sizes": [
+                  9,
+                  10
+                ],
+                "kind": "pole"
+              },
+              "blp11": {
+                "group": "bl1",
+                "proof": "bl_check1",
+                "sizes": [
+                  11
+                ],
+                "kind": "pole"
+              },
+              "blp12": {
+                "group": "bl1",
+                "proof": "bl_check1",
+                "sizes": [
+                  12
+                ],
+                "kind": "pole"
+              },
+              "bla": {
+                "group": "bl1",
+                "proof": "bl_check1",
+                "sizes": [
+                  9,
+                  10,
+                  11,
+                  12
+                ],
+                "kind": "anchor"
+              }
+            },
+            "checks": [
+              "component",
+              "eigenpairs",
+              "explicit",
+              "full_action",
+              "hankel",
+              "joint_gram",
+              "rank",
+              "reference",
+              "sensitivity",
+              "trace"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

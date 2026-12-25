@@ -1,0 +1,835 @@
+\documentclass[UTF8,fontset=fandol,11pt,a4paper]{ctexart}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor}
+\usepackage[unicode,colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!55!black,citecolor=blue!45!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{needspace}
+\setcounter{tocdepth}{1}
+\setlist{nosep,leftmargin=2em}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\OO}{\mathrm{O}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Spin}{\mathrm{Spin}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\id}{\mathbf1}
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\vev}[1]{\left\langle#1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\vac}{\mathrm{vac}}
+\newtheorem{proposition}{命题}[section]
+\renewcommand{\proofname}{证明}
+\title{六味模糊球 O(5) vector model 的直接群分解\\[0.4em]
+\large 联合最高权基底、Pauli 约束、精确重数及无完整 Fock 展开的矩阵元方案}
+\author{本项目数学物理与算法推导记录}
+\date{2026 年 10 月 1 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+本文从六味最低朗道能级费米子的真实有限尺寸空间出发，推导如何直接构造
+指定轨道角动量 $L$、内部 $\SO(5)$ 最高权 $\lambda$ 和 $\OO(5)$ 内部反演
+奇偶性 $p$ 的重数空间。目标不是先建立大母空间再求 Casimir 零空间，而是
+生成已经具有目标量子数的协变态，用严格的费米内积消除 Pauli 零态和重复态。
+文中给出四个低阶表示的具体候选、完备性依据和可独立计算的整数重数；进一步
+推导配对算符代数及形式 Gaussian 生成函数，将内积和一、二体 Hamiltonian
+矩阵元转化为单粒子矩阵的收缩，作为替代当前稀疏 Fock 展开的下一步方案。
+对已通过小尺寸验证的原型、本文新推导的核公式及尚未完成的可扩展实现分别标注。
+群分解保证目标维数下降，但不自动保证低成本建基；候选数量、Gram 矩阵和重耦合
+数据仍须作为独立复杂度问题处理。
+\end{abstract}
+
+\noindent\textbf{版本与证据边界。}
+原型分支为 \texttt{o5\_v0.0.1}，提交
+\texttt{a8b3fa5}；父版本为 \texttt{Zhou\_v0.0.3-freeze}，提交
+\texttt{5415431}。原型已验证 $n=4,6$ 的四类表示和 $L=0,1,2$；
+尚未完成 $n=8$ 的完整直接建基。本文不把形式恒等式当作大尺寸性能实测。
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{问题、物理约定与计算目标}
+\subsection{六味模型而非四味 DQCP}
+记轨道数为 $n=N_{\mathrm{orb}}$，避免把系统大小与 O(5) 的数字 5 混淆。
+单粒子轨道自旋及模式数为
+\begin{equation}
+s=\frac{n-1}{2},\qquad m=-s,-s+1,\ldots,s,\qquad D_{\mathrm{sp}}=6n.
+\end{equation}
+五个味 $a=1,\ldots,5$ 构成内部 vector，另一个味 $0$ 是内部 singlet。
+算符满足
+\begin{equation}
+\{c_{m\alpha},c^\dagger_{m'\beta}\}=\delta_{mm'}\delta_{\alpha\beta},
+\qquad \{c,c\}=\{c^\dagger,c^\dagger\}=0,\qquad N_e=n.
+\label{eq:car}
+\end{equation}
+固定 $N_e=n$ 是总粒子数条件，不是每个轨道恰好一个粒子的硬约束。
+多味粒子可以占据同一轨道；密度相互作用不能被擅自替换为逐轨道投影。
+
+当前 O(5) 模型的代码约定是
+\begin{align}
+H&=H_{\rho\rho}-U_1H_{V\nabla^2V}+h_1N_0,\\
+\rho&=\sum_{\alpha=0}^5\psi^\dagger_\alpha\psi_\alpha,
+\qquad V_a=\psi^\dagger_a\psi_0+\psi^\dagger_0\psi_a,\\
+H_{V\nabla^2V}&=\int\dd^2x\sum_{a=1}^5 V_a\nabla^2V_a,
+\qquad N_0=\sum_m c^\dagger_{m0}c_{m0}.
+\end{align}
+半径约定为 $R^2=n$，$\nabla^2Y_{\ell m}=-\ell(\ell+1)Y_{\ell m}/R^2$。
+这里 $V_a$ 是微观费米双线性；目标低能理论是五分量实标量的 Wilson--Fisher
+理论\cite{ONmodel}。论文与代码中的密度归一化、特别是 $n_{00}=2\psi_0^\dagger\psi_0$
+的因子，须在转换耦合时另行匹配；本文统一采用已经验证的代码算符块。
+
+四味 DQCP 则使用内部 spinor $\mathbf4$，粒子数 $N_e=2n$，相互作用包括辛不变量
+配对 $\Delta=\Psi^T J\Psi$。两者虽然共享 $\mathfrak{so}(5)$，微观表示、填充、
+Hamiltonian 与低能拓扑结构均不同\cite{DQCP}。
+
+\subsection{为什么不原样搬用两个 SU(2) segment}
+在 $\Spin(4)=\SU(2)_A\times\SU(2)_B\subset\Spin(5)$ 下，
+\begin{align}
+\mathbf4\big|_{\Spin(4)}&=(\mathbf2,\mathbf1)\oplus(\mathbf1,\mathbf2),\\
+(\mathbf1\oplus\mathbf5)\big|_{\Spin(4)}
+&=2(\mathbf1,\mathbf1)\oplus(\mathbf2,\mathbf2).
+\end{align}
+第一式允许 DQCP 的两套 SU(2) 分别作用于两个互不重叠的双味段。
+第二式中，两套 SU(2) 共同作用于同一个四维部分，不能沿用那种双段结构。
+本文选择直接利用全局 $\SO(5)$，再补上 $\OO(5)$ 的离散标签。
+
+\subsection{三个不同层次的任务}
+\begin{enumerate}
+\item \textbf{表示计数：}精确知道每个 $(L,\lambda,p)$ 有多少份表示。
+\item \textbf{直接建基：}给出这些副本的独立最高权态，而不先建立大母基底。
+\item \textbf{约化算符：}直接计算其内积与 Hamiltonian 作用，避免返回大空间。
+\end{enumerate}
+第一个任务不自动完成后两个；小的目标维数也不意味着寻找和使用这个基底很便宜。
+
+\section{真实 Hilbert 空间及五加一分段恒等式}
+令 $U_s$ 为维数 $n$ 的轨道表示，$V\simeq\mathbb C^5$ 为内部 vector。
+单粒子和固定粒子数空间分别为
+\begin{equation}
+W=U_s\otimes(\mathbf1\oplus V),\qquad
+\boxed{\HH_n=\Lambda^n W},\qquad \dim\HH_n=\binom{6n}{n}.
+\label{eq:physicalspace}
+\end{equation}
+所有表示论均在复化空间上进行；$\OO(5)$ 的实结构由其作用体现。
+
+把 vector 味粒子数记为 $k=N_v$，singlet 味粒子数记为 $n_0=n-k$，外幂的直和公式给出
+\begin{equation}
+\HH_n\simeq\bigoplus_{k=0}^{n}
+\Lambda^k(U_s\otimes V)\ \widehat\otimes\ \Lambda^{n-k}U_s.
+\label{eq:fiveone}
+\end{equation}
+带帽张量积要求固定两组产生算符的排序并保留费米交换符号。
+维数恒等式
+\begin{equation}
+\sum_{k=0}^n\binom{5n}{k}\binom n{n-k}=\binom{6n}{n}
+\end{equation}
+说明\emph{五加一分段本身不删减任何态}。真正的降维必须来自对式
+\eqref{eq:fiveone} 的每个部分做表示约化，并只保留目标重数空间。
+
+Hamiltonian 的梯度项可改变 $N_v$ 两个单位。因此 $k$ 是组织基底与判定内积为零的
+标签，一般不是完整 Hamiltonian 的守恒量；必须允许不同 $k$ 之间的耦合。
+总粒子数及 $(-1)^k$ 守恒。
+
+当 $n$ 为偶数时，$s$ 为半整数，单粒子轨道表示严格说是 SU(2) 表示。但在
+$N_e=n$ 的完整空间，旋转中心的作用是
+\begin{equation}
+(-1)^{2sN_e}=(-1)^{n(n-1)}=1.
+\end{equation}
+所以总轨道表示下降为 SO(3)，总 $L$ 是整数。分段的轨道角动量则仍可能是半整数。
+
+\section{O(5) 表示标签、最高权与 Casimir}
+\subsection{必须保留独立的内部反演}
+奇数维正交群满足
+\begin{equation}
+\OO(5)\simeq\SO(5)\times\mathbb Z_2,
+\end{equation}
+可用中心元 $-I_5$ 生成第二个因子。其在本模型中的作用为
+\begin{equation}
+P c^\dagger_{ma}P^{-1}=-c^\dagger_{ma},\quad
+P c^\dagger_{m0}P^{-1}=c^\dagger_{m0},\quad P=(-1)^{N_v}.
+\end{equation}
+这里 $P$ 与球面空间反演、$R_y(\pi)$ 和总费米奇偶性是不同算符。
+完整内部标签为
+\begin{equation}
+(\lambda_1,\lambda_2;p),\qquad
+\lambda_1\ge\lambda_2\ge0,\quad\lambda_i\in\mathbb Z,\quad p=\pm1.
+\end{equation}
+整数性来自单粒子内部表示 $\mathbf1\oplus\mathbf5$，其中没有 spinor。
+每个 SO(5) 张量表示都有两种 O(5) 延拓，彼此相差 determinant 表示。
+
+\subsection{B2 最高权约定}
+采用正交权坐标 $e_1,e_2$，简单根、正根及 Weyl 向量为
+\begin{align}
+\alpha_1&=e_1-e_2,\qquad \alpha_2=e_2,\\
+\Phi_+&=\{e_1-e_2,e_2,e_1,e_1+e_2\},\qquad
+\rho_{\mathrm W}=\tfrac32e_1+\tfrac12e_2.
+\end{align}
+最高权写作 $\lambda=\lambda_1e_1+\lambda_2e_2$，对应 B2 Dynkin 标签
+$(\lambda_1-\lambda_2,2\lambda_2)$。这不能与另一种 C2 标记不经转换地混用。
+vector 的权是 $\{\pm e_1,\pm e_2,0\}$\cite{Sage}。
+
+由 Weyl 维数公式
+\begin{equation}
+\dim V_\lambda
+=\prod_{\alpha\in\Phi_+}\frac{(\lambda+\rho_{\mathrm W},\alpha)}{(\rho_{\mathrm W},\alpha)}
+=\frac{(\lambda_1-\lambda_2+1)(\lambda_1+\lambda_2+2)
+(2\lambda_1+3)(2\lambda_2+1)}6.
+\label{eq:dim}
+\end{equation}
+式中分子四个括号相乘。采用本项目 $C_2(\mathbf5)=2$ 的归一化，
+\begin{equation}
+C_2(\lambda)=\tfrac12(\lambda,\lambda+2\rho_{\mathrm W})
+=\frac{\lambda_1(\lambda_1+3)+\lambda_2(\lambda_2+1)}2.
+\label{eq:casimir}
+\end{equation}
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+内部表示 & $(\lambda_1,\lambda_2)$ & B2 Dynkin 标签 & $C_2$ & 常用 $p$\\
+\midrule
+$\mathbf1$ & $(0,0)$ & $(0,0)$ & 0 & $+$\\
+$\mathbf5$ & $(1,0)$ & $(1,0)$ & 2 & $-$\\
+$\mathbf{10}$ & $(1,1)$ & $(0,2)$ & 3 & $+$\\
+$\mathbf{14}$ & $(2,0)$ & $(2,0)$ & 5 & $+$\\
+\bottomrule
+\end{tabular}
+\end{center}
+单个 Casimir 不能在一般情况下唯一标识表示。例如 $(3,3)$ 和 $(4,1)$
+都给出 $C_2=15$；Casimir 也不能区分相反 $p$。
+
+\subsection{生成元与直接最高权条件}
+使用权基 $f=(+1,-1,+2,-2,z,0)$，其中 $z$ 是 vector 的零权分量，$0$ 才是
+额外 singlet。令 $\widehat E_{fg}=\sum_m c^\dagger_{mf}c_{mg}$，则
+\begin{align}
+Q_1&=\widehat E_{+1,+1}-\widehat E_{-1,-1},\\
+Q_2&=\widehat E_{+2,+2}-\widehat E_{-2,-2},\\
+E_{\alpha_1}&=\widehat E_{+1,+2}-\widehat E_{-2,-1},\\
+E_{\alpha_2}&=\sqrt2\bigl(\widehat E_{+2,z}-\widehat E_{z,-2}\bigr).
+\end{align}
+根算符整体非零归一化不影响其共同核；$\sqrt2$ 对应短根的惯用归一化。
+它们满足 $[Q_i,E_\alpha]=\alpha_iE_\alpha$。
+轨道升算符为
+\begin{equation}
+L_+=\sum_{m,\alpha}\sqrt{(s-m)(s+m+1)}\,
+c^\dagger_{m+1,\alpha}c_{m\alpha}.
+\end{equation}
+一个目标代表态满足
+\begin{gather}
+L_z\ket b=L\ket b,\qquad L_+\ket b=0,\qquad
+Q_i\ket b=\lambda_i\ket b,\qquad P\ket b=p\ket b,\\
+E_{\alpha_1}\ket b=E_{\alpha_2}\ket b=0.
+\label{eq:highest}
+\end{gather}
+简单根升算符生成全部正根，因此这些条件足够确定最高权性质。
+式\eqref{eq:highest}是数学判据，不要求数值上先建立一个大矩阵再求共同零空间。
+我们的候选在生成时就满足这些条件。
+
+\section{联合分解与实际降维对象}
+轨道与内部群作用互相对易，故存在分解
+\begin{equation}
+\boxed{\HH_n\simeq\bigoplus_{L,\lambda,p}
+V_L\otimes V_{\lambda,p}\otimes\MM_{n;L,\lambda,p}.}
+\label{eq:decomp}
+\end{equation}
+其中 $d_{n;L,\lambda,p}=\dim\MM_{n;L,\lambda,p}$ 是表示出现的次数。
+由 Schur 引理，群不变 Hamiltonian 在该分解下满足
+\begin{equation}
+H\simeq\bigoplus_{L,\lambda,p}
+I_{2L+1}\otimes I_{\dim V_\lambda}\otimes h_{n;L,\lambda,p}.
+\end{equation}
+实际求解 $h$，只需每份表示的一组联合最高权代表态。完整 multiplet 的其他
+分量可由 lowering 生成；求能量时不必保存。
+
+固定 Cartan 权 $(q_1,q_2)$ 只选择了所有表示中的某些权分量，并不等于选定 $\lambda$。
+同样，$L_z=0$ 仍含许多 $L$。若基线已经约化了这些标签，不能再把
+$(2L+1)\dim V_\lambda$ 当作新增降维倍数。
+即使固定 $(L,\lambda,p)$，$d$ 通常仍大于1，包含不同能量与共形塔；群论本身
+不负责区分 primary、descendant 或不同径向激发。
+
+\section{内部指标的 Young 对称性与 Pauli 约束}
+\subsection{两个指标的具体投影}
+对任意二阶内部张量 $T_{ab}$，
+\begin{align}
+T^{(1)}_{ab}&=\tfrac15\delta_{ab}T_{cc},\\
+T^{(10)}_{ab}&=\tfrac12(T_{ab}-T_{ba}),\\
+T^{(14)}_{ab}&=\tfrac12(T_{ab}+T_{ba})-\tfrac15\delta_{ab}T_{cc}.
+\end{align}
+因此 $\mathbf5\otimes\mathbf5=\mathbf1\oplus\mathbf{10}\oplus\mathbf{14}$。
+高阶表示可通过 Young 行对称、列反对称及所有允许迹的去除构造。
+有限五维还有额外的图关系，不能把形式 Young 图全部当作独立态。
+
+\subsection{交换反对称性同时涉及轨道和味}
+两个自旋 $s$ 耦合到 $J$ 的轨道 CG 满足
+\begin{equation}
+\langle sm_2,sm_1|JM\rangle
+=(-1)^{2s-J}\langle sm_1,sm_2|JM\rangle.
+\end{equation}
+若内部二体张量交换本征值为 $\eta=\pm1$，合法费米态必须满足
+\begin{equation}
+\boxed{(-1)^{2s-J}\eta=-1.}
+\label{eq:pairparity}
+\end{equation}
+所以 n 偶数时，内部对称的 $\mathbf1,\mathbf{14}$ 对应偶 J，内部反对称的
+$\mathbf{10}$ 对应奇 J。不能只对内部指标做对称化而忽略轨道交换性质。
+
+还应区分局域配对与轨道配对。因为 $\delta_{ab}$ 对称，
+$\sum_a\psi_a(x)\psi_a(x)=0$；但
+$\sum_a c^\dagger_{ma}c^\dagger_{m'a}$ 可以非零，只须轨道波函数反对称。
+因此下面的 $\delta$ pair 是建基工具，不等于 DQCP 的局域辛配对作用。
+
+\subsection{外幂 Schur--Weyl 恒等式作为组织依据}
+在 vector 段，严格有
+\begin{equation}
+\Lambda^k(U_s\otimes V)
+\simeq\bigoplus_{\mu\vdash k} S_\mu U_s\otimes S_{\mu^t}V,
+\qquad \ell(\mu)\le n,\quad \mu_1\le5.
+\label{eq:schur}
+\end{equation}
+转置图 $\mu^t$ 恰好使轨道和内部置换类型组合为总反对称类型。
+随后须分别做 $GL(n)\downarrow\SU(2)_{\mathrm{orb}}$ 及
+$GL(5)\downarrow\OO(5)$ 的限制，并保存全部分支重数。
+式\eqref{eq:schur}解释了 Pauli 原理为何不能用无约束 $V^{\otimes k}$ 替代；
+它本身尚不是一个低成本数值算法。
+
+\section{四类目标表示的直接产生算符候选}
+\subsection{轨道耦合 pair}
+在笛卡尔味基底定义
+\begin{align}
+D^\dagger_{JM}&=\mathcal N_{D,J}\sum_{m_1m_2,a}
+\langle sm_1,sm_2|JM\rangle c^\dagger_{m_1a}c^\dagger_{m_2a},\\
+S^\dagger_{JM}&=\mathcal N_{S,J}\sum_{m_1m_2}
+\langle sm_1,sm_2|JM\rangle c^\dagger_{m_1 0}c^\dagger_{m_2 0}.
+\end{align}
+$D^\dagger$ 和 $S^\dagger$ 均为内部 singlet；归一化由两粒子真空内积确定。
+在权基中，vector 不变双线性形式为
+\begin{equation}
+G_{+1,-1}=G_{-1,+1}=G_{+2,-2}=G_{-2,+2}=G_{zz}=1,
+\end{equation}
+其余为零；$D^\dagger$ 的味收缩应使用 $G$，不能在复权基中错误地沿用
+五个同味平方之和。
+
+为构造非 singlet 最高权，选择
+\begin{align}
+X^\dagger_{JM}&\propto\sum_{m_1m_2}\langle sm_1,sm_2|JM\rangle
+c^\dagger_{m_1,+1}c^\dagger_{m_2,0},\\
+T^\dagger_{JM}&\propto\sum_{m_1m_2}\langle sm_1,sm_2|JM\rangle
+c^\dagger_{m_1,+1}c^\dagger_{m_2,+1},\\
+A^\dagger_{JM}&\propto\sum_{m_1m_2}\langle sm_1,sm_2|JM\rangle
+c^\dagger_{m_1,+1}c^\dagger_{m_2,+2}.
+\end{align}
+它们的内部最高权分别为 $(1,0),(2,0),(1,1)$，对应 $5^-,14^+,10^+$。
+$T$ 的迹为零，因为 $G_{+1,+1}=0$；对 $A$ 选择正确的 J 奇偶性后，
+费米反对称性自动选出内部反对称组合。
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+pair/seed & $n$ 偶数时允许的 $J$ & vector 粒子数\\
+\midrule
+$S^\dagger$ & $0,2,\ldots,n-2$ & 0\\
+$D^\dagger$ & $0,2,\ldots,n-2$ & 2\\
+$X^\dagger$ & $0,1,\ldots,n-1$ & 1\\
+$T^\dagger$ & $0,2,\ldots,n-2$ & 2\\
+$A^\dagger$ & $1,3,\ldots,n-1$ & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{总角动量和内部最高权从生成时固定}
+以 $n=2r$ 为例，选 r 个 pair。singlet 通道全部取 S 或 D；其他三类通道取
+一个 X、T 或 A seed，其余取 S 或 D。将其依次耦合：
+\begin{equation}
+\ket{b_{\mathcal T}}=
+\left[\cdots\left[[P^\dagger_{J_1}\otimes P^\dagger_{J_2}]_{K_2}
+\otimes P^\dagger_{J_3}\right]_{K_3}\cdots\right]_{LM=L}\ket{\vac}.
+\label{eq:candidate}
+\end{equation}
+所有满足三角条件的 J 和中间 K 都须覆盖。固定一种二叉耦合树不会漏态，
+因为完整的 CG 重耦合只是同一张量积空间的基变换。
+
+每个 singlet pair 都与内部群作用对易，seed 已经是最高权。因此它们的乘积
+仍具有同一内部最高权；轨道 CG 又保证总 $L,M=L$。Pauli 原理可能使某些候选
+为零，或使不同耦合树线性相关，但不会把非零候选变成其他表示。
+
+\subsection{候选完备性及其适用范围}
+\begin{proposition}
+对偶数 n，在式\eqref{eq:physicalspace}中，枚举全部合法轨道耦合的 S、D 配对
+及上述相应单个 seed，张成 $1^+,5^-,14^+,10^+$ 的联合最高权重数空间。
+\end{proposition}
+\begin{proof}
+先固定 $k=N_v$。正交群第一基本定理指出，vector 张量的不变量由 $\delta$ 收缩
+生成；带目标输出指标的 intertwiner 同样由这些收缩及目标张量投影生成
+\cite{Brauer}。目标为 $1,5,14,10$ 时，分别留下 $0,1,2,2$ 个自由 vector 指标。
+对于14和10，两个输出指标相互收缩被无迹或反对称投影消去，因此剩余输入指标
+两两由 $\delta$ 收缩，自由指标组成相应 seed。
+
+所选内部反演为 $p=(-1)^{r_0}$，其中 $r_0=0,1,2,2$ 是目标最低张量阶数，
+故 $k-r_0$ 为偶数。单个 $\epsilon_{abcde}$ 将翻转这一关系；两个 epsilon
+可化为 delta 的反对称和，因此这些通道不需要额外单 epsilon seed。
+偶数 n 的 vector 通道中 k 为奇数，singlet 味数 $n-k$ 也为奇数，至少有一个
+singlet 粒子可与自由 vector 指标组成 X seed。其余 singlet 粒子两两组织。
+
+最后施加总费米反对称化。张成集经过线性映射仍张成其像；换成完整轨道 CG
+耦合也不改变张成性。于是所有合法多体态均在式\eqref{eq:candidate}的跨度中。
+\end{proof}
+
+这不是任意 $(\lambda,p)$ 已全部实现的声明。相反奇偶性需 determinant/epsilon
+结构；高阶最高权需一般 Young 投影、去迹和外重数；奇数 n 还需要未配对粒子。
+有限维五维恒等关系与费米零态由下一节的真实内积共同识别。
+
+\section{通过小 Gram 矩阵选出独立态}
+候选之间使用真实费米内积
+\begin{equation}
+G_{ij}=\langle b_i|b_j\rangle.
+\end{equation}
+其核就是候选线性组合所代表的零态，包括 Pauli 禁戒及指标恒等关系。
+选出 d 个独立候选后，$G=C C^\dagger$ 为正定 Cholesky 分解，隐式正交基为
+\begin{equation}
+Q=B C^{-\dagger},\qquad B=(\ket{b_1},\ldots,\ket{b_d}),
+\qquad Q^\dagger Q=I_d.
+\label{eq:whiten}
+\end{equation}
+这里 B 是抽象的态映射，不要求存成母空间坐标矩阵。
+
+对归一化新候选 $b$，令 $g_i=\langle b_i|b\rangle$，解 $Cz=g$，则
+\begin{equation}
+\delta=1-z^\dagger z
+\label{eq:schurcomplement}
+\end{equation}
+是它在已有跨度之外的范数平方。精确算术中 $\delta=0$ 表示重复，$\delta>0$
+表示应保留。浮点实现需监测条件数、改变秩阈值并检查结果稳定，不能依赖阈值
+人为得到希望的秩。若最终秩不等于独立 character 计数，程序必须判为不完整。
+
+不同 $N_v$ 的候选内积严格为零，可以跳过这些 Gram 元。但 H 一般在
+$N_v\to N_v,N_v\pm2$ 之间连通，不能把这条内积选择规则误用为 Hamiltonian 分块。
+
+\section{不建立 Fock 基底的精确表示计数}
+\subsection{费米 character 的生成函数}
+令 $u^2=1$ 记录 vector 占据奇偶性，定义
+\begin{equation}
+Z(t,z,x,y,u)=\prod_{m=-s}^s
+\left[(1+t z^{2m})
+\prod_{w\in\{0,\pm e_1,\pm e_2\}}
+(1+t u z^{2m}x^{w_1}y^{w_2})\right].
+\label{eq:char}
+\end{equation}
+第一个因子是 singlet 味，后五个因子是 vector 味。
+每个模式只能取空/占据一次，因此 Pauli 原理已包含在二项式中。
+取 $t^n$、$u^\epsilon$ 的系数，记
+\begin{equation}
+w_\epsilon(M_2,q_1,q_2)
+=[t^n z^{M_2}x^{q_1}y^{q_2}u^\epsilon]Z,
+\qquad p=(-1)^\epsilon.
+\end{equation}
+这些是整数计数，不包含基矢系数或任何 Hamiltonian。
+
+\subsection{从权重数提取联合最高权重数}
+SO(3) 的每个 L multiplet 在 $M=-L,\ldots,L$ 各贡献一次，所以固定内部权时，
+恰好总 L 的重数由 $w(2L)-w(2L+2)$ 得到。再乘 B2 Weyl 分母，得到
+\begin{equation}
+\boxed{
+d_{n;L,\lambda,p}=
+\sum_{S\subseteq\Phi_+}(-1)^{|S|}
+\left[w_\epsilon(2L,\lambda+\alpha_S)
+-w_\epsilon(2L+2,\lambda+\alpha_S)\right],}
+\label{eq:mult}
+\end{equation}
+其中 $\alpha_S=\sum_{\alpha\in S}\alpha$，$w(M_2,\lambda)$ 简写两个内部权坐标。
+该式来自 character 乘 $\prod_{\alpha>0}(1-e^{-\alpha})$ 后提取优势最高权；
+对优势 $\lambda$，其他 Weyl 像不在该优势最高权位置贡献。
+实施时相同 $\alpha_S$ 的系数可先合并为一个很短的整数表。
+
+必须核对
+\begin{equation}
+d_{n;L,\lambda,p}\ge0,\qquad
+\sum_{L,\lambda,p}(2L+1)\dim V_\lambda\,d_{n;L,\lambda,p}=\binom{6n}{n}.
+\end{equation}
+小尺寸再用独立的 Kostant 权重公式逐权重重建 character，比只核对总维数更强。
+
+\subsection{本项目已经得到的计数}
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+n & $1^+,L=0$ & $5^-,L=0$ & $14^+,L=0$ & $10^+,L=1$ & $1^+,L=2$\\
+\midrule
+4 & 5 & 3 & 4 & 6 & 5\\
+6 & 22 & 21 & 29 & 67 & 45\\
+8 & 209 & 371 & 478 & 1441 & 724\\
+10 & 4582 & 11951 & 15668 & 51494 & 20398\\
+11 & 26421 & 78734 & 105215 & 349083 & 126618\\
+12 & 179187 & 550438 & 778284 & 2541297 & 863772\\
+\bottomrule
+\end{tabular}
+\end{center}
+这些均为重数空间维数，不乘 irrep 的维数或 $2L+1$。奇数 n 的计数有效，
+但当前偶数 n 的配对候选实现不能据此声称已覆盖奇数 n。
+
+\section{下一步的核心：用配对代数计算内积}
+当前原型仍将式\eqref{eq:candidate}展开为稀疏占据态。为消除这一成本，
+将任意二粒子产生算符写为单粒子空间中的反对称矩阵：
+\begin{equation}
+P^\dagger(A)=\frac12\sum_{ij}A_{ij}c_i^\dagger c_j^\dagger,
+\quad A^T=-A,\quad
+P(B)=\bigl(P^\dagger(B)\bigr)^\dagger
+=\frac12\sum_{ij}(B^\dagger)_{ij}c_i c_j.
+\label{eq:pairmatrix}
+\end{equation}
+这里 $i,j$ 合并轨道与味指标，矩阵维数只有 $D_{\mathrm{sp}}=6n$。
+每个有固定 JM 的 pair/seed 都可以编码为一个这样的 A。
+
+由 CAR 可直接推出
+\begin{align}
+[P^\dagger(A),P^\dagger(B)]&=0,\\
+[P(B),P^\dagger(A)]
+&=\tfrac12\tr(B^\dagger A)-\widehat E(AB^\dagger),\\
+\widehat E(h)&=\sum_{ij}h_{ij}c_i^\dagger c_j,\\
+[\widehat E(h),P^\dagger(A)]&=P^\dagger(hA+Ah^T).
+\label{eq:pairalgebra}
+\end{align}
+例如 $A_{12}=1,A_{21}=-1$ 时，第二式变为
+$[c_2c_1,c_1^\dagger c_2^\dagger]=1-n_1-n_2$，固定了符号与因子。
+虽然两个 pair 产生算符互相对易，pair 的湮灭/产生对易子包含一体算符，
+所以它们不能被当作独立的正则玻色子。
+
+反复使用式\eqref{eq:pairalgebra}，把 bra 的 pair 湮灭算符移到右侧真空，
+内积最终变成单粒子矩阵的迹及矩阵乘法。Pauli 交换项由其中的一体项精确保留。
+这个递推与下面的 Gaussian 生成函数是同一收缩代数的两种组织方式。
+
+\section{形式 Gaussian 生成函数：精确重叠核}
+\subsection{引入独立的形式源}
+考虑一项未做轨道磁量子数求和的 pair 乘积，
+\begin{equation}
+\ket A=P^\dagger(A_1)\cdots P^\dagger(A_r)\ket{\vac},\qquad
+\ket B=P^\dagger(B_1)\cdots P^\dagger(B_r)\ket{\vac}.
+\end{equation}
+引入\emph{对易的}独立形式变量 $x_i,y_i$，定义
+\begin{equation}
+Z(x)=\sum_{i=1}^r x_iA_i,\qquad
+W(y)=\sum_{i=1}^r y_iB_i^\dagger.
+\end{equation}
+不要在这里误用 $B_i^*$ 代替 $B_i^\dagger$。
+定义真空核
+\begin{equation}
+F(W,Z)=\bra{\vac}e^{\frac12c^T Wc}
+e^{\frac12c^{\dagger T}Zc^\dagger}\ket{\vac}.
+\end{equation}
+真空 Wick 收缩或等价的 Grassmann 积分给出
+\begin{equation}
+\boxed{F(W,Z)=\exp\left[\frac12\tr\log(I+WZ)\right].}
+\label{eq:gaussian}
+\end{equation}
+可以按连通收缩环理解这一结果：每个连通环交替包含 k 个 W 与 k 个 Z，
+给出 $\tr((WZ)^k)$；费米交换给出 $(-1)^{k+1}$，环的起点及两个方向的
+计数给出 $1/(2k)$。全部不连通收缩是连通环的指数，因此得到式\eqref{eq:gaussian}。
+等价的微分形式及初值为
+\begin{equation}
+\frac{\dd}{\dd t}\log F(W,tZ)
+=\frac12\tr\!\left[(I+tWZ)^{-1}WZ\right],\qquad F(W,0)=1.
+\end{equation}
+将逆矩阵按形式级数展开并逐项积分，即恢复 trace-log 系列及其唯一常数项。
+\par
+也可记为 $\sqrt{\det(I+WZ)}$，但此处是\textbf{常数项为1的形式幂级数}，
+不是对一个任意复数数值调用主值平方根。一般数值 HFB 重叠中的符号问题及
+Pfaffian 处理见文献\cite{Robledo}。本项目应使用形式展开或固定真空符号的 Pfaffian。
+一种以真空常数项归一化的写法是
+\begin{equation}
+F(W,Z)=\frac{\operatorname{pf}\begin{pmatrix}W&-I\\I&Z\end{pmatrix}}
+{\operatorname{pf}\begin{pmatrix}0&-I\\I&0\end{pmatrix}}.
+\end{equation}
+该表达式的符号由分母固定；本文下面的实际公式核验使用形式 trace-log 展开，
+没有调用数值平方根或数值矩阵对数。
+
+\subsection{固定粒子数态从提系数得到}
+因为 pair 产生算符互相对易，
+\begin{equation}
+\boxed{\langle B|A\rangle
+=[x_1\cdots x_r y_1\cdots y_r]F(W(y),Z(x)).}
+\label{eq:coeffoverlap}
+\end{equation}
+即使两个 $A_i$ 相同，也为每个出现位置保留独立的源。这时式中没有额外阶乘。
+若只用单个源 $x$ 提取 $x^r$，则指数展开带来 $1/r!$，必须另外补回阶乘。
+
+\textbf{固定粒子数的 pair 乘积本身一般不是 Gaussian 态。}
+正确顺序是先对生成函数使用 Gaussian 恒等式，再提取全部源的系数。
+不能对已提系数的多对态套用无关联 Gaussian Wick 近似。
+
+为了只计算式\eqref{eq:coeffoverlap}所需系数，可以在运算中令
+$x_i^2=y_i^2=0$，并截断总双次数。此时
+\begin{equation}
+F=\exp\left[\frac12\sum_{k=1}^{r}\frac{(-1)^{k+1}}k
+\tr((WZ)^k)\right]
+\end{equation}
+已经足够；$k>r$ 无法贡献目标系数。所有源仍是对易变量，平方为零只是安全的
+系数截断规则，不是费米 Grassmann 变量的反对易规则。
+
+\subsection{一对、两对及 Pauli 零态的显式例子}
+定义 $t_{ij}=\tfrac12\tr(B_i^\dagger A_j)$。一对给出
+\begin{equation}
+\langle B_1|A_1\rangle=t_{11}.
+\end{equation}
+两对给出
+\begin{align}
+\langle B_1B_2|A_1A_2\rangle
+={}&t_{11}t_{22}+t_{12}t_{21}\\
+&-\frac12\tr\left(B_1^\dagger A_1B_2^\dagger A_2
++B_1^\dagger A_2B_2^\dagger A_1\right).
+\label{eq:twopairs}
+\end{align}
+前两项像玻色 pair 的直接配对，最后一项是不可省略的费米交换修正。
+
+取 $A=B$ 只有 $A_{12}=1$ 及反对称补全，则
+$(P^\dagger(A))^2\ket{\vac}=0$。式\eqref{eq:twopairs}恰好给出 $2-2=0$。
+再取 $A_{12}=A_{34}=1$ 及反对称补全，则
+\begin{equation}
+(P^\dagger(A))^2\ket{\vac}
+=2c_1^\dagger c_2^\dagger c_3^\dagger c_4^\dagger\ket{\vac},
+\qquad \Vert(P^\dagger(A))^2\ket{\vac}\Vert^2=4.
+\end{equation}
+这同时检验 Pauli 零态、交换符号、$1/2$ 因子和重复源的阶乘约定。
+
+\subsection{回到有 CG 耦合的候选}
+式\eqref{eq:candidate}是各 pair 磁量子数的有限和。对每个磁量子数组合使用
+式\eqref{eq:coeffoverlap}，再按 bra/ket 的 CG 系数做双线性求和，就得到精确 Gram 元。
+直接逐项求和可作小尺寸对照；面向较大 n，应沿耦合树收缩，把角动量选择规则、
+内部 delta 图和反复出现的矩阵迹一起缓存。
+这一建议尚需实际实现，不能从一个紧凑的行列式公式推断完整 CG 网络已经廉价。
+
+\section{一体与四费米 Hamiltonian 的无 Fock 展开矩阵元}
+\subsection{一体算符：替换一个 pair 矩阵}
+利用式\eqref{eq:pairalgebra}与 $\widehat E(h)\ket{\vac}=0$，
+\begin{equation}
+\widehat E(h)\prod_{a=1}^r P^\dagger(A_a)\ket{\vac}
+=\sum_{a=1}^r P^\dagger(A_1)\cdots
+P^\dagger(hA_a+A_ah^T)\cdots P^\dagger(A_r)\ket{\vac}.
+\label{eq:replace}
+\end{equation}
+所以一体矩阵元等于 r 个重叠核的和，不需要枚举一体算符作用后的占据态。
+替换后的矩阵仍反对称；它不必仍属于初始五种 pair 模板，通用重叠核可以直接处理。
+
+等价地，由
+\begin{equation}
+e^{t\widehat E(h)}P^\dagger(A)e^{-t\widehat E(h)}
+=P^\dagger(e^{th}Ae^{th^T})
+\end{equation}
+得到生成核
+\begin{equation}
+\bra{\vac}e^{P(W)}\widehat E(h)e^{P^\dagger(Z)}\ket{\vac}
+=\left.\partial_t F(W,e^{th}Ze^{th^T})\right|_{t=0}.
+\label{eq:onekernel}
+\end{equation}
+此处 $P(W)=\tfrac12c^TWc$，与式\eqref{eq:pairmatrix}中以 B 为参数的记法应区分。
+
+\subsection{四费米算符：两次一体作用加 CAR 修正}
+令 $E_{ij}=c_i^\dagger c_j$，CAR 给出
+\begin{align}
+E_{ik}E_{jl}
+&=c_i^\dagger c_k c_j^\dagger c_l
+=\delta_{kj}c_i^\dagger c_l+c_i^\dagger c_j^\dagger c_l c_k,\\
+c_i^\dagger c_j^\dagger c_l c_k
+&=\boxed{E_{ik}E_{jl}-\delta_{kj}E_{il}.}
+\label{eq:quartic}
+\end{align}
+两次使用式\eqref{eq:replace}，再减去最后的一体收缩，即得到四费米矩阵元。
+这个减项不能省略，否则把正常序四体项错误地替换成了双线性乘积。
+两次作用必须同时包含替换不同 pair 的项，以及作用在同一个 pair 上的嵌套项
+$T_h(T_gA)$，其中 $T_hA=hA+Ah^T$；不能只保留不同 pair 之间的作用。
+
+也可以对生成函数写出完全确定的有序导数。记单粒子矩阵单位为 $e_{ij}$，令
+\begin{equation}
+g(t,u)=e^{t e_{ik}}e^{u e_{jl}}.
+\end{equation}
+则四体重叠核是
+\begin{equation}
+\left.\partial_t\partial_uF(W,g(t,u)Zg(t,u)^T)\right|_{0}
+-\delta_{kj}\left.\partial_tF(W,e^{t e_{il}}Ze^{t e_{il}^T})\right|_0.
+\end{equation}
+顺序 $e^{t e_{ik}}e^{u e_{jl}}$ 对应 $E_{ik}E_{jl}$，不能擅自对换。
+最后再提取全部 x、y 源的系数并做 CG 耦合。
+
+一般粒子数守恒的一、二体 Hamiltonian 可写成
+\begin{equation}
+H=E_{\mathrm c}+\sum_{ij}h_{ij}E_{ij}
++\frac14\sum_{ijkl}\bar v_{ij;kl}c_i^\dagger c_j^\dagger c_l c_k,
+\end{equation}
+其中 $\bar v$ 按产生和湮灭两组指标分别反对称。
+若输入代码采用已经合并的有序 Terms，应保留它自己的系数，而不是再次乘或除 $1/4$。
+由上述公式可逐项计算 $H_{B,ij}=\langle b_i|H|b_j\rangle$。
+
+\subsection{利用本模型的密度结构减少收缩量}
+实际模型由密度双线性及其球谐分量构成，可优先保存
+$\widehat E(h_\nu)\widehat E(k_\nu)$ 的低秩/通道分解，而不是展开所有
+$D_{\mathrm{sp}}^4$ 个四体系数。梯度仅给球谐通道增加
+$-\ell(\ell+1)/R^2$ 权重。必须与已验证 Terms 的一体收缩保持一致。
+
+单个 vector 密度会改变内部表示；其两次作用的中间对象不一定属于当前目标表示。
+收缩公式必须保留这些中间贡献。最终总 H 是内部 singlet，才能回到原目标块。
+不能为了节省工作量在每次单密度作用后都投回原块，否则通常会删掉真实相互作用。
+
+\section{约化求解与完整性检查}
+算出 G 和 $H_B$ 后，可解广义本征问题
+\begin{equation}
+H_B v=E Gv,
+\end{equation}
+或用式\eqref{eq:whiten}转为
+\begin{equation}
+h=C^{-1}H_BC^{-\dagger},\qquad h x=Ex.
+\end{equation}
+在没有 Fock 展开的新后端中，不能只检查投影后 h 的 Hermitian 性。
+可利用同样的收缩核计算 $\langle\psi|H^2|\psi\rangle$，核验
+\begin{equation}
+\Vert(H-E)\psi\Vert^2
+=\langle\psi|H^2|\psi\rangle
+-2\operatorname{Re}\!\left[E^*\langle\psi|H|\psi\rangle\right]
++|E|^2\langle\psi|\psi\rangle.
+\end{equation}
+$H^2$ 的计算可能更昂贵，且接近零的差值可能有抵消误差，须采用适当精度并与
+小尺寸真实 Fock 残差交叉核对。现有原型已经具备后者，可作为新核的参考。
+
+对于群不变性，小尺寸检查每个 Hamiltonian 分量与内部生成元、轨道生成元的
+对易关系；对于候选检查式\eqref{eq:highest}、范数及完整秩。OPE 等非 singlet
+算符还需跨块 reduced matrix elements 和群 CG 归一化，不能由能谱分块自动得到。
+
+\section{实现顺序与内存复杂度}
+\subsection{拟采用的顺序}
+\begin{enumerate}
+\item 保留现有 character 计数，提前得到目标 d，并以它作为完整性硬条件。
+\item 把每个 pair/seed 编码为反对称单粒子矩阵及轨道耦合树。
+\item 先实现式\eqref{eq:pairalgebra}和式\eqref{eq:gaussian}的重叠核，逐个核对
+现有 $n=4,6$ 候选的内积；不立即重写全部求谱流程。
+\item 用同一批候选做增量 Gram 去重，检查与现有基底的跨度一致。
+\item 加入式\eqref{eq:replace}和式\eqref{eq:quartic}，核对 density、gradient、field
+每个分量的全部小块矩阵元。
+\item 通过后再测 $n=8$ 的完整建基及 H 作用，分别记录收缩次数、缓存、Gram、
+总时间与进程峰值；不使用部分候选去冒充完整基底。
+\end{enumerate}
+
+\subsection{消除了什么，尚未消除什么}
+若原来需要存母空间 $D$ 中 d 个目标态的坐标，实数稠密 embedding 消耗约 $8Dd$ 字节。
+配对收缩不需要这个对象，基础矩阵的维数为 $6n$。
+但完整 Gram 和约化 H 若都稠密保存，仍分别需要 $8d^2$ 字节（复数则翻倍）。
+例如 $n=11,L=0,1^+$ 的 $d=26421$，仅一份实 Gram 就约5.58GB。
+$n=12$ 的 $d=179187$ 对应约256.9GB。这些成本不能忽略。
+
+此外，平方为零的 r 对 x/y 源最多有 $2^{2r}$ 个形式单项式；CG 耦合树数量、
+候选冗余和收缩图数量也会增长。式\eqref{eq:gaussian}不构成多项式时间或
+任意尺寸低内存算法的证明。
+
+进一步扩展可能需要按允许通道组织的稀疏约化算符、分块度量分解、
+fractional-parentage coefficients（CFP）及真正正交的耦合基。
+CFP 必须处理费米置换、内部外重数与轨道重耦合，不是简单地把两个现成 CG 表相乘。
+在这些算法实现前，应明确限制目标规模，而不是假设扩大缓存可以解决所有问题。
+
+\subsection{可继续使用的 Zhou 内存原则}
+缓存以完整物理标签及算符身份为键，按字节限额淘汰；相同收缩片段复用但不无限保存。
+组装或矩阵作用采用输出块归属，避免每个 worker 各持一份完整输出。
+一个候选或算符块结束后释放临时收缩；断点保存小型 recipes、表示标签和校验值。
+小型代数工作先串行，只有任务足够大且实测有收益才开启高线程数。
+这些原则能够复用，但不等于原 DQCP 两段 SU(2) 数据结构可直接用于本模型。
+
+\section{已验证结果与待实现部分的分界}
+\begin{center}
+\begin{tabular}{p{0.39\textwidth}p{0.49\textwidth}}
+\toprule
+内容 & 截至本文的状态\\
+\midrule
+联合表示整数重数 & 已计数 $n=2$ 至12；小尺寸逐权重重建\\
+直接协变态候选与秩 & 已验证 $n=4,6$，四表示、$L=0,1,2$，共24块\\
+实际 Hamiltonian 小块 & N4 全谱与独立 Fock 最大差 $4.44\times10^{-16}$\\
+N6 低三态完整空间残差 & 最大相对残差约 $9.06\times10^{-16}$\\
+原型的坐标处理 & 仍按需展开 sparse Fock，使用有界缓存\\
+本文的无 Fock 重叠/插入公式 & 给出精确代数推导；需要接入完整 CG 网络\\
+大尺寸完全约化 CFP 后端 & 尚未实现，未证明 N8/N10/N11 性能\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+原型的 $n=8,L=0,1^+$ 探测在约31秒的时间保护下只取得47/209个独立候选，
+没有返回不完整基底去计算能谱。这一结果提示应减少展开本身，而不是仅继续调缓存。
+本文提出的收缩路线正是针对这一瓶颈；其效益必须由下一轮完整试算证明。
+
+\appendix
+\Needspace{23\baselineskip}
+\section{本次新增收缩公式的独立数值核验}
+除了已有物理模型的 $n=4,6$ 检查，本次还独立构造了\emph{总单粒子模式数为4和6}
+的完整小型 Fock 矩阵，用随机复反对称 $A_i,B_i$ 及任意非 Hermitian 复矩阵 h
+核验新公式。这里的4和6是测试矩阵的模式数，不是物理模型的轨道数 n。
+程序不导入生产实现，共完成432项比较，阈值为 $3\times10^{-12}$。
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+恒等式 & 最大相对误差\\
+\midrule
+配对对易子 & $1.85\times10^{-16}$\\
+一体--配对对易子 & $1.99\times10^{-16}$\\
+有序四次项 CAR 分解 & 0\\
+两对重叠显式公式 & $1.17\times10^{-15}$\\
+形式 trace-log，r=1,2,3 & $7.13\times10^{-15}$\\
+一体矩阵元的重叠替换 & $1.13\times10^{-14}$\\
+四次项矩阵元的重叠替换 & $9.49\times10^{-15}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+测试包含4模式中放入3对粒子的过填充零态，也保留源变量的独立标记。
+\par\noindent 脚本：\path{check_pair_algebra.py}。
+\par\noindent 结果：\path{pair_algebra_verification.json}。两者与本文源码同目录。
+这些检查确认公式的因子、复共轭和次序，不代替整个球面 CG 网络的接入验证。
+
+\section{最小实施接口与验收清单}
+建议分离以下接口，使新核可以替换旧展开后端而不改变物理定义：
+\begin{enumerate}
+\item \texttt{Multiplicity(n,L,lambda,p)}：整数重数，不触碰 Hamiltonian。
+\item \texttt{CandidateTree(labels)}：只含 pair 类型、J、中间角动量、seed 与粒子数。
+\item \texttt{Overlap(treeB,treeA)}：新实现返回收缩结果；旧实现返回 sparse Fock 内积。
+\item \texttt{InsertOneBody(h,tree)}：按式\eqref{eq:replace}生成替换项。
+\item \texttt{HamiltonianElement(treeB,treeA)}：保留原 Terms 系数及 CAR 一体修正。
+\item \texttt{SelectIndependent(candidates,d)}：检查目标秩、阈值稳定性和 Gram 条件数。
+\end{enumerate}
+
+最小验收依次为：一对归一化；重复 pair 的范数4与 Pauli 零态；复数反对称
+矩阵的随机 overlap；任意非 Hermitian 一体 h 的有序插入；四费米 CAR 修正；
+带 CG 的整个 $n=4$ Gram；$n=4,6$ 各模型分量；最后才是 $n=8$ 的性能。
+不能仅用实对称矩阵测试，否则转置、共轭和算符顺序错误可能被掩盖。
+
+\section{代码与证据定位}
+已有原型根目录相对路径为 \texttt{o5\_v0.0.1/}：
+\begin{itemize}
+\item \texttt{direct\_basis.py}：最高权 pair、CG、CAR、lazy 候选和独立性选择。
+\item \texttt{count\_irreps.py}：式\eqref{eq:char}至式\eqref{eq:mult}的整数计数。
+\item \texttt{reduced\_model.py}：度量变换及真实 Fock 残差。
+\item \texttt{oracle/}：原模型 Terms、native 作用和独立小尺寸参考。
+\item \texttt{REPORT\_20260927.md}：原型范围、内存与超时结果。
+\end{itemize}
+本文和本次公式核验文件保存在
+\texttt{analysis/o5\_derivation\_20261001/}，不修改已经提交的原型数值结果。
+
+\begin{thebibliography}{9}
+\bibitem{ONmodel} W. Guo, Z. Zhou, T.-C. Wei, Y.-C. He,
+\emph{The O(N) Free-Scalar and Wilson-Fisher Conformal Field Theories on the Fuzzy Sphere},
+\href{https://arxiv.org/abs/2512.02234}{arXiv:2512.02234}, v2.
+\bibitem{DQCP} Z. Zhou, L.-D. Hu, W. Zhu, Y.-C. He,
+\emph{SO(5) Deconfined Phase Transition under the Fuzzy-Sphere Microscope},
+Phys. Rev. X \textbf{14}, 021044 (2024),
+\href{https://doi.org/10.1103/PhysRevX.14.021044}{doi:10.1103/PhysRevX.14.021044}.
+\bibitem{Brauer} G. I. Lehrer, R. Zhang,
+\emph{The Brauer category and invariant theory},
+J. Eur. Math. Soc. \textbf{17}, 2311--2351 (2015),
+\href{https://doi.org/10.4171/JEMS/558}{doi:10.4171/JEMS/558}.
+\bibitem{Sage} SageMath, \emph{The Weyl Character Ring},
+\url{https://doc.sagemath.org/html/en/thematic_tutorials/lie/weyl_character_ring.html}.
+\bibitem{Robledo} L. M. Robledo, \emph{The sign of the overlap of HFB wave functions},
+Phys. Rev. C \textbf{79}, 021302(R) (2009),
+\href{https://arxiv.org/abs/0901.3213}{arXiv:0901.3213}.
+\bibitem{SO3lver} FuzzifiED, \emph{SO(3)lver documentation},
+\url{https://docs.fuzzified.world/so3lver/}.
+\end{thebibliography}
+\end{document}

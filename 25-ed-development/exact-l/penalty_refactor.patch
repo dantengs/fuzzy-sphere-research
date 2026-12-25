@@ -1,0 +1,157 @@
+diff --git a/models/O5Vector/src/flavor_hw_iter.jl b/models/O5Vector/src/flavor_hw_iter.jl
+index c9415ee..7d67ee9 100644
+--- a/models/O5Vector/src/flavor_hw_iter.jl
++++ b/models/O5Vector/src/flavor_hw_iter.jl
+@@ -85,3 +85,33 @@ end
+ action_workspace(S::SubspaceAction) = SubspaceAction(S.parent, S.W)
+ 
+ export flavour_hw_isometry_iter, SubspaceAction
++
++
++
++"""
++    flavour_hw_penalty(H, space; casimir=0.0, C2=nothing, mu=2.0, nev=12, tol=1e-9, parallel=true, num_th=nothing, kwargs...)
++
++Solve the lowest `nev` eigenstates in the Exact-L space for flavour highest-weight Casimir sector `casimir`
++using the spectral shift penalty method (Scheme B), completely bypassing Chebyshev polynomial filtering.
++"""
++function flavour_hw_penalty(H, space::ExactLSpace; casimir::Real=0.0, C2=nothing, mu::Real=2.0, nev::Int=12, tol::Real=1e-9,
++                            parallel::Bool=true, num_th::Union{Nothing,Int}=nothing, kwargs...)
++    c2_op = isnothing(C2) ?
++        exact_operator(space, space, space.context.terms.C2, 0; key=:C2, parallel, num_th) : C2
++    
++    # Target casimir
++    target = Float64(casimir)
++    
++    # Real arithmetic conversion if H and C2 are real
++    if eltype(H) <: Real && eltype(c2_op) <: Real
++        H_act = H
++        C2_act = c2_op
++    else
++        H_act = H
++        C2_act = c2_op
++    end
++    
++    return solve_penalized_eigenspace(H_act, C2_act; target_casimir=target, mu=mu, nev=nev, tol=tol, kwargs...)
++end
++
++export flavour_hw_penalty
+diff --git a/packages/FuzzySphereCore/src/FuzzySphereCore.jl b/packages/FuzzySphereCore/src/FuzzySphereCore.jl
+index 7671324..4e3ddf4 100644
+--- a/packages/FuzzySphereCore/src/FuzzySphereCore.jl
++++ b/packages/FuzzySphereCore/src/FuzzySphereCore.jl
+@@ -3,7 +3,7 @@ module FuzzySphereCore
+ using LinearAlgebra, Random, SparseArrays
+ 
+ export AffineFamily, AffineAction, at, action_workspace, apply, apply!,
+-       StateSet, lowest_states, spectral_window, solve_stress_anchor, SpectrumCache, cached_lowest!,
++       StateSet, lowest_states, spectral_window, solve_stress_anchor, PenaltyAction, solve_penalized_eigenspace, SpectrumCache, cached_lowest!,
+        matrix_elements, bounded_map, RowSparseAction,
+        ReducedBasis, reduced_basis, reduced_states, reduce_operator, greedy_basis,
+        fit_coefficients, lowering_matrix, k2_operator, project_small_k,
+diff --git a/packages/FuzzySphereCore/src/operators.jl b/packages/FuzzySphereCore/src/operators.jl
+index ce953a0..8bb77fa 100644
+--- a/packages/FuzzySphereCore/src/operators.jl
++++ b/packages/FuzzySphereCore/src/operators.jl
+@@ -172,3 +172,65 @@ function apply!(Y::AbstractMatrix,H::AffineAction,X::AbstractMatrix)
+     for j in axes(X,2); mul!(view(Y,:,j),H,view(X,:,j)); end
+     Y
+ end
++
++
++
++"""
++    PenaltyAction(H, C2; target_casimir=0.0, mu=2.0)
++
++Linear action representing the shifted Hamiltonian:
++    H_eff = H + mu * (C2 - target_casimir * I)^2
++
++Designed to shift unwanted Casimir sectors upward in energy by at least mu * gap^2,
++leaving the target Casimir eigenspace strictly untouched with zero distortion.
++Avoids explicit assembly of (C2 - c*I)^2 and avoids Chebyshev subspace projection.
++"""
++struct PenaltyAction{T,TH,TC} <: AbstractMatrix{T}
++    H::TH
++    C2::TC
++    target_casimir::Float64
++    mu::Float64
++    scratch1::Vector{T}
++    scratch2::Vector{T}
++    scratch3::Vector{T}
++end
++
++function PenaltyAction(H, C2; target_casimir::Real=0.0, mu::Real=2.0)
++    n = size(H, 1)
++    (size(H, 2) == n && size(C2) == (n, n)) || throw(DimensionMismatch("H and C2 dimensions must match"))
++    T = promote_type(eltype(H), eltype(C2), Float64)
++    PenaltyAction{T,typeof(H),typeof(C2)}(
++        H, C2, Float64(target_casimir), Float64(mu),
++        zeros(T, n), zeros(T, n), zeros(T, n)
++    )
++end
++
++Base.size(P::PenaltyAction) = size(P.H)
++Base.size(P::PenaltyAction, d::Int) = size(P.H, d)
++Base.eltype(P::PenaltyAction{T}) where {T} = T
++
++action_workspace(P::PenaltyAction) = PenaltyAction(
++    action_workspace(P.H), action_workspace(P.C2);
++    target_casimir=P.target_casimir, mu=P.mu
++)
++
++function LinearAlgebra.mul!(y::AbstractVector, P::PenaltyAction, x::AbstractVector)
++    # y = H * x
++    mul!(y, P.H, x)
++    if iszero(P.mu)
++        return y
++    end
++    # scratch1 = (C2 - c*I) * x = C2 * x - c * x
++    mul!(P.scratch1, P.C2, x)
++    if !iszero(P.target_casimir)
++        LinearAlgebra.axpy!(-P.target_casimir, x, P.scratch1)
++    end
++    # scratch2 = (C2 - c*I) * scratch1 = C2 * scratch1 - c * scratch1
++    mul!(P.scratch2, P.C2, P.scratch1)
++    if !iszero(P.target_casimir)
++        LinearAlgebra.axpy!(-P.target_casimir, P.scratch1, P.scratch2)
++    end
++    # y = y + mu * scratch2
++    LinearAlgebra.axpy!(P.mu, P.scratch2, y)
++    return y
++end
+diff --git a/packages/FuzzySphereCore/src/solvers.jl b/packages/FuzzySphereCore/src/solvers.jl
+index 9a3b7e4..e1cbf45 100644
+--- a/packages/FuzzySphereCore/src/solvers.jl
++++ b/packages/FuzzySphereCore/src/solvers.jl
+@@ -362,3 +362,31 @@ function solve_stress_anchor(H, C2; mu::Real=2.0, maxiter::Int=350, tol::Real=1e
+     
+     return (; E=E_target, psi=psi, residual=res, c2_dev=c2_dev)
+ end
++
++
++
++"""
++    solve_penalized_eigenspace(H, C2; target_casimir=0.0, mu=2.0, nev=6, tol=1e-9, kwargs...)
++
++Solve the lowest `nev` eigenstates in the sector defined by `C2 == target_casimir`
++by applying a spectral penalty on unwanted Casimir multiplets.
++
++Returns `(values=E, vectors=V, c2_dev=c2_dev)`.
++"""
++function solve_penalized_eigenspace(H, C2; target_casimir::Real=0.0, mu::Real=2.0, nev::Int=6, tol::Real=1e-9, kwargs...)
++    P = PenaltyAction(H, C2; target_casimir, mu)
++    # Solve lowest states using iterative Krylov / thick-restarted Lanczos
++    res = lowest_states(P; nev=nev, tol=tol, kwargs...)
++    
++    # Calculate Casimir deviations to guarantee purity
++    V = res.V
++    c2_dev = zeros(Float64, size(V, 2))
++    for i in 1:size(V, 2)
++        v = view(V, :, i)
++        # dev = |<v|C2|v> - target|
++        c2_val = real(dot(v, C2 * v))
++        c2_dev[i] = abs(c2_val - target_casimir)
++    end
++    
++    return (; values=res.values, vectors=res.V, residuals=res.residuals, c2_dev=c2_dev)
++end

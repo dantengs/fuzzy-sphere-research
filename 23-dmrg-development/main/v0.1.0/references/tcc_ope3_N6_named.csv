@@ -1,0 +1,12 @@
+# source: /work/example/Tcc_v0.0.1_20261011/results/ope3_20261012/N6/ope3_named.csv (raw rows) ; ope3.toml: phi_normalization=0.30594156792557503; vacuum_expectation_Os=54.98692039084122; Z_T=0.010444562387898891; beta=[569.5861584122442,103.33042004717632]; Z_S_raw=-1
+channel,basis,value
+phi_phi_S_Gamma2,raw,0.1589570743522539
+phi_phi_S_Os,raw,0.3300150498191457
+phi_phi_T14_Gamma2,raw,1.1515041577314553
+SSS,raw,-0.3247824910152986
+STT_singlet_insertion,raw,0.8850796524623875
+STT_tensor_insertion,raw,0.8243417198389426
+TTT_trace,raw,2.9979812827822254
+TTT_isometric,raw,3.4833394741371326
+stress_S_stress_rank0,raw,-1.9804212013514972
+phi_phi_stress_canonical,raw,0.1890702102352113

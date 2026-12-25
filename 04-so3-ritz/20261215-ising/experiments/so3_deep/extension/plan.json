@@ -1,0 +1,98 @@
+{
+  "schema": "so3-control-plan/1",
+  "modules": {
+    "trial": [
+      "experiments/so3_deep/control/control_worker.py",
+      "so3_deep/validation/neutral.py",
+      "experiments/so3_deep/filtered/ladder.py",
+      "experiments/so3_deep/filtered/filters.py"
+    ],
+    "reference": [
+      "experiments/so3_deep/control/control_worker.py",
+      "so3_deep/validation/independent.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/control/control_audit.py",
+      "so3_deep/validation/independent.py",
+      "so3_deep/validation/assess.py",
+      "so3_deep/validation/neutral.py",
+      "experiments/so3_deep/filtered/control_replay.py",
+      "experiments/so3_deep/filtered/ladder.py",
+      "experiments/so3_deep/filtered/filters.py"
+    ]
+  },
+  "stages": {
+    "fx2": {
+      "jobs": {
+        "fxt8": {
+          "entry": "control_worker",
+          "minutes": 210,
+          "mem_gib": 32,
+          "cases": {
+            "n": 8,
+            "kind": "trial"
+          }
+        },
+        "fxr8": {
+          "entry": "control_worker",
+          "minutes": 210,
+          "mem_gib": 32,
+          "cases": {
+            "n": 8,
+            "kind": "reference",
+            "seed": 2026121608
+          }
+        }
+      }
+    },
+    "fx_check2": {
+      "source": "fx2",
+      "jobs": {
+        "fxverify": {
+          "entry": "control_audit",
+          "minutes": 360,
+          "mem_gib": 52,
+          "inputs": [
+            "fxt8",
+            "fxr8"
+          ],
+          "cases": {
+            "sizes": [
+              8
+            ],
+            "inputs": {
+              "fxt8": {
+                "n": 8,
+                "kind": "trial"
+              },
+              "fxr8": {
+                "n": 8,
+                "kind": "reference",
+                "seed": 2026121608
+              }
+            },
+            "checks": [
+              "basis",
+              "clusters",
+              "connected",
+              "dipole",
+              "full_residual",
+              "labels",
+              "nested",
+              "neutral",
+              "quadrupoles",
+              "ratio",
+              "replay",
+              "replica",
+              "termination"
+            ],
+            "second_seeds": {
+              "8": 2026121708
+            }
+          }
+        }
+      }
+    }
+  },
+  "trial_node": "example-node-384-4"
+}

@@ -1,0 +1,229 @@
+{
+ "kappa_threshold": 0.042169650342858224,
+ "kappa_rule": {
+  "bin_left": -1.5,
+  "bin_count": 7,
+  "histogram": {
+   "-12.00": 1,
+   "-11.25": 2,
+   "-10.75": 1,
+   "-10.50": 1,
+   "-10.25": 1,
+   "-9.25": 2,
+   "-8.75": 2,
+   "-8.50": 2,
+   "-8.25": 4,
+   "-8.00": 7,
+   "-7.75": 3,
+   "-7.50": 3,
+   "-7.25": 5,
+   "-7.00": 1,
+   "-6.75": 5,
+   "-6.50": 4,
+   "-6.25": 6,
+   "-6.00": 4,
+   "-5.75": 9,
+   "-5.50": 14,
+   "-5.25": 14,
+   "-5.00": 18,
+   "-4.75": 15,
+   "-4.50": 16,
+   "-4.25": 19,
+   "-4.00": 45,
+   "-3.75": 34,
+   "-3.50": 43,
+   "-3.25": 39,
+   "-3.00": 45,
+   "-2.75": 67,
+   "-2.50": 34,
+   "-2.25": 34,
+   "-2.00": 21,
+   "-1.75": 16,
+   "-1.50": 7,
+   "-1.25": 25,
+   "-1.00": 28,
+   "-0.75": 98,
+   "-0.50": 208,
+   "-0.25": 806,
+   "0.00": 742,
+   "0.25": 122,
+   "0.50": 4
+  }
+ },
+ "max_sector_leak": {
+  "5": 1.1739841841355414e-22,
+  "6": 4.31556333385478e-21,
+  "7": 8.285147389883097e-19,
+  "8": 2.064407956914618e-20,
+  "9": 1.8153188002989861e-16,
+  "10": 6.184524117588506e-18
+ },
+ "windows": [
+  {
+   "N": 5,
+   "key": "s0_s1_L1",
+   "extended": true,
+   "complete_to_Delta": 6.653160204756369,
+   "status": "fixed_by_conjugacy",
+   "partner_L": 0,
+   "max_magnitude_mismatch": 6.428191312579656e-14,
+   "unresolved": 2
+  },
+  {
+   "N": 5,
+   "key": "s0_s1_L2",
+   "extended": true,
+   "complete_to_Delta": 6.5211757944216,
+   "status": "fixed_by_conjugacy",
+   "partner_L": 3,
+   "max_magnitude_mismatch": 1.1102230246251565e-15,
+   "unresolved": 0
+  },
+  {
+   "N": 6,
+   "key": "s0_s1_L2",
+   "extended": true,
+   "complete_to_Delta": 6.421551426780029,
+   "status": "fixed_by_conjugacy",
+   "partner_L": 1,
+   "max_magnitude_mismatch": 8.642864202101919e-12,
+   "unresolved": 0
+  }
+ ],
+ "max_copy_Delta_spread": 9.995641318027992e-05,
+ "raw_copy_class_inconsistent": 52,
+ "anchors": {
+  "5": {
+   "vacuum": {
+    "Delta": 0.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": NaN
+   },
+   "J_current": {
+    "Delta": 2.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.2156808131437855
+   },
+   "stress": {
+    "Delta": 2.9999996478661353,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.1680303788834232
+   },
+   "phi": {
+    "Delta": 0.5932029960819807,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.3521947991249599
+   }
+  },
+  "6": {
+   "vacuum": {
+    "Delta": 0.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": NaN
+   },
+   "J_current": {
+    "Delta": 2.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.1336371139299957
+   },
+   "stress": {
+    "Delta": 2.9999985954908404,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0795181082248595
+   },
+   "phi": {
+    "Delta": 0.5863970441957015,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.2055570661840787
+   }
+  },
+  "7": {
+   "vacuum": {
+    "Delta": 9.878922136301972e-16,
+    "kappa": 0.0,
+    "Pnorm_ratio": NaN
+   },
+   "J_current": {
+    "Delta": 2.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0979427950400635
+   },
+   "stress": {
+    "Delta": 2.9999998419748986,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0447895707956165
+   },
+   "phi": {
+    "Delta": 0.5834175116395576,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.140425447085385
+   }
+  },
+  "8": {
+   "vacuum": {
+    "Delta": -3.0965839697663717e-15,
+    "kappa": 0.0,
+    "Pnorm_ratio": NaN
+   },
+   "J_current": {
+    "Delta": 2.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.078822323402447
+   },
+   "stress": {
+    "Delta": 2.999992709622908,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0285009014750712
+   },
+   "phi": {
+    "Delta": 0.5827767708182602,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.1060239159262995
+   }
+  },
+  "9": {
+   "vacuum": {
+    "Delta": 0.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": NaN
+   },
+   "J_current": {
+    "Delta": 2.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0669807289780746
+   },
+   "stress": {
+    "Delta": 3.000006776256468,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0195809653171797
+   },
+   "phi": {
+    "Delta": 0.5835534851011519,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0858564546182718
+   }
+  },
+  "10": {
+   "vacuum": {
+    "Delta": 3.281534225149433e-15,
+    "kappa": 0.0,
+    "Pnorm_ratio": NaN
+   },
+   "J_current": {
+    "Delta": 2.0,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0587579363487283
+   },
+   "stress": {
+    "Delta": 2.999997650338841,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0136916515366554
+   },
+   "phi": {
+    "Delta": 0.5852195871959974,
+    "kappa": 0.0,
+    "Pnorm_ratio": 1.0730385949829462
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-20T06:17:54.608078+00:00",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "numpy": "2.4.6",
+  "scipy": "1.18.1",
+  "threads": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "C:\\Users\\researcher\\AppData\\Local\\Programs\\Python\\Python314\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-63c857e738469261263c764a36be9436.dll",
+      "version": "0.3.31.188.0",
+      "threading_layer": "pthreads",
+      "architecture": "SkylakeX"
+    }
+  ],
+  "sha256": {
+    "common.py": "3deddf2975f1b9422861343864bafb890ca8fb6f25e3f20eec0d8094b03c18cf",
+    "extract.py": "9583c18005667362d42925cfa881ad47f63382a928361eb752c4f9687f2a332c",
+    "validate_pdf.py": "da7bf5ce2beead83289534e731a2ca0e1f403b5faed4aacb6b6bed8745ac2c1f",
+    "METHOD.md": "5eef69aae9409b7719bae22d520f2659c7238c4ce2c5c846ca6e4d3b3b8f51a0",
+    "PLAN.md": "cb0ce522dbdaba23bedb0404c78f4971e259a682a5a61f98fb84b9786a55d93f",
+    "geometry.json": "5060149f39d36677a436541ee5e3e1aaa30314f2697f207d05961ccbd7ded0c0",
+    "vectors.csv": "c56213a5cb26ff7040abe17843aae6244166af63863f077dabb7fc932228fe92",
+    "sources\\2611.20214v1.pdf": "6c9435c9f5779054777ab69695c4a2420ca1db3cf2631f5ee21dccf7db03bcd9",
+    "sources\\2611.20214v1.txt": "9691efd41da751faf169b10b9eb138cb47443b76673b27322f8c0d94e47a0aa7",
+    "sources\\2612.27410v1.pdf": "8dd5dedccf6f69323910fd67d9eb1e409139886810c65950a858f2fbe06077da",
+    "sources\\2612.27410v1.txt": "8a2893ff9955e72c0f24f2ee0f370f56d048dec74ee0e83f772f26d85f1ce58b",
+    "sources\\fig2.pdf": "cbdfe29aa985a61844bf399a8df147ba04be0895f878922119fbc0ada0b88d54",
+    "sources\\figs1.pdf": "80a44639133416acea28ad9b39d8b61b473774d276b6a0128b412f87304fa915",
+    "sources\\main.tex": "1b0103e51b0a795bd997ad6fa8dcf8c8fda7283a5ce9cf8262c74ca4b5c7d2af"
+  }
+}

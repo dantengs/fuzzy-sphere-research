@@ -1,0 +1,28 @@
+DELIVERY CHECKER INDEPENDENT REVIEW — 2026-10-19
+
+范围：review/delivery_checks.py的工程检查逻辑，未重新运行物理分析、未修改生产数据。科学验收已通过，本报告不把交付读取器问题解释为科学数据错误。
+
+已确认正确的部分
+- CSV字段顺序、逐行数量与每个单元格均检查；空字符串与0明确不相等。
+- 浮点容差1e-10 max(1,abs(a),abs(b))，JSON嵌套结构递归比较。
+- canonical改为单次regex替换，避免替换后的<PACKAGE>再次参与替换。
+- ZIP重复成员、路径穿越/绝对路径/盘符、CRC和已列清单SHA都检查。
+- saved XLSX检查实际ZIP/XML而非仅依赖内存workbook；全表扫描Excel error cells。抽检首/中/末数据行应明确是抽样验证。
+
+已向root反馈的必要补强
+1. Manifest覆盖：只遍历manifest不足；空manifest或遗漏关键成员仍会通过。要求非空，key为安全相对路径，并与ZIP中全部应校验的普通成员集合精确一致（仅排除manifest自身；其它排除应显式列出）。
+2. Workbook空值：expected is None时直接continue，会漏检null被0污染。应解码相应单元格，强制实际空/不存在；数值0不能等价。
+3. 静态单元格：仅t=e无错误不能证明静态；<f>带正确cache也会通过。既然本交付声明静态表，建议扫描拒绝公式节点。
+4. OOXML字符串：root正在修复t='str'；还需明确区分sharedStrings、inlineStr、numeric/省略t、boolean。对error及未知类型失败；避免文本identity走float转换。bool比较不能意外把文本或任意数值视为True。
+
+其它范围内建议（非已观察到输出损坏）
+- sheet{i}.xml只是常见文件命名，真正工作表身份由workbook.xml的r:id和workbook.xml.rels映射定义；应按关系找到目标或验证当前序号假设一致。
+- canonical目前在任何字符串位置替换root子串；真实绝对root较长，误碰较低，但路径边界约束更符合“仅路径规范化”的承诺。root后需为分隔符/字符串结束；不要将rootname_backup当同一root。
+- equal_nested把bool视为int，因此True与1等价；状态字段若要求类型一致可单独限制。本轮CSV字符串True/1未被视为相同。
+- compare只验证两个verification.status为ALL_PASS；若交付要求摘要一致，另比较verification计数字段及summary可移植核心字段，不应把完整绝对来源路径差异当科学差异。
+
+测试建议
+正负fixtures应覆盖空manifest、manifest遗漏成员、字符串t=str、inline/shared文本、bool/numeric、expectedNone实际0、带cache公式、root前缀相邻但非同路径、sheet关系重排。先修复/测试工具，再做现有工作簿与新ZIP的QA；无需重新计算物理数据。
+
+结论
+修复已知str解码并补上manifest完整覆盖、空值与静态公式门后，可按已授权流程进行ZIP/解压复算。此为静态检查结论，不伪称最终ZIP或workbook已由本子审查执行通过。root实际运行的交付收据是最终工程验收依据。

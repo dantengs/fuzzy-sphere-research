@@ -1,0 +1,5378 @@
+{
+  "0": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 0,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 2,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "4214c91aca0a17f01f37a71bea4361184d0b9874ef4f2def909ae27712a87f91",
+    "run_id": "532f1071dfa578ebe529e97d5b1d2bc68b22a97de105bdc0cdb29055505c00d8",
+    "seed_hash": "bf51fc25fcf6f00af39be7dd4f1e4be8b5a279573f16f92583baa78e81c83c33"
+  },
+  "1": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 1,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "255a6f5d9fba4b58a407a803b273d2d329ccc702036cc591c8269c599b488e11",
+    "run_id": "b13dfb7bb2b8615db770f43bc6d8b837402a14f39d4c16442e1a15f8583eca4d",
+    "seed_hash": "25e82d785447091cd8432e7bc92153789d8c05e894345bacf678f94175452c47"
+  },
+  "2": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 2,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "fe117215490e06b32ac60981b387ef3dc7bfc17ff7163378a2222206c7b0378e",
+    "run_id": "7fca78cb0f70684cf35927b5ca0b871cf8379dc07735721d6915f78a509db2a2",
+    "seed_hash": "f21d6d19ab63c02be05a1738a476816df4a113549732fe03c7b15f1f80d947ce"
+  },
+  "3": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 3,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "88c765ae505b0a8c97e7411b303fc5bd336c0bb29dc9608a90e05eaeaae8e991",
+    "run_id": "3b6f05c149afc6cbbc6ef0064c0a87844b3179064d037be05e64cfdfc65e3734",
+    "seed_hash": "d18535caabde463797b4b3eaf6e989324dd8ece50421468d5d85fbdb32fc3736"
+  },
+  "4": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 4,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "da0500320f942d9333a07c8d426978c21210911ad5de7ee8dd03970f14daa91b",
+    "run_id": "fd21aba83972f05fbeb1925f1b11d796e112af57de417c1bfb13ee5c29ff57d5",
+    "seed_hash": "927f7edc24c34d4074538bb9674b1016f5996f6da7d86dc5bd38fe988610e69c"
+  },
+  "5": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 5,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "be8841eb5470b62586cc0e3f69d110354733dccd1219fd538ab2c481a5b83de5",
+    "run_id": "bc42463eaa2135c1c7350277e5933b1e72c6b7c3d59e4dfbfa6ab27c189a2a72",
+    "seed_hash": "5a4207666dad8117ae73ba4cbf27bf702d688bc81c0898de3fe6b05ebf2ed3e6"
+  },
+  "6": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 6,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "a41f0c902c4af5686a0a79ca782fda6a62b302fb8537de59d9b61bb57e3251f0",
+    "run_id": "4d39776bdf8a8abada159bb564e1f27efb97e2e2c31525c59f7058118b8fe88f",
+    "seed_hash": "acb37adfc488227e298776b5b603c2e93475a3bfaf1709d414e5ceab63f69423"
+  },
+  "7": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 7,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "9b70f9dbe5d6fd8054d7886174eec957192fd7b3b701d5983482b8d4003fdde0",
+    "run_id": "008f75b6f31ef2022b10c846ffe3893f04927eb1c916731fe4d4cb77bb5786be",
+    "seed_hash": "17072bc1f70a5e183af49fab28c51e7989d50d10ba8d8f22eda6c69f68079a2d"
+  },
+  "8": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 8,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "eb253596e9e2ecede591a18e24e9e0181374b5742e7a182c95d2b2feed7a37ab",
+    "run_id": "63eaf87fb83ad26583f2e98852d60afa64ed44bf17a6bb6250f277a2ca4fe5d6",
+    "seed_hash": "2a736aab2129903091671a9d1afb95ca6e6379af02a0a7e14cfa142608eab518"
+  },
+  "9": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 9,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "9fc133742cc226bf76455f0c0761c7662b7ae3a05fa9a0bbb46e0529cbe0d825",
+    "run_id": "80a6a093c068b33b2a43dd7dae200015a063aa7b7939e4731b87add339e50f3f",
+    "seed_hash": "53d7497e4da421b0b985ef202e1952244d6e6dc618477862a28ea0997a7cede3"
+  },
+  "10": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 10,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "119db8e31682f42a9891a52b616bfbe6cbbace55aa3bfb40dbcdd8b16f378535",
+    "run_id": "a645d4543561ae6550bc4782aa96d5c3d5a1b97e32a7d16be982db4bf54b1ef0",
+    "seed_hash": "358cb70ccf73dd3a07b2a47cf78b15984179a97ac17da396bdc37015c6643d1c"
+  },
+  "11": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 11,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "04ec919c26d7ef508dfdcb0652f83a58244f2720d41486bbb0595d0c1f7ae9e2",
+    "run_id": "f7dcbbb9d41585a3b441749d146580a83f4c1b6eb52e081be5c490d76751d0c5",
+    "seed_hash": "2658103a2de5e64345411fc1f2afd8f803e5bcdbcabfeac1a985be0e42bcd261"
+  },
+  "12": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 12,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "c9e165d27b501c5a20e254335d2049f5c339210be9107af8f80f35cbae07d2d1",
+    "run_id": "f50ffe6d2057d4a50b05fcf03d2adddc915177d1dee7a11a341f33fc5ed5ce6a",
+    "seed_hash": "06fbff43e0ce82e05714e515b93b37fc2a1b9f287382226a45ef12cd4218e5af"
+  },
+  "13": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 13,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "c3d98d076c1325fbcd76b9640b5ecce7792c8b7e023691d1d9fd903e47d5d933",
+    "run_id": "315de0a2dac08f187eb7e56f68af22f6136192bbd7e1aac7e86b0dbc570e5edb",
+    "seed_hash": "7b12770ab2187d18f4a162878548cc822f30e803c500166841914ad3777d5832"
+  },
+  "14": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 14,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "c28263bd6dbf5a688b271c28e29e96f228cdb226f3a4a497060abf9f828aabcc",
+    "run_id": "29a49b333748dc6b1a13921f4845e564fbed862edacba48e5ed39749b0f74aff",
+    "seed_hash": "f4dba1e722f224be0e48e0f5aec7ed9be2a3b9d1017a467d333fe2f8f1232bba"
+  },
+  "15": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 15,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "9ecb4b8774eab79a47485015fb7e4edac77923c809f258634931c00c3dde7698",
+    "run_id": "325284cb62ad4a59e863734a8b9605cdacdf66a5108859f69657b92d354b7692",
+    "seed_hash": "044fc9865eac902351cde95d536ca607c87d037cb20b71d1bdb06e11e01c82db"
+  },
+  "16": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 16,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "58993aa818967ca8885643331d2d93db3751150001d597cb2ed4d8a460765dcc",
+    "run_id": "6407a82e445b82e40ecc7a2a7b30abcb71a91f7aa7e635590c66c73fd07b20b3",
+    "seed_hash": "66ec40494bf72e9d5ae86d59e37599763db33d8bdd670c7710ec780bf309a1dc"
+  },
+  "17": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 17,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "45a2f162dcaf459c4cf0526c2981a88c5120646e36a843c6bfec138590d52102",
+    "run_id": "00ddec4016f849e5334e7ae518403b3503ee51c512a123c3c1c27cd97d04f4bd",
+    "seed_hash": "74f65c7509e12df645d43ab229862e12e22c8e02d937436d718110975197d49a"
+  },
+  "18": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 18,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "301309edb70cce985996d2498c4746dd2f85f05079a5f0a4ec1d77e5290e94d9",
+    "run_id": "f0bb1b8c791f672a5e7fd79a42a68ed2bba3e499a9ffaffe276e74ab1182458f",
+    "seed_hash": "bf85bd6032111317b0edb12b6c55fbe83a5e81c02e731db1760a5a68c4c8df77"
+  },
+  "19": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 19,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "2f9e5142d29a28ceb7b6e0a98aba3ae90ad55d3e93544a164b2fd9a5f38d4fe5",
+    "run_id": "30f1ab613300f6f4234624865a123924553270fe39acc32065b7e13f5cb6148b",
+    "seed_hash": "6081d47b5e140d3f6c54e1c27c588a55e441a9233a9c6caf307143cbf6ff0dfa"
+  },
+  "20": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 20,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "85148e9be94aafdcd7668bfdaf733ccacf096df1bb2598c9a1777919cfbc21fb",
+    "run_id": "4a5557d6f07e4b86207ea564fa29b963bfcc4cc68e135cc0bba336c6dce50798",
+    "seed_hash": "c9a3514a1e57973508e1fbe90513eeada49ffbf23f42ec45d64c3960d438f546"
+  },
+  "21": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 21,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "2dc1a2cc3ab9d190112123613e0f01da27e69a5dde774e703fa8ebc48d411c95",
+    "run_id": "bc271efb8dd411f0de111c237a0379499a5e493722d046227bbcdddc866c29c5",
+    "seed_hash": "1a9d26d63a3828949fb5680637cf7de9e5270d462c48c9c9c767f1d3cf785f0e"
+  },
+  "22": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 22,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "b202050d69dd15173b228c32f1bbcd0a21c80f71c7cc913a15615a43dc4a8ede",
+    "run_id": "17eea0b3ff1e79ea0779ed983b1f40822dd0f17ddfb04858217cff89381d01ab",
+    "seed_hash": "59b4333c0064d33af578d50f359b389f4e676a346d20df727f884fdf1a1d7ccd"
+  },
+  "23": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 23,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "47b7f4e7de01811a84c908611a9a5b669cdd83080ab7aba6cc18b8f234921d00",
+    "run_id": "fe6e6164d7eae9136ee8c0c0a7a1d0b42b965b78f818ab92844f1acfffaab01b",
+    "seed_hash": "b9aac4fcfd420d25f27b577f02b4107308eadd5c0131c663fca10a305da37c15"
+  },
+  "24": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 24,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "ce415427f4673fa62b7c0a64278376677b0f81bb6a3952b551494278bb758de5",
+    "run_id": "53a6ea330412d1d8990e86e07da0616e607d27c9993cdb3068b75cb1962bac64",
+    "seed_hash": "6426156250e60945aad503bdb5a2ef7d9973e2d06576819c128607437ae8aa5a"
+  },
+  "25": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 25,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "b74f8e38b686597f2e24f8113cb94a90f8d07e202db8fc65cf9854df0d82b396",
+    "run_id": "4ad9118deb7bb1b6cbf68ee46f038632fe827ec00c3abb02726bfdbc52cf9a8a",
+    "seed_hash": "60d5294cf1e68be84ede550015b322827b0bfaf2bf4d3911876d1dd4018d6575"
+  },
+  "26": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 26,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "f7da9ed0e6a65d0e59f23069fe840279f1fd50be48ebe1b19ced228e45075d5b",
+    "run_id": "addf708276835cedfe36563cfcf92b961ebbe228418a167a57ec83a7b11e2c7c",
+    "seed_hash": "f4beb11ee9652e90c0f82647ab3d08aa6bc7f98f0387449173fdaabdb34466fa"
+  },
+  "27": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 27,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "432092f99eb52383406e5281cf3a8da0ef06cacc167a86f9f81f692f1551c2dc",
+    "run_id": "66b39d9ec1a800a9b94eb2cea8ed61dfc33952d2e4e6e58b80680c6b7eb7286e",
+    "seed_hash": "16455fae3e2d51760f58aa1a23f4bc7455619f5ac5097be692c6b9ade719a489"
+  },
+  "28": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 28,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "8a08b9d1d3516bf92862b6da9ea633313799f9f549156ed70f7378525c747c48",
+    "run_id": "4201ae99e79fd496fef23930180fbcc12a39d8aaaa327efe1085e134d08e510f",
+    "seed_hash": "0b5235322aee4c1678b07ab046f20b57251a7b0d6e95f6be6503269ac2684b0e"
+  },
+  "29": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 29,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "8e523b00f8666306cda19b34858133a08d4ec59a5bb0d4325bbdddc7af0c48f6",
+    "run_id": "24a0a851b1a4bbb9788c94b70f8d976624a24e0bf058f09cf2cc1481f99f12cc",
+    "seed_hash": "1e2699f994200f55ac53cec7d40e59ba783d60587b6638195d3d2f4f62d092b7"
+  },
+  "30": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 30,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "501e51cc93b3ae5fe652347141cf88099c0b26cdaad6acfa1838e7173b80cd48",
+    "run_id": "0cea7f8ec409eb97da16a85b3e9503b806b7e6488e9e2e55bfa77a57bb878115",
+    "seed_hash": "0be49e68252486e05ed31934242b02133396936155cf0cd6d1f3e4ce3d654041"
+  },
+  "31": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 31,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "6a7671fec068e68372f49a815012d298049742218f95ae95e232359e916c3435",
+    "run_id": "03c75a38dc8b9b4b39b1f3859dc355324ba91194388fc5cd8ff5c89cae93f4ff",
+    "seed_hash": "d705b01e2020ea3ae4081d06a9b22ac4390221bb9db3dfef6ff250c7a123219c"
+  },
+  "32": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 32,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "381cc26080874d65e6a68680eac2fba07319d5224e295b728b001418f8d76089",
+    "run_id": "a8c95b261ac55c1503153cd82ffbbb4b5f05bfc514b8490516df447f6fe0420f",
+    "seed_hash": "031ae9a8f3c749f403fd9f5d45e252b738a0eb1b505375960dfbf8eaad1635d9"
+  },
+  "33": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 33,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "7029e90702bb11e08372ceb12978aed74b01c48260d568f1c24b0953684baa72",
+    "run_id": "0b80542264c72fc8d9879a229a4f816db163be0b4d406fc2426e9add452ac775",
+    "seed_hash": "021cf33af1f86e86b9f1ddde15107f453ecde3c201d97038d9b4314661bec3f6"
+  },
+  "34": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 34,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "4c2e04171420cf60c0e64f42afba39bfe8d40903c817b91380c69c47314434eb",
+    "run_id": "15ffac94be5f0785508ccaf92b5a585de44fd92dae6dba580351b2eb4fceafc6",
+    "seed_hash": "03e9dfcc2f082ae5404fb2660a8572de858d65af0b4762d866c2758b35479bae"
+  },
+  "35": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 35,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "b8415f641614b4dfe44e50ecb8fba7aa70d73318fcace61d76a9f9e1586fc4e0",
+    "run_id": "eb718134d042bd8299b9bf7b709c4346df6e524822b509972369079a7f6d251e",
+    "seed_hash": "947c7e8220f1d7c8e771c17aa71ffe41d06e3ebeac9324b895e3d1d8864f668a"
+  },
+  "36": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 36,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "62d163f9efe0013aea6980e136c51dc859127b3497d0880aba39e021e030a99d",
+    "run_id": "b96584d5c88ee145ced4a1e0b2c013978a381bd609c9df3c370c7684ea88dc59",
+    "seed_hash": "0e4f35374ebc1ad811f867ad203339c7823d7a8c85f5de82e062fd3dea4856ea"
+  },
+  "37": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 37,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "c65390802807ae3301ac9322bc970d34d7d141119c12e9f3b2f23e6bde75e545",
+    "run_id": "0b7699501329d5301f1614cf23253f92f4ba1908cd0e70de506974c78eae407a",
+    "seed_hash": "cfc77b874b47d6e1a79a2e1c604a69441d7d824339cf13fb5c06c99bb262a56e"
+  },
+  "38": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 38,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "284484cf01cc2f1b1f380170f70c01dcd6641a927a35d6b6638f960ed472e6b3",
+    "run_id": "9991a24951f96da7f92cfc128880bce494be8cf2ce7f1e298d02b98f787f4fa3",
+    "seed_hash": "05cfd283e030a39e2f4c1de71ad34ec579c6b3d8e3dbb7c5356a83ce387fa4da"
+  },
+  "39": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 39,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "62f4989cc6d246eae614290cbcf21cae30218fe6c6520445a2f6f578c9f4ce27",
+    "run_id": "6750f7b859f46fb5380a97846a23d56019c125b03d01c36e2ff25f60a7152bf7",
+    "seed_hash": "ab7d8d15053f33e3707ba39d0161f6ae5a7488191f5af796c2fba99c0e958a9f"
+  },
+  "40": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 40,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "6ca6b221c09cfbf760dd306a215387936b66d4b44eee6a287f389efe41239ade",
+    "run_id": "207e0e531d83f0b28160f19493621cfd71355238d3e5400498a71e9362468932",
+    "seed_hash": "d3e9b237f635320d8e18c2d2d8d160b35be7806e60302762d7f0b03a331baf19"
+  },
+  "41": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 41,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "17fd466273486b29b42baf9187faa832395b90f0939fd9d98b9f97aef9a5099a",
+    "run_id": "414c0b3175006885744b0f4f45daa71d963340aa09ea7b608e5d1c5c8e11857e",
+    "seed_hash": "8cffdcea8119e14758caea538a60a6eb2e018aa37ca4820a5a3beed296edd1a6"
+  },
+  "42": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 42,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "9b9d38c2ea48ebd6e8fc5dc9b9ee1149b6c66d168fec34020a207f1e068e5e34",
+    "run_id": "da8761c8696156d8c1df9caaae592398fc8a9a0ccf0046b3735c29d662fd46f7",
+    "seed_hash": "6a2d59849beeee128f491d1fa8e449817c5f81573c6068ca9152be0e3dfe33e9"
+  },
+  "43": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 43,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "2addcad89d20ba8b7dc8aad9459df9bf20352232f664c822e8a43d39823f0d6e",
+    "run_id": "a4de374eb255c159b1bb07775b56343bebd36e2b9232b58732355e7a2eb018f7",
+    "seed_hash": "e03bf83c832ddb958fbf2c408b573673296aca39d36cea7e8848b0efd473ad79"
+  },
+  "44": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 44,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "57ff67b077278063345638e9917ba4d7dca11dd8d2206a4c81a720209968efc6",
+    "run_id": "7cfa954e7e3d1a45822ba12a790cc00e2d2c85154f9529d78f6202d76df6459e",
+    "seed_hash": "160c67fd88a3eb3241da81ff0ef7ad0703351966094729136973231ecd50b498"
+  },
+  "45": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 45,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "30de972cabdbed4099168fc09f7e7e5d017d8faf1b2d2e8e4bea3506d51d0b2d",
+    "run_id": "b9107b53282507bc36b981aa646a51726dbd1d7234a257034fccdfd9fbd40528",
+    "seed_hash": "78448b4ccaf55596a8df8e5d9f2739ef58c614a2f9f5c8c0fa90f822621eb66f"
+  },
+  "46": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 46,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "6ce7220bb170be81f1e49e33acef005897fd17c9c2375a6e8e3657bbc7e29fdb",
+    "run_id": "ce6ed07c5d6c1b42b37f37b6d8976047798aa625517662f857369c4a3fb850aa",
+    "seed_hash": "5d1d5f2ce21565fd57da7fe2fb54b1b1bf684fb14fec6afd0aeb570e298b732e"
+  },
+  "47": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 47,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "5903896ebc1658e542dead2353182e739d2dad6b9a015b4fb8c44bfa30ed0cee",
+    "run_id": "6f47dfe033ff22689bfbf9b6daa4bd92d5fbc83391f67fa08ae7133b17bc2d31",
+    "seed_hash": "9282ffcb1ee805713f30f68ad3428b868f965ea7d8babc480f2aa5023eaa1f3c"
+  },
+  "48": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 48,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "bd6f6930bad5de663ff1b0bf1c1851018b354b3cd1098fd35412fa8523761a62",
+    "run_id": "193af14e927f5c77d500ef8c8875d56efa039ac06299a38438b0639c1e4659c9",
+    "seed_hash": "f0e53d8a6716bdd23442c91fa728df5145bce96e83ae4170ebb743c571c957bc"
+  },
+  "49": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 49,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "c3273a28011a85d99ffb3d4f6b42f2a1ae1910d7f41e49a073b0948e0389b90a",
+    "run_id": "e773878973a1eafecc99970a0dd4e80136e0aaf8d2c197152f6d573745a97841",
+    "seed_hash": "903db62d92508427763ccdaade6ddb0341deb60a490a09caff2c90a46ef03f49"
+  },
+  "50": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 50,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "9dacc116a4d5801f0709b4cfe235da05fdde2792f637fed4b4093993c4e017c5",
+    "run_id": "8e19816c9a64965702761bda754a603e1f487a26ac462d45babf9d25b7c167c4",
+    "seed_hash": "7228bb080b615ab2d214c9f810169af2f79eb16d0d2c440548d66920bb7ad2da"
+  },
+  "51": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 51,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "bc84f0c80e6ea5e0bf52494b208272c7e9fe4629e14cd7f893ccac3584f8c2f4",
+    "run_id": "25c9344e1d4908f1354675c4f0377ef8c3cd4a408f047a111055029a9c49cb1c",
+    "seed_hash": "0bfd119bc936d1bd64738d0317c7f558d006e901343ed347d116be86cf275f5b"
+  },
+  "52": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 52,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "c995ffb39904d4509893c6a060f32736fce0bb2c84874406562b58340b8f0abc",
+    "run_id": "ea5165101875f3d8444364d0b816fa6c3db2fc17e1716d55d66ba1816bb439e6",
+    "seed_hash": "c53df6dc79ffb8676435513bfd44cf9ea2e13b65c14c3b5f2e822b820fa2c6a3"
+  },
+  "53": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 53,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "ed65c0d716a1262bcd7d18cf89ec93a1e20a7c31b76422feccf884fbf211414a",
+    "run_id": "eea73085dbad344848feecb2e54968c8597d41d9e74a03333a95e9d8dec08e00",
+    "seed_hash": "e07fa79f853550fc4df0d8333d82a5ab81bbdb9ff41d93f51929e011834221e1"
+  },
+  "54": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 54,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "ae4390b52958775f329d76c8fa3ed4a627e2584484277a22fed7b3a6820c6195",
+    "run_id": "4c5d376b6c642a15715ac52e9c696093c9b145ef8d9170dbc9a946e578adc6c3",
+    "seed_hash": "f5e02199a4b3e9f0e32d816ad4133a5f545f3da489d4b67edfe34ee97d842f34"
+  },
+  "55": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 55,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "ab3d59edca69174a2bc069ffd897b1eed887b8e1b60611565ce3030b4ae13d01",
+    "run_id": "749fa41fa83f784d8adfb799ebe4783a51644ac4c19cd3a1d9947296908756c2",
+    "seed_hash": "de0ecfb0200df51dec79b6d59c31c4ed56063f6764b1f659006309d7ce8dc4fb"
+  },
+  "56": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 56,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "4823e9ee218cd48657b414886024f6b8486de9c1c85baa91faec2fccf6339810",
+    "run_id": "04ea3f39145c5a25cab22f26b22311a2abe7550271a9d8f96ffb211df326f1a7",
+    "seed_hash": "e0d2c5b01856c7ef45c4da0e6c04fc8cf5f3688d51708419ae8a55e4656b3980"
+  },
+  "57": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 57,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "c21be16fa0285e536a9077a9c3b254508c02075de523989ad504cc9ca8305220",
+    "run_id": "6a372a26b5751ea90e1dec50d66afa9a1bef33a4c54d852bc01ba8eeff135a17",
+    "seed_hash": "ab34df754bc75221519a512ac0677dcdb62de743c3014643cd55f23c5591f641"
+  },
+  "58": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 58,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "cab1eb525425e1ae420e2248f9852a9da77174ec6c18dc2396b5b214891a769f",
+    "run_id": "e4ad6745b67e626ecb1018ffc18aac3a38095609955d5da3e305583a90bd138d",
+    "seed_hash": "88a415bbb8b9c2071ffa419290fc2f9c4c02d1ef921d49a3e1a0ad0aad211012"
+  },
+  "59": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 59,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "dcfc49b3c1bda8ddc2c1e43a2f95a8c4aacb4260220a4f1e6085be89b453646f",
+    "run_id": "cd14537ff9d4704211aa4e02e5f43c420297a84dd078b7bae53c62e50138bf4a",
+    "seed_hash": "8da13346457e118d91586ddf55269bf56f3137f6018db834f5f9965c1fbb6dec"
+  },
+  "60": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 60,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "60b49591119a5330b772ca99dbc463493f811428d4893cea92dcda897856693c",
+    "run_id": "51170b293034de28188051a93cc3c4ce7429b04aba61790cd436f38c88e541bf",
+    "seed_hash": "527e5a353b033014ec0e52e8dc2be33f6fc8e48c23aa985e7926f76be24025bd"
+  },
+  "61": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 61,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "47601d51a03ef8a6a005148c68da461738a306427232edb54b527ea097819b33",
+    "run_id": "b4a1688a6372751ee2cffcc9ab03412e3767ea500bc44a4103d5acc3f1769d36",
+    "seed_hash": "723837ab24c4d179f662868f917fcecfb82da3f669801fca9d936f4a8209f288"
+  },
+  "62": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 62,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "75ff4028523a3b7ab89a5458932ee1dd563d517556feb664ba792f11c8527dfc",
+    "run_id": "d05a871f6198cd4475a75c05c26941e1024a825b04c3a4b816809e3abcdfef32",
+    "seed_hash": "683f0175918bfeab283476124944f240591186f30bd9ca6df43285642b2bab97"
+  },
+  "63": {
+    "cfg": {
+      "n": 5,
+      "g": 1,
+      "dt": 0.04,
+      "slices": 200,
+      "pairs": [
+        [
+          100,
+          100
+        ],
+        [
+          99,
+          101
+        ],
+        [
+          98,
+          102
+        ],
+        [
+          97,
+          103
+        ],
+        [
+          96,
+          104
+        ],
+        [
+          95,
+          105
+        ],
+        [
+          94,
+          106
+        ],
+        [
+          93,
+          107
+        ],
+        [
+          92,
+          108
+        ],
+        [
+          91,
+          109
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          89,
+          111
+        ]
+      ],
+      "relatives": [
+        0,
+        2,
+        4
+      ],
+      "root_seed": 202612211309,
+      "task_id": "so5_center_v1_5g1_new",
+      "chain_id": 63,
+      "init_mode": "gaussian",
+      "step": 0.3,
+      "target": 0.45,
+      "collective_step": 0.25,
+      "bridge_weight": 0.25,
+      "bridge_theta0": 0.9,
+      "bridge_geometry": "orbital_rotating",
+      "warmup": 1024,
+      "block_length": 96,
+      "measure_every": 2,
+      "checkpoint_every": 800,
+      "trace": 1,
+      "max_condition": 10000000000,
+      "max_residual": 1e-11,
+      "dd_threshold": 400
+    },
+    "input_sha256": "0a226242189b85da57af85eab5d6db0d3c379dedf42a6d01c054a60eb559c392",
+    "run_id": "1a03abd513007c1f42fce94ff4fb4cd61689de2cd5ebf686bd7dfc364b41bc00",
+    "seed_hash": "ef742f37939d26fec6dd7d1ec77a40b34cb466e549db26c104eb5798b67ae567"
+  }
+}

@@ -1,0 +1,27 @@
+宇称约定快速独立复核 — 2026-10-19
+结论：本项目reported P标签不能对普通导数后代额外乘(-1)^level。该改动会错误翻转已与论文匹配的L1后代。保持当前scalar-parent条件族检查的P_child=P_parent；继续标为conditional hypothesis，不升级为已认证共形族。
+
+一、直接原论文证据
+本地2306.16435 PDF第8页，Fig.4后的正文明确列出：scalar primary量子数(0,P,rep;Δ)，其∂^j(∂²)^n后代为(j,P,rep;Δ+2n+j)，reported P不变。spinning primary普通导数/缩并分支也保留P，包含epsilon张量的另一分支才为-P。故level奇偶不是本论文P标签翻转的通用判据。
+独立PDF第16页TableVI库存：
+- phi：(L0,P-,rep5,Δ0.585,P)；L1后代：(L1,P-,rep5,Δ1.681,D)。
+- S：(L0,P+,rep1,Δ2.831,P)；L1后代：(L1,P+,rep1,Δ3.911,D)。
+- T（SO5的14标量）：(L0,P+,rep14,Δ1.458,P)；L1后代：(L1,P+,rep14,Δ2.538,D)。
+这些都是同P而非odd-level翻转。不能用generic spatial-inversion component eigenvalue取代论文reported operator parity。
+
+二、生产源明确已含角动量/真空约定修正
+生产源 .agent-worktrees/Tcc_v021/Tcc_v0.0.1/src/parity.jl 第14–17行说明segment PH map是论文P与rotation的组合，vacuum原始符号还依赖N；reported physical parity为
+    P_phys = p_seg * p_seg(vacuum) * (-1)^L。
+第101–102行实现：
+    physical_parity(praw,vac_raw,L)=round(praw)*round(vac_raw)*(isodd(L)?-1:1)。
+因此说P=PH_raw*(-1)^L需同时注明vacuum normalization，不能漏掉后者。PH_raw和P_phys不是相同标签。spectrum.py读取输入已认证P列，而不是重新把P_raw当P。
+
+三、S_even标量源到rank-l目标的选择规则
+在本流程scalar-source L_X=0→L_Z=l中，p_seg(X)*p_seg(Z)=P_X*P_Z*(-1)^l，真空符号平方消失。普通even scalar的rank-l球谐分量也带相应角因子(-1)^l；两边相消，reported标签要求P_X=P_Z。因而现有因子(1+P_X*P_Z)/2与上述约定相容，不应再乘(-1)^l。
+等价的CFT表述：这里只取无epsilon的scalar-scalar-spin-l张量结构，角动量的polar-tensor变换已包含在定义中，内禀/报告P因子仍满足P_X P_S P_Z=+1，P_S=+1。
+范围限制：这不是任意spinning-spinning多张量结构的统一定理。含epsilon结构、不同PH实现或尚未认证odd-T组合必须另行核查；本结论不消除当前odd-T全局符号待核实状态。
+
+四、明确禁止的误修
+不要把普通导数后代规则改为P_child=(-1)^level P_parent；不要因现有L1标签与这条错误generic规则不符而删掉/替换phi、S、T的条件族行；不要翻转已通过TableVI能量与量子数匹配的paper-P/D标签。
+可以在family diagnostics中增加parity_convention字段，写明reported paper/physical parity、normal derivative branch preserves P、epsilon branch flips P，并保存phi/S/T的直接正反例。
+本note为局部约定复核，未修改生产代码，也未认证完整族身份。

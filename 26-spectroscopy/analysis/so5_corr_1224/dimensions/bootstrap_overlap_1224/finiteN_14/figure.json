@@ -1,0 +1,17 @@
+{
+  "matplotlib": "3.10.9",
+  "font": "Microsoft YaHei",
+  "inches": [
+    11.5,
+    5.6
+  ],
+  "dpi": [
+    133,
+    300
+  ],
+  "tables": [
+    "decomposition.csv",
+    "shape.csv",
+    "paths.csv"
+  ]
+}

@@ -1,0 +1,19 @@
+2026-12-21T07:05:34+00:00
+7cede74b70015949cd8d47bb1ebd9ba331838789daa48fd8327cb102ad925c86  locks/mc01.sha
+5ff0d69802b2d4809f7e3bce3a5e1d57a26195f0f5dbbb07d440be13a7987784  locks/ed03.sha
+e83d149dce7da7f7d33cd4286b83d6b3b75c38d02ec001b094a0d29385ca5b33  jobs/b5/seal
+17c6433d42a3afac4f1989f32b1547d9b3d7e12aab0506d088bf874c9ab6fb93  jobs/t5/seal
+b5da7ee3e808de4f274b6f2e2ed06a7a0df0f95440a1f048a403509151c58462  jobs/es5/seal
+394f9b92798200093768f11340d65c250d84cd973b646ddd39bbf296f3ad815e  src/mc01/mc/plan.json
+6d5971e9c8d682eaba6deb471d20c78c7549bc9034c6c1e0f462e4f0eddb8c67  src/mc01/mc/compare.py
+c4704347f5658b6a5a0b291cbd36b2483da83c5c66f33e91a4f334ebbba010d0  src/ed03/ed/run.jl
+bash src/mc01/ops/dispatch.sh r5mc mc01 128 mcrun 5 b5 t5
+bash src/ed03/ops/dispatch.sh r5ed ed03 1 edrun 5 es5
+bash src/mc01/ops/dispatch.sh r5cmp mc01 1 compare 5 r5mc r5ed
+One locked ensemble. No pooling, seed changes, or optional sampling extension.
+Finish and seal the MC estimate before submitting the independent ED reference.
+Independent review of sealed jobs before machine comparison. Preserve failures.
+Infrastructure exception only: new attempt ID, reviewed fix and exact frozen inputs.
+Charge solver and analysis separately, use wait4 wall, user/sys seconds and peak KiB.
+ED process includes cold and warm solves. Also report warm solve time separately.
+Apply same 18 checks, gap and both root budgets. Release N=6 only after N=5 passes.

@@ -1,0 +1,18 @@
+name = "FuzzySphereRefactor"
+version = "0.2.0"
+
+[deps]
+FuzzySphereCore = "f6216081-12b7-41b7-8966-7e5d83282715"
+KrylovKit = "0b1a1467-8014-51b9-945f-bf0ae24f4b77"
+O5Vector = "c31a2d67-c0ea-46e9-a80c-9b72db01dbf3"
+PackageExtensionCompat = "65ce6f38-6b18-4e1d-a461-8949797d7930"
+SO5DQCP = "18b6402e-a055-4d1e-9e74-091b186dce41"
+VectorInterface = "409d34a3-91d5-4945-b6ec-7529ddf182d8"
+
+[sources]
+FuzzySphereCore = {path = "packages/FuzzySphereCore"}
+O5Vector = {path = "models/O5Vector"}
+SO5DQCP = {path = "models/SO5DQCP"}
+
+[compat]
+julia = "1.11"

@@ -1,0 +1,10 @@
+{
+  "id": "so5_N5_g1_fuzz_time_9755_r1",
+  "created_utc": "2026-12-22T02:17:42Z",
+  "purpose": "Hardware-matched timing only. The physics reference remains ResearchCluster /nfs/work/researcher/so5_n5_match_20261221/fuzz/r1/43179.",
+  "model": "Use the exact frozen source.lock, freeze.json and batch.sh measure command unchanged. Only N=5 g=1 half filling H=D0-V0. No new small-test physics or MC. Retain the previous prerequisite check by its original path.",
+  "allocation": "normal example-node-384-2, --constraint=epyc9755 --hint=nomultithread -c 1 --mem=4G. Serial FuzzifiED, Julia and BLAS. Separate dependency/timer preflight on this node, then one benchmark allocation after successful preflight.",
+  "protocol": "One cold Julia process running once. One separate warm Julia process running a priming pass then one timed pass after GC. Cold process wall, user+sys, getrusage peak KiB, both internal pipeline times and components, full warm process resources, and 10 ms warm-phase RSS samples are distinct metrics. No claim of cleared OS cache. Single timing observation per mode.",
+  "acceptance": "Original solve.jl gates, cold vs warm byte identity, all sensitive files remain on cluster. Old vs new JSON and full TSV per symmetry sector must agree within 1e-9 absolute (original EPS_E), with exact discrete labels and multiplicities. Require finite values. Export only status, metadata, timings, residuals and digests. No reference values until authorized.",
+  "failure": "Keep all failures, do not repeat automatically. Stop before measuring on preflight failure. Keep the earlier benchmark fixed even if numerical verification fails."
+}

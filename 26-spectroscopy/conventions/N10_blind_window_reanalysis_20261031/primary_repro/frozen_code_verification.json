@@ -1,0 +1,166 @@
+[
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\VERSION",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\README.md",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\FROZEN_RULES.sha256",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\config\\blind_v7.json",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\config\\descendant_span_v1.json",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\config\\harden_v1.json",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\docs\\CHANGES_v0.4.1.md",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\docs\\CHANGES_v0.5.0-dev.md",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\docs\\DRYRUN_descendant_span_v1.md",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\docs\\PROPOSAL_descendant_span_v1.md",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\docs\\RELEASE_v0.5.0.md",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\docs\\RULES_descendant_span_v1.md",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\descspan.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\fits.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\formal.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\harden.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\io.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\kk.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\normalization.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\ope.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\ope_exact.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\resolve_s3.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\run.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\sensitivity.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\so5.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\spectrum.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\stageb.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\thresholds.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\tracking.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\unblind.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\blindpd\\__init__.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\cluster\\export_kk.jl",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\cluster\\export_ope_edges.jl",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\cluster\\export_stageB.jl",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\cluster\\export_stageB.sbatch",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\tests\\test_descspan.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\tests\\test_fixes_v041.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\tests\\test_harden.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\tests\\test_regression_kk.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\tests\\test_units.py",
+    "pass_sha": true
+  },
+  {
+    "file": "E:\\CodeXFiles\\fuzzy sphere计算优化\\analysis\\blind_pd_pipeline_v0.5.0_20261025\\tools\\ds_dryrun_report.py",
+    "pass_sha": true
+  }
+]

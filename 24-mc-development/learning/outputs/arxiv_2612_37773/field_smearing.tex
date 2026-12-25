@@ -1,0 +1,312 @@
+% !TeX program = xelatex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=22mm,top=24mm,bottom=23mm,headheight=23pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm,booktabs,array,tabularx,fancyhdr,tikz,xcolor}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{152E44}
+\definecolor{sea}{HTML}{006B68}
+\definecolor{rust}{HTML}{BA482C}
+\definecolor{muted}{HTML}{465F70}
+\definecolor{fog}{HTML}{EEF5F5}
+\definecolor{linec}{HTML}{C8D7DD}
+\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea,bookmarksnumbered=true,pdftitle={从模糊球到场平滑的哈密顿量截断},pdfauthor={技术学习笔记}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\linespread{1.20}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea} 球面量子场论\hspace{1.1em}\textcolor{linec}{/}\hspace{1.1em}技术研读}
+\fancyhead[R]{\sffamily\small\color{muted}Yin-Chen He \quad \href{https://arxiv.org/abs/2612.37773v1}{arXiv:2612.37773v1}}
+\fancyfoot[L]{\small\color{muted}场平滑与双标度极限 \quad\textcolor{linec}{/}\quad 数值引自论文，推导与建议另标}
+\fancyfoot[R]{\sffamily\color{sea}\thepage\quad\textcolor{linec}{/}\quad 8}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linec}\leaders\hrule height .6pt\hfill}}
+\newcommand{\src}[2]{\href{https://arxiv.org/pdf/2612.37773v1\#page=#1}{#2}}
+\newcommand{\pg}[4]{\pdfbookmark[1]{#2}{pg#1}%
+{\sffamily\bfseries\color{sea}\small #1\hspace{1em} #3\par}\vspace{1mm}%
+{\sffamily\bfseries\fontsize{21pt}{28pt}\selectfont\color{ink}#2\par}\vspace{2mm}%
+{\color{muted}\large #4\par}\vspace{1.5mm}}
+\newcommand{\st}[1]{\par\vspace{1.5mm}{\color{sea}\sffamily\bfseries\large #1\par}\nobreak}
+\newcommand{\hi}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\warn}[1]{{\sffamily\bfseries\color{rust}#1}}
+\newcommand{\aside}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep}{\hi{#1}\quad #2}}\endgroup\par}
+\newcommand{\credit}[1]{\par\vfill\noindent{\footnotesize\color{muted}#1\par}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\noo}[1]{\mathopen{:}#1\mathclose{:}}
+\newcommand{\av}{\int\!\frac{\mathrm d\Omega}{4\pi}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\proj}{\mathsf P_W}
+\newcommand{\ds}{\Delta_\sigma}
+\newcommand{\mb}[1]{\mathbf{#1}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\sq}{\Box\sigma}
+\newcommand{\E}{\mathcal E}
+\renewcommand{\arraystretch}{1.30}
+\raggedbottom
+\begin{document}
+\color{ink}
+\pg{01}{共形塔的间距对了，维数也对吗？}{先读反例 \quad / \quad \src{18}{表 IV}}{把球面上的标量场论写成有限矩阵，如何判断低能谱是否接近三维 Ising 共形场论（CFT）？}
+Yin-Chen He 研究 $S^2\times\mathbb R$ 上的单分量实标量 $\phi^4$ 理论，$\mathbb R$ 表示时间。作者保留普通玻色振子代数，把模糊球的平滑机制引入相互作用，用共形代数选择微观耦合。
+ 
+在单位球面上，态算符对应把局域算符的标度维数 $\Delta$ 与相对真空的激发能联系起来。每个初级算符及其导数后裔组成一座共形塔。平移生成元每作用一次，维数增加 1。这个性质给出了很好用的检验，也留下一个盲点。
+
+\st{一个看似非常精确的错误结果}
+$\sigma$ 是最低的 $\mathbb Z_2$ 奇标量，$\partial\sigma$ 是它的一级后裔。固定多体自由能量上限 $W=28$，每种平滑方案都重新调节两个耦合。下图按照表 IV 的数值重画，纵向高度表示维数，三列使用同一线性刻度。
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=3.55cm,>=Stealth,font=\small]
+\draw[->,muted](.6,.40)--(.6,1.80) node[above] {$\Delta$};
+\foreach \y in {0.5,1,1.5}{\draw[muted](.53,\y)--(.67,\y) node[left=3pt]{\y};}
+\foreach \y in {.518149,1.518149}{\draw[dashed,linec](.8,\y)--(14.8,\y);}
+\foreach \x/\b/\t/\z/\lbl/\clr in {3/0.518149/1.518149/1/Ising 参考值/muted,7.8/0.62726/1.62715/0.99989/无平滑/rust,12.6/0.52070/1.52226/1.00156/热核平滑/sea}{
+\draw[\clr,very thick](\x-1.48,\b)--(\x+1.48,\b);
+\draw[\clr,very thick](\x-1.48,\t)--(\x+1.48,\t);
+\draw[\clr,<->](\x,\b+.022)--(\x,\t-.022) node[midway,fill=white,inner sep=3pt]{$\z$};
+\node[anchor=south,\clr] at (\x,\t+.008){$\partial\sigma\quad \t$};
+\node[anchor=north,\clr] at (\x,\b-.012){$\sigma\quad \b$};
+\node[anchor=north,\clr,font=\sffamily\small\bfseries] at (\x,.278){\lbl};}
+\end{tikzpicture}
+\end{center}
+无平滑的间距离 1 仅差 $0.00011$，但 $\ds$ 比参考值高约 $21\%$。取 $\kappa=0.8\sqrt W$ 做热核平滑后，间距的偏差略增，$\ds$ 却回到了正确数值附近。图中后裔维数为表中两列之和，受原表舍入限制。
+
+\aside{消去共同偏移}{若测得 $\Delta_n=\Delta_*+n+\delta+e_n$，则 $\Delta_n-\Delta_0=n+e_n-e_0$。整座塔共同偏移 $\delta$ 时，塔内间距对它完全不敏感。这是解释图像的一种机制，论文没有证明该偏移的微观起源。}
+\st{接下来要解决的两个问题}
+先问如何减小截断造成的绝对能隙误差（第 2–3 页）。再问手中没有精确 Ising 数据时，怎样从波函数选耦合（第 4–5 页）。最后把谱、矩阵元和不同模型分开检验（第 6–8 页）。
+\credit{原文 \src{17}{图 7}、\src{18}{表 IV}。参考值来自 \href{https://arxiv.org/abs/2612.29505}{Chang 等的三维 Ising 共形自举}。图为本笔记绘制。}
+
+\newpage
+\pg{02}{模糊球给出的线索是一个形状因子}{正则化 \quad / \quad \src{5}{式 (5)–(6)}}{在同一空间分辨率下比较两种截断，先分清哪些态进入基底，哪些模能强烈参与相互作用。}
+\st{为什么只限制总能量会出问题}
+考虑一次局域虚跃迁。若远处还有一个能量为 $E_{\mathrm{sp}}$ 的旁观粒子，可用于这次跃迁的能量只剩 $W-E_{\mathrm{sp}}$。举例说，若某类真空修正的高能部分是 $F(W)=cW$，则两态相减后留下 $F(W-E_{\mathrm{sp}})-F(W)=-cE_{\mathrm{sp}}$。这个示意模型解释了为何非局域截断会污染能隙。三维 $\phi^4$ 的自由真空正规序也不能消去所有紫外发散。
+\st{从最低朗道能级到球面热核}
+令 $N_{\rm orb}=2s+1$ 为最低朗道能级的轨道数，$s$ 为单粒子角动量。本页简记 $N=N_{\rm orb}$。自旋密度的球谐形状因子由 Wigner $3j$ 符号给出。用其阶乘表达式，可将脚注 4 的大 $N$ 近似补全为
+\[
+ F_\ell^2=N\begin{pmatrix}s&s&\ell\\s&-s&0\end{pmatrix}^{\!2}
+ =\frac{N[(N-1)!]^2}{(N-1-\ell)!(N+\ell)!}
+ =\prod_{j=1}^{\ell}\frac{N-j}{N+j},\qquad 0\leq \ell<N .
+\]
+对乘积取对数，利用 $\log[(1-x)/(1+x)]=-2x+O(x^3)$，在 $\ell\ll N$ 时
+\[
+ \log |F_\ell|=-\frac{\ell(\ell+1)}{2N}
+ +O\!\left(\frac{\ell^4}{N^3}\right).
+\]
+因此在 $\ell\sim\sqrt{N}$ 附近就出现明显抑制，远早于 $\ell=N$ 的硬边界。普通球面上，拉普拉斯算符满足 $\nabla^2Y_{\ell m}=-\ell(\ell+1)Y_{\ell m}$，故可直接令
+\[
+ \Phi=e^{\nabla^2/(2\kappa^2)}\phi,\qquad
+ f_\ell=\exp[-\ell(\ell+1)/(2\kappa^2)] .
+\]
+\aside{关键区别}{$W$ 控制多体总能量，$\kappa$ 控制单个场的动量分辨率，平滑长度约为 $1/\kappa$。二者在普通球面上可独立选择。上面的匹配只给出 $\kappa^2\sim N$ 的启发，不能推出 $W=N$。}
+\st{双标度极限同时拉开两段尺度}
+取 $\kappa=\rho W^\alpha$，则 $W/\kappa=\rho^{-1} W^{1-\alpha}$。取 $\alpha=1/2$ 能让两段尺度以相同幂次增大。固定 $W$ 时，增大 $\rho$ 会减轻平滑，却让高动量模更接近截断。两种误差的衰减律未知，同幂增长不保证误差相等或最优。
+
+\aside{尺度示例}{论文常用 $W=30$、$\kappa=0.8\sqrt{30}\simeq4.38$。运动学上单粒子最高可到 $\ell=29$。但相互作用中每个 $\ell=10$ 的场已乘上 $e^{-110/38.4}\simeq0.057$。另一方面，零模的权重始终为 1，单靠平滑无法限制它的占据数。}
+\credit{原文 \src{4}{第 4–6 页}、\src{12}{第 12 页}。乘积展开与旁观粒子例子为补充推导。另见 \href{https://arxiv.org/abs/2506.14904}{He 的自由标量模糊球}、\href{https://arxiv.org/abs/2612.34041}{Zou 的连续张量网络}。}
+
+
+\newpage
+\pg{03}{从球谐振子到一块可手算的矩阵}{构造 \quad / \quad \src{3}{式 (2)–(4)} \quad \src{6}{式 (7)–(8)}}{用一个最小例子同时检查球谐归一化、正规序、相互作用系数和投影顺序。}
+\st{先固定单位与归一化}
+球半径 $R=1$，取 $Y_{00}=1$、$\av Y_{\ell m}^{*}Y_{\ell'm'}=\delta_{\ell\ell'}\delta_{mm'}$。$a_{\ell m}$ 和 $a_{\ell m}^\dagger$ 是正则玻色湮灭、产生算符。共形耦合给出 $\omega_\ell=\ell+\half$，每个球谐模都是一个振子。
+\[
+ H_0=\sum_{\ell m}\omega_\ell a^\dagger_{\ell m}a_{\ell m},\qquad
+ \Phi(\Omega)=\sum_{\ell m}\frac{ f_\ell Y_{\ell m}(\Omega)}{\sqrt{2\omega_\ell}}
+ [a_{\ell m}+(-1)^m a^\dagger_{\ell,-m}].
+\]
+令 $\proj$ 投影到 $\sum_{\ell m}(2\ell+1)n_{\ell m}\le 2W$ 的全部占据态。$n_{\ell m}$ 是相应的玻色粒子数。质量平方偏移和四次耦合分别写成 $\delta m^2=\kappa^2r$、$\lambda=\kappa g$，$r,g$ 无量纲。先相对自由真空正规序，再截断，
+\[
+ H_W=\proj\left[H_0+\av\left(\frac{\kappa^2r}{2}\noo{\Phi^2}
+ +\frac{\kappa g}{4!}\noo{\Phi^4}\right)\right]\proj .
+\]
+每个四次顶角含 $\prod_{i=1}^4 f_{\ell_i}$。只对最终合成的总角动量施加平滑会出错，因为积分选出的是总角动量零，四条腿仍可各自携带很高的角动量。
+
+角向积分也有简单检验。令 $Y_i=Y_{\ell_i m_i}$，$c_i=\ell_i(\ell_i+1)$，由拉普拉斯乘积法则与分部积分，含梯度的三球谐积分满足
+\[
+ \av Y_3^*\nabla Y_1\cdot\nabla Y_2=\tfrac12(c_1+c_2-c_3)\av Y_3^*Y_1Y_2 .
+\]
+把另两个球谐的乘积先分解到中间角动量通道，即可处理第 6 页的空间导数顶角。
+\st{补充推导 \quad 取 $W=1$，只剩零模}
+记 $\ket{n}$ 为零模的归一化占据态，$a=a_{00}$。此时保留 $\ket0,\ket1,\ket2$，在这三个态之间，正规序后只有零模贡献。由 $\noo{(a+a^\dagger)^2}=a^2+2a^\dagger a+a^{\dagger2}$ 和 $\bra2\noo{(a+a^\dagger)^4}\ket2=6\times2$ 得
+\[
+ H_{\rm even}\big|_{\ket0,\ket2}=
+ \begin{pmatrix}
+ 0 & \kappa^2r/\sqrt2\\
+ \kappa^2r/\sqrt2 & 1+2\kappa^2r+\kappa g/2
+ \end{pmatrix},\qquad
+ H_{\rm odd}\big|_{\ket1}=\tfrac12+\kappa^2r .
+\]
+\aside{为什么不能先投影每个场}{写 $P=\proj$，则 $P\Phi^2P-(P\Phi P)^2=P\Phi(1-P)\Phi P$。仅看零模，从 $\ket2$ 经过 $\ket3$ 再返回的贡献就有 3。把已截断的场矩阵直接乘方会丢掉它。}
+\st{实际分块}
+用总角动量 $J$、Ising 奇偶性 $\zeta=(-1)^{\sum n_{\ell m}}$ 及 $\eta=(-1)^J\mathcal P$ 分块，$\mathcal P$ 是空间反演本征值。$W=30$ 时有约 $31.58$ 亿个态，$J=0$ 的最大块只有 $492\,633$ 维。小例子只有一个奇态，无法定标。
+\credit{原文 \src{3}{第 3 页脚注 1–2}、\src{7}{第 7 页脚注 6}。本页 $W=1$ 的矩阵由定义手算，仅用于核对约定。}
+
+\newpage
+\pg{04}{为什么共形生成元能约束耦合？}{定标与代数 \quad / \quad \src{8}{式 (9)} \quad \src{22}{附录 A}}{在能量本征基中，生成元的一个矩阵元同时携带两种信息，即跃迁振幅与能级差。}
+\st{第一步 \quad 明确已经用掉的谱信息}
+对每个试探耦合，记相互作用基态为 $\ket0$，在 $J=0,\eta=+1$ 的奇扇区把最低两态指认为 $\ket\sigma$ 与 $\ket{\sq}$。$\Box$ 表示平移生成元的标量二次组合。用本征能量 $\E$ 定义
+\[
+ s=\frac{\E_{\sq}-\E_\sigma}{2},\qquad
+ D=\frac{H_W-\E_0}{s},\qquad
+ \ds=\frac{\E_\sigma-\E_0}{s}>\tfrac12 .
+\]
+这里 $s$ 表示能量单位。$\Delta_{\sq}-\ds=2$ 已由定义成立。$\ds$ 随试探点变化，拟合中没有输入 Ising 的 $\ds$ 或应力张量维数。态的身份仍是一项物理假设。
+\st{第二步 \quad 从偶极矩构造升降算符}
+在径向量子化中，$D$ 是伸缩生成元。平移 $P_\mu$ 升一级，特殊共形变换 $K_\mu=P_\mu^\dagger$ 降一级。对单位球面上的精确 CFT，
+\[
+ \Lambda_\mu=P_\mu+K_\mu=2\av n_\mu\cH_{\rm CFT},\qquad
+ K_\mu=\frac{\Lambda_\mu-[D,\Lambda_\mu]}{2}.
+\]
+$n_\mu$ 是单位法向量的分量。后一式来自 $[D,P_\mu]=P_\mu$ 和 $[D,K_\mu]=-K_\mu$。把它用于有限截断的试探 $\Lambda_\mu$，在 $D$ 的本征基中展开，
+\[
+ \norm{K_\mu\ket\sigma}^2
+ =\frac14\sum_i(\Delta_i-\ds-1)^2
+       |\bra i\Lambda_\mu\ket\sigma|^2 .
+\]
+\aside{物理图像}{让 $K_\mu\ket\sigma$ 尽量小，要求 $\Lambda_\mu\ket\sigma$ 的谱权重集中在 $\ds+1$ 附近。即使找到一个间距完美的能级，若大量振幅流向别的能级，代价仍然很大。实用算法还对上式加能量权重，见下一页。}
+\st{第三步 \quad 排除把整个生成元设为零的解}
+对归一化标量初级态，共形代数给出 $\norm{P_\mu\ket\sigma}^2=2\ds$（固定 $\mu$）。再用 $P^2=\sum_\mu P_\mu P_\mu$ 及 $K_\mu P^2\ket\sigma=4(\ds-\half)P_\mu\ket\sigma$，得到
+\[
+ \norm{P^2\ket\sigma}^2
+ =4(\ds-\half)\sum_\mu\norm{P_\mu\ket\sigma}^2
+ =24\ds(\ds-\half).
+\]
+设 $\ket{\sq}$ 是归一化后裔。$\sum_\mu\Lambda_\mu^2$ 展开时，在精确共形代数中只有 $P^2$ 能把能量升高两级。所以
+\[
+ \left|\bra{\sq}\sum_\mu\Lambda_\mu^2\ket\sigma\right|=\norm{P^2\ket\sigma}.
+\]
+自由标量极限 $\ds=\half$ 时该后裔成为零范数态，解释了为何要跟踪相互作用分支。
+\credit{参见 \src{23}{式 (A7)} 和 \href{https://arxiv.org/abs/2409.02998}{Fardelli、Fitzpatrick、Katz 的球面生成元构造}。加权谱和与后裔范数为补充推导。}
+
+\newpage
+\pg{05}{怎样同时优化生成元和哈密顿量？}{优化 \quad / \quad \src{22}{式 (A3)–(A8)}}{内层用当前波函数确定生成元，外层更新微观耦合。主要开销仍在求波函数。}
+\st{先让生成元的系数独立变化}
+把 $\Lambda_\mu$ 写成 $\sum_j a_j B_{j\mu}$，其中 $B_{j\mu}=\proj(\av n_\mu\mathcal O_j)\proj$。两耦合模型取
+\[
+ (\mathcal O_j)_{j=1}^4=\left(\cH_0,\ \noo{\Phi^2}/2,\ \noo{\Phi^4}/4!,\ \noo{|\nabla\Phi|^2}/2\right).
+\]
+四耦合模型再加第 6 页的两个导数密度。因子 2 和尺度幂次吸收到 $a_j$ 里。
+\[
+ \av\nabla^2\mathcal O=0,\qquad
+ \av n_\mu\nabla^2\mathcal O=-2\av n_\mu\mathcal O .
+\]
+第二式来自球面分部积分和 $\nabla^2n_\mu=-2n_\mu$。因此同一哈密顿量允许不同的能量密度偶极矩，不能把 $\mb a$ 直接锁定到 $(r,g)$。
+
+\st{内层 \quad 解一个 4 阶或 6 阶广义本征问题}
+固定一个方向，省略 $\mu$。令 $D_{\min,\pm}$ 为 $J=1,\eta=+1$ 中 Ising 偶、奇块各自最低的 $D$ 本征值，定义 $Q_\pm=e^{-0.30(D-D_{\min,\pm})}$。用实对称矩阵 $U,V$ 表示
+\[
+ \mb a^{\mathsf T} U\mb a=
+ \frac{\norm{Q_+\Lambda\ket0}^2+\norm{Q_-K\ket\sigma}^2}{2\ds},
+ \qquad
+ \mb a^{\mathsf T} V\mb a=\bra{\sq}\sum_\mu\Lambda_\mu^2\ket\sigma .
+\]
+最小化前者并固定后者的绝对值，等价于最大化广义瑞利商的绝对值（限于 $U$ 正定的情形）。取 $V\mb a=\xi U\mb a$ 中 $|\xi|$ 最大的方向，再缩放到
+\[
+ |\mb a^{\mathsf T}V\mb a|=\sqrt{24\ds(\ds-\half)},\qquad a_0>0.
+\]
+\st{外层 \quad 每个候选点重新求内层解}
+用带线搜索的高斯–牛顿法调节 $(r,g)$ 或四个耦合，最小化
+\[
+ \mathcal C=\mb a^{\mathsf T}U\mb a+
+ \left(\frac{\norm{\Lambda\ket\sigma}^2}{2\ds}-1\right)^2 .
+\]
+\aside{容易遗漏的权重}{只有两个湮灭条件使用 $Q_\pm$。两项归一化都用截断内全部对应矢量态。$V$ 对三个方向求和，外层的范数只取一个方向。}
+\st{补充推导 \quad 可用内积构造 $V$}
+令 $v_j=B_{jz}\ket\sigma,\ w_j=B_{jz}\ket{\sq}$。旋转对称性给出 $V_{ij}=\frac32\,{\rm Re}(\langle w_i|v_j\rangle+\langle w_j|v_i\rangle)$，采用实相位约定。这样能利用完整向量的内积，避免逐个求出所有中间本征态。若 $U$ 近奇异，应先检查候选基和目标态覆盖。
+\credit{原文 \src{23}{第 23 页}。最后一段是线性代数推论，论文未说明其大矩阵后端或指数矩阵作用的具体算法。}
+
+
+\newpage
+\pg{06}{导数相互作用改善了哪些态？}{谱的证据 \quad / \quad \src{14}{式 (10)} \quad \src{16}{表 II、III}}{同一截断、同一种定标下，比较两套哈密顿量。先看低标量，再把检查范围扩大到高自旋。}
+在原哈密顿量上加两项。时间导数采用自由哈密顿量生成的实时间导数 $\dot\Phi=i[H_0,\Phi]$。两个局域算符在三维自由理论中的维数都是 4，系数需有质量维数 $-1$。
+\[
+ H_4=H+\frac{1}{2\kappa}\av\Big[g_\nabla\noo{\Phi^2|\nabla\Phi|^2}
+ +g_t\noo{\Phi^2\dot\Phi^{\,2}}\Big].
+\]
+在 $W=30,\rho=0.8$ 处，两耦合模型取 $(r,g)=(0.119594,1.290398)$。扩展模型重新优化全部四个耦合，得到 $(r,g,g_\nabla,g_t)=(0.09776,1.18965,0.38327,0.23006)$。
+
+\st{低标量改善明显，应力张量略微变差}
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+算符 & 两耦合 & 四耦合 & 自举或对称性 & 四耦合相对偏差\\
+\midrule
+$\sigma$       &0.520463 &0.518600 &0.518149 & $+0.09\%$\\
+$\varepsilon$  &1.419784 &1.412647 &1.412625 & $+0.002\%$\\
+$\varepsilon'$ &3.810561 &3.830634 &3.829610 & $+0.03\%$\\
+$\sigma'$      &5.235379 &5.291665 &5.289986 & $+0.03\%$\\
+$T$            &3.007204 &3.009843 &3 & \textcolor{rust}{$+0.33\%$}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+$\varepsilon$ 是最低非平凡偶标量，撇号指同一奇偶性的下一个标量初级算符，$T$ 为应力张量。表中相对偏差按原表精度列出。相对偏差很小不等于已经获得相应精度的误差界。
+
+\st{用全部 53 个原始能隙按自旋重新比较}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.82cm,font=\small]
+\foreach \t in {0,1,2}{\draw[linec!60](1,\t)--(14.7,\t) node[left,pos=0,muted]{\t\%};}
+\foreach \x/\a/\b/\j/\cnt in {2.3/1.969/0.055/0/10,5.05/2.092/0.086/1/8,7.8/1.878/0.808/2/15,10.55/1.755/1.306/3/11,13.3/1.706/2.045/4/9}{
+\fill[muted!78](\x-.61,0)rectangle(\x-.04,\a);
+\fill[sea](\x+.04,0)rectangle(\x+.61,\b);
+\node[above,muted,font=\scriptsize,fill=white,inner sep=1pt] at (\x-.40,\a){\a};
+\node[above,sea,font=\scriptsize,fill=white,inner sep=1pt] at (\x+.40,\b){\b};
+\node[below] at (\x,-.02){$J=\j$\,{\scriptsize(\cnt 态)}};}
+\end{tikzpicture}
+
+{\small \textcolor{muted}{$\blacksquare$ 两耦合}\qquad\textcolor{sea}{$\blacksquare$ 四耦合}\qquad 每组显示标度维数的相对均方根偏差（RMS）}
+\end{center}
+\aside{两种误差要分开读}{表 I、II 对若干接近简并的初级态使用生成元区分混合。上图按表 III 取定标后的原始能隙。$J=0$ 的改善接近 36 倍，$J=4$ 反而变差。调参主要使用标量和矢量态，这给出了检查高自旋的动机，尚不足以判定原因。}
+\credit{数据来自 \src{9}{表 I} 及 \src{16}{表 II、III}。原始谱见 \src{8}{图 1}、\src{15}{图 6}。柱图为本笔记按表 III 绘制。}
+
+\newpage
+\pg{07}{如何检验波函数与双标度极限？}{独立检验 \quad / \quad \src{9}{第 II B–C 节} \quad \src{16}{第 IV 节}}{两种哈密顿量的结果要分开。以下算符乘积展开（OPE）与两点函数来自两耦合模型。}
+\st{矩阵元比值消去场强归一化}
+用 $\Phi$ 近似 $\sigma$，用 $X=\noo{\Phi^2}$ 近似 $\varepsilon$。标量之间的矩阵元与球面插入方向无关。选定相位后有
+\[
+ \widehat\lambda_{\sigma\sigma\varepsilon}
+ =\frac{\bra\varepsilon\Phi\ket\sigma}{\bra0\Phi\ket\sigma},\quad
+ \widehat\lambda_{\varepsilon\varepsilon\varepsilon}
+ =\frac{\bra\varepsilon X\ket\varepsilon-\bra0 X\ket0}{\bra0 X\ket\varepsilon}.
+\]
+正规序相对于自由真空，$\ket0$ 却是相互作用真空。第二个分子仍须消去单位算符。$W=30,\rho=0.8$ 的两个结果是 $1.05662$ 和 $1.48000$，相对自举偏差为 $+0.45\%$ 和 $-3.42\%$。对 $20\le W\le30$，把外推形式从 $L+A/\kappa^2$ 换成 $L+A/\kappa^2+B/\kappa^4$ 后，第二个系数的截距 $L$ 从 $1.50660$ 变为 $1.52758$，可见拟合形式会影响结论。
+\st{两点函数必须对两个插入施加同一个核}
+将等时幂律 $[2\sin(\theta/2)]^{-2\Delta}$ 展成 $\sum_\ell b_\ell P_\ell(\cos\theta)$，$P_\ell$ 为勒让德多项式。每端各有一个 $f_\ell$，故比较对象是
+\[
+ \frac{\bra0\Phi(\mb n)\Phi(\mb n')\ket0}{|\bra0\Phi(\mb n)\ket\sigma|^2}
+ \ \longleftrightarrow\
+ \sum_{\ell=0}^\infty b_\ell e^{-\ell(\ell+1)/\kappa^2}P_\ell(\cos\theta).
+\]
+\aside{补充推导 \quad 可复算的系数}{取 $x=\cos\theta$，用 Rodrigues 公式分部积分，可得 $b_0=4^{-\Delta}/(1-\Delta)$，$b_{\ell+1}/b_\ell=\frac{2\ell+3}{2\ell+1}\frac{\ell+\Delta}{\ell+2-\Delta}$，适用于 $0<\Delta<1$。$\Delta=1/2$ 时每项系数为 1。}
+原文报告在 $W=30,\rho=0.8$ 时，与双端平滑后曲线的偏差在所有角度均不超过 $0.43\%$。重合点处裸幂律发散，这个数不能用于未平滑的幂律。
+
+\st{怎样判断观察到的改善能否持续}
+\hi{固定平方根标度。} 图 3 在八个 $\rho$ 上逐点调参。$20\le W\le30$ 时两套偏差都下降。$W=30$ 时三初级态偏差在 $\rho=0.8$ 最小，九态偏差随 $\rho$ 增至 1 仍下降。选择哪个指标会影响偏好的参数。
+
+\hi{改成线性标度。} $\kappa=\rho W$ 使 $W/\kappa$ 恒定。图 8 在 $\rho=0.3$ 时的九态偏差先降后升。即便 $0<\alpha<1$ 使两个尺度同时增大，也没有证明都能收敛。作者猜测存在 $1/2<\alpha_c<1$ 的临界指数，边界仍然未知。
+
+\hi{区分两个极限。} 若 $g$ 保持有限非零，$\lambda=\kappa g$ 会随截断增大。同一序列也在增大 $\lambda R$，探测更深的红外。不能把这批结果理解为固定有量纲 $\lambda$ 的连续外推。除了正规序，作者没有另加显式抵消项，但仍逐点调节裸质量。
+\credit{原文 \src{10}{第 10–11 页、图 2}、\src{12}{图 3–4}、\src{18}{第 18–19 页、图 8}。$b_\ell$ 的递推为本笔记推导。}
+
+\newpage
+\pg{08}{怎样迁移到普通 O(5) 与 SO(5) 退禁闭问题？}{研究建议 \quad / \quad 先区分物理模型}{最容易检验的迁移是改变调参用的信息。另建五分量玻色模型则是独立的研究路线。}
+\st{路线一 \quad 在已有 O(5) 模糊球上先做交叉检验}
+现有六味模型由五个内部矢量分量和一个单态组成，粒子数 $N_e=N_{\rm orb}$，采用 $H=H_{\rm density}-U_1H_{\rm gradient}+h_1H_{\rm field}$。旧扫描把守恒流、应力张量和后裔间距用于代价函数。可以保留同一物理模型，单独对照两种调参方法。
+
+\hi{1 \quad 先辨认态。} 选择同一个内部矢量分量 $\phi^a$，它在空间旋转下是标量。用矩阵元和不同尺寸下的谱连续性跟踪 $\Box\phi^a$。若出现近简并，先处理混合。若身份无法确定，就不能沿用该定标。
+
+\hi{2 \quad 再构造偶极矩。} 从现有密度、梯度和外场三个候选通道出发。检查 $J=1$ 目标空间覆盖和 $U$ 的有效秩，在内层拟合生成元，在外层调 $(U_1,h_1)$。已有低能窗口可能只能近似附录 A 的完整范数，须单列窗口收敛误差。
+
+\hi{3 \quad 预留未参与调参的量。} 若从定标、拟合和选点中全部移除守恒流及应力张量，便可检验 $\Delta_{\mathcal J}=2$、$\Delta_T=3$。再检查内部对称性单态、无迹对称张量、OPE 比值和多个尺寸的漂移。用旧参数对照时，明确哪些是训练量。
+
+\st{路线二 \quad 直接构造五分量玻色截断}
+对于普通 O(5) Wilson–Fisher 临界点，可让五个实标量共用同一热核。令 $\Phi^2=\sum_{a=1}^5\Phi_a^2$，候选相互作用为
+\[
+ H_{\rm int}=\av\left[\frac{\kappa^2r}{2}\noo{\Phi^2}
+       +\frac{\kappa g}{4!}\noo{(\Phi^2)^2}\right].
+\]
+该式是推广建议。五分量下的态空间增长、不可约表示分解和混合都要重新处理。不能把 Ising 计算的最优参数或精度直接移过来。
+
+\st{SO(5) 退禁闭量子临界点（DQCP）的边界}
+退禁闭研究的四味半填充模型 $N_e=2N_{\rm orb}$ 包含密度和辛配对通道，对应的低能描述涉及 Wess–Zumino–Witten 拓扑项。这个拓扑项约束了理论的量子性质，单靠五分量四次势无法复现它。
+
+对这条路线，先用内部矢量候选态检查后裔指认和生成元矩阵元。若二级后裔与其他初级态混合严重，保留原来的能量标尺，同时将生成元残差作为额外的诊断。已有 $N_{\rm orb}=10$ 方案用守恒流定标、应力张量调参，两者不能同时再算独立预测。
+\aside{优先判断}{同一套微观参数上，对照生成元残差、未参与拟合的绝对维数、OPE 和跨尺寸趋势。有限尺寸上出现漂亮的共形塔，仍需进一步排除缓慢的重整化群流。}
+\credit{物理背景见 \href{https://arxiv.org/abs/2512.02234}{Guo 等的 O($N$) 模型} 和 \href{https://arxiv.org/abs/2306.16435}{Zhou 等的 SO(5) 模型}。项目记录与原文页面链接见配套导读。建议尚未数值验证。}
+\end{document}

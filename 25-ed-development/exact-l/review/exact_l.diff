@@ -1,0 +1,392 @@
+diff --git a/models/O5Vector/src/exact_l.jl b/models/O5Vector/src/exact_l.jl
+index 9e424b7..8e673c2 100644
+--- a/models/O5Vector/src/exact_l.jl
++++ b/models/O5Vector/src/exact_l.jl
+@@ -100,26 +100,31 @@ end
+ 
+ 
+ # Function-level adaptation: O5ExactLAngular.jl :: hw
++# _hw_value is the pure per-n computation; hw memoizes it. The split lets the
++# parallel assembly prewarm missing n in private storages before workers read.
++function _hw_value(orb::Orbit, n::Int)
++    out = Dict{Int,Matrix{Float64}}()
++    jj = 0.25 * orb.two_j * (orb.two_j + 2)
++    for (two_M, states) in sort(collect(blocks(orb, n)); by = first)
++        two_M < 0 && continue
++        d_up = block_dim(orb, n, two_M + 2)
++        length(states) == d_up && continue
++        if d_up == 0
++            out[two_M] = Matrix{Float64}(I, length(states), length(states))
++        else
++            terms = [(sqrt(jj - 0.25 * (2k - orb.two_j) *
++                                (2k - orb.two_j + 2)),
++                      [(true, k + 1), (false, k)])
++                     for k in 0:orb.N-2]
++            raising = block_operator(orb, terms, n, two_M, n, two_M + 2)
++            out[two_M] = robust_nullspace(raising)
++        end
++    end
++    out
++end
+ function hw(orb::Orbit, n::Int)
+     get!(orb.hw, n) do
+-        out = Dict{Int,Matrix{Float64}}()
+-        jj = 0.25 * orb.two_j * (orb.two_j + 2)
+-        for (two_M, states) in sort(collect(blocks(orb, n)); by = first)
+-            two_M < 0 && continue
+-            d_up = block_dim(orb, n, two_M + 2)
+-            length(states) == d_up && continue
+-            if d_up == 0
+-                out[two_M] = Matrix{Float64}(I, length(states), length(states))
+-            else
+-                terms = [(sqrt(jj - 0.25 * (2k - orb.two_j) *
+-                                    (2k - orb.two_j + 2)),
+-                          [(true, k + 1), (false, k)])
+-                         for k in 0:orb.N-2]
+-                raising = block_operator(orb, terms, n, two_M, n, two_M + 2)
+-                out[two_M] = robust_nullspace(raising)
+-            end
+-        end
+-        out
++        _hw_value(orb, n)
+     end
+ end
+ 
+@@ -200,28 +205,33 @@ end
+ 
+ multiplets(orb,n)=Dict(j=>size(V,2) for (j,V) in hw(orb,n))
+ 
++# _local_rme_value is the pure computation behind local_rme; the parallel
++# assembly fills the rmes cache through it in worker-private storages.
++function _local_rme_value(orb,kind,n,k,jo,ji)
++    q=jo-ji
++    if kind==:t
++        terms=t_terms(orb.N,k,q); nout=n
++    elseif kind==:pair_create
++        terms=pair_create_terms(orb.N,k,q); nout=n+2
++    elseif kind==:pair_annih
++        terms=pair_y_terms(orb.N,k,q); nout=n-2
++    elseif kind==:create
++        m=(q+orb.two_j)÷2
++        0<=m<orb.N || return nothing
++        terms=[(1.,[(true,m)])]; nout=n+1
++    elseif kind==:annih
++        m=(-q+orb.two_j)÷2
++        0<=m<orb.N || return nothing
++        terms=[(phase((orb.two_j-q)÷2),[(false,m)])]; nout=n-1
++    else
++        error("unknown local tensor $kind")
++    end
++    0<=nout<=orb.N || return nothing
++    stretched(orb,terms,n,ji,nout,jo,k)
++end
+ function local_rme(orb,kind,n,k,jo,ji)
+     get!(orb.rmes,(kind,n,k,jo,ji)) do
+-        q=jo-ji
+-        if kind==:t
+-            terms=t_terms(orb.N,k,q); nout=n
+-        elseif kind==:pair_create
+-            terms=pair_create_terms(orb.N,k,q); nout=n+2
+-        elseif kind==:pair_annih
+-            terms=pair_y_terms(orb.N,k,q); nout=n-2
+-        elseif kind==:create
+-            m=(q+orb.two_j)÷2
+-            0<=m<orb.N || return nothing
+-            terms=[(1.,[(true,m)])]; nout=n+1
+-        elseif kind==:annih
+-            m=(-q+orb.two_j)÷2
+-            0<=m<orb.N || return nothing
+-            terms=[(phase((orb.two_j-q)÷2),[(false,m)])]; nout=n-1
+-        else
+-            error("unknown local tensor $kind")
+-        end
+-        0<=nout<=orb.N || return nothing
+-        stretched(orb,terms,n,ji,nout,jo,k)
++        _local_rme_value(orb,kind,n,k,jo,ji)
+     end
+ end
+ 
+@@ -562,9 +572,22 @@ function signature(state,active)
+ end
+ 
+ function jw_sign(state,signature)
+-    odd=[f for (f,k) in zip(signature.active,signature.kinds) if k in (:create,:annih)]
+-    phase(sum((sum(state.occupation[1:f-1];init=0) for f in odd);init=0))
++    odd=Tuple(f for (f,k) in zip(signature.active,signature.kinds) if k in (:create,:annih))
++    _jw_sign(state,odd)
+ end
++# Allocation-free JW parity for a precomputed tuple of odd-active flavours.
++@inline function _jw_sign(state,odd)
++    s=0
++    for f in odd
++        for g in 1:f-1
++            s+=state.occupation[g]
++        end
++    end
++    phase(s)
++end
++
++# Shared empty default: callers only iterate it, never mutate it.
++const _NO_HITS=Int[]
+ 
+ function assemble(orb,cache,source,target,projected,Li,Lo,Mi,Mo)
+     rank=projected.rank; q=Mo-Mi
+@@ -581,7 +604,9 @@ function assemble(orb,cache,source,target,projected,Li,Lo,Mi,Mo)
+             occ=_destination_occupation(input.occupation,sig)
+             any(n->n<0 || n>orb.N,occ) && continue
+             jw=jw_sign(input,sig)
+-            for oo in get(index,(occ,signature(input,active)),Int[])
++            hits=get(index,(occ,signature(input,active)),_NO_HITS)
++            hits===nothing && continue
++            for oo in hits
+                 out=target[oo]; total=0.0+0.0im
+                 for ((leaf,nodes),coefficient) in zip(channel.profiles,channel.coefficients)
+                     a=angular(cache,out,input,leaf,nodes,active,Li,Lo)
+@@ -626,20 +651,79 @@ function node_factor(cache::AssemblyNodeCache,a,b,c,d,e,f,g,h,i)
+     node_factor(cache.added,a,b,c,d,e,f,g,h,i)
+ end
+ 
+-function assembly_inputs(orb,source,target,projected)
++# Each worker computes an independent subset of items into a private
++# dictionary; the shared cache is merged only after the @sync barrier, so no
++# shared dictionary is mutated while other workers are reading it.
++function _private_parallel_fill!(merge_into::Dict,compute,items::Vector,workers::Int)
++    storages=[Dict{Any,Any}() for _ in 1:workers]
++    @sync for worker in 1:workers
++        Threads.@spawn for i in worker:workers:length(items)
++            item=items[i]
++            storages[worker][item]=compute(item)
++        end
++    end
++    for storage in storages
++        merge!(merge_into,storage)
++    end
++    merge_into
++end
++
++function assembly_inputs(orb,source,target,projected;num_th=Threads.nthreads())
++    workers=min(num_th,Threads.nthreads())
+     # A target bucket fixes every inactive leaf and inactive intermediate node.
+     # Identical active sets share the same read-only index across tensor channels.
+-    indices=Dict{Any,Dict{Any,Vector{Int}}}()
+-    channels=map(projected.channels) do channel
++    actives=Any[]
++    for channel in projected.channels
+         active=channel.signature.active
+-        index=get!(indices,active) do
++        active in actives || push!(actives,active)
++    end
++    indices=Dict{Any,Dict{Any,Vector{Int}}}()
++    if workers>1 && length(target)>=workers && !isempty(actives)
++        # Build per-active-set target tables chunk-parallel; chunk vectors
++        # concatenate in index order, matching the serial construction exactly.
++        chunks=workers
++        bounds=[fld(i*length(target),chunks)+1 for i in 0:chunks]
++        partial=Vector{Dict{Any,Dict{Any,Vector{Int}}}}(undef,chunks)
++        @sync for c in 1:chunks
++            Threads.@spawn begin
++                local_indices=Dict{Any,Dict{Any,Vector{Int}}}()
++                for active in actives
++                    table=Dict{Any,Vector{Int}}()
++                    for i in bounds[c]:bounds[c+1]-1
++                        out=target[i]
++                        push!(get!(() -> Int[],table,(out.occupation,signature(out,active))),i)
++                    end
++                    local_indices[active]=table
++                end
++                partial[c]=local_indices
++            end
++        end
++        for active in actives
++            table=Dict{Any,Vector{Int}}()
++            for c in 1:chunks
++                for (key,vec) in partial[c][active]
++                    append!(get!(() -> Int[],table,key),vec)
++                end
++            end
++            indices[active]=table
++        end
++    else
++        for active in actives
+             table=Dict{Any,Vector{Int}}()
+             for (i,out) in enumerate(target)
+                 push!(get!(() -> Int[],table,(out.occupation,signature(out,active))),i)
+             end
+-            table
++            indices[active]=table
+         end
+-        (;channel,index)
++    end
++    channels=map(projected.channels) do channel
++        active=channel.signature.active
++        kinds=channel.signature.kinds
++        # Per-channel constants for the column loop: occupation deltas and the
++        # JW-parity flavours, avoiding per-column closures and comprehensions.
++        deltas=ntuple(f->(i=findfirst(==(f),active);isnothing(i) ? 0 : _occupation_delta(kinds[i])),6)
++        jw=Tuple(f for (f,k) in zip(active,kinds) if k in (:create,:annih))
++        (;channel,index=indices[active],deltas,jw)
+     end
+     incoming=[Set((s.occupation[f],s.two_j[f]) for s in source) for f in 1:6]
+     outgoing=[Dict{Int,Set{Int}}() for _ in 1:6]
+@@ -659,10 +743,32 @@ function assembly_inputs(orb,source,target,projected)
+             end
+         end
+     end
++    # Tower (hw) caches must be complete before workers start; missing n are
++    # computed in private storages and merged. This must precede the local RME
++    # fill because stretched()/block_operator() read hw and blocks.
++    missing_hw=[n for n in 0:orb.N if !haskey(orb.hw,n)]
++    if !isempty(missing_hw)
++        # blocks(orb,n) is a per-n get!; prewarm serially so workers only read.
++        for n in 0:orb.N
++            blocks(orb,n)
++        end
++        if workers>1 && length(missing_hw)>1
++            _private_parallel_fill!(orb.hw,n->_hw_value(orb,n),missing_hw,workers)
++        else
++            for n in missing_hw
++                orb.hw[n]=_hw_value(orb,n)
++            end
++        end
++    end
+     # All potentially used local entries, including exact-zero/nothing entries,
+     # are computed before any worker starts. Workers never call local_rme/get!.
+-    for key in keys
+-        local_rme(orb,key...)
++    keylist=collect(keys)
++    if workers>1 && length(keylist)>1
++        _private_parallel_fill!(orb.rmes,key->_local_rme_value(orb,key...),keylist,workers)
++    else
++        for key in keylist
++            local_rme(orb,key...)
++        end
+     end
+     channels
+ end
+@@ -673,12 +779,15 @@ function assemble_columns(orb,cache,source,target,projected,channels,Li,Lo,cgwei
+     for entry in channels
+         channel=entry.channel; index=entry.index
+         sig=channel.signature; active=sig.active
++        deltas=entry.deltas; jwflavours=entry.jw
+         for ii in columns
+             input=source[ii]
+-            occ=_destination_occupation(input.occupation,sig)
++            occ=input.occupation .+ deltas
+             any(n->n<0 || n>orb.N,occ) && continue
+-            jw=jw_sign(input,sig)
+-            for oo in get(index,(occ,signature(input,active)),Int[])
++            jw=_jw_sign(input,jwflavours)
++            hits=get(index,(occ,signature(input,active)),_NO_HITS)
++            hits===nothing && continue
++            for oo in hits
+                 out=target[oo]; total=0.0+0.0im
+                 for ((leaf,nodes),coefficient) in zip(channel.profiles,channel.coefficients)
+                     a=angular(cache,out,input,leaf,nodes,active,Li,Lo)
+@@ -707,19 +816,20 @@ function assemble_columns(orb,cache,source,target,projected,channels,Li,Lo,cgwei
+             push!(rows,j);push!(cols,ii-firstcolumn+1);push!(vals,d)
+         end
+     end
+-    A=sparse(rows,cols,vals,length(target),length(columns));droptol!(A,1e-13);A
++    # Raw triplets; the caller concatenates blocks and builds one sparse matrix.
++    rows,cols,vals
+ end
+ 
+ function assemble_parallel(orb,cache,source,target,projected,Li,Lo,Mi,Mo;num_th=Threads.nthreads())
+     rank=projected.rank
+     cgweight=cg(2Li,2Mi,rank,2(Mo-Mi),2Lo,2Mo)
+     (abs(cgweight)<1e-15 || isempty(source)) && return spzeros(ComplexF64,length(target),length(source))
+-    channels=assembly_inputs(orb,source,target,projected)
++    channels=assembly_inputs(orb,source,target,projected;num_th)
+     diagonal=rank==0 && Li==Lo && Mi==Mo ? Dict(s=>i for (i,s) in enumerate(target)) : nothing
+     workers=min(num_th,Threads.nthreads(),length(source))
+     blocks=min(length(source),4workers)
+     bounds=[fld(i*length(source),blocks)+1 for i in 0:blocks]
+-    output=Vector{SparseMatrixCSC{ComplexF64,Int}}(undef,blocks)
++    triplets=Vector{Tuple{Vector{Int},Vector{Int},Vector{ComplexF64}}}(undef,blocks)
+     caches=[AssemblyNodeCache(cache,Dict{NTuple{9,Int},Float64}()) for _ in 1:workers]
+     # Tasks own disjoint column blocks and caches even if a task migrates between
+     # Julia threads. No atomics, shared output accumulation, or full Orbit copies.
+@@ -727,7 +837,7 @@ function assemble_parallel(orb,cache,source,target,projected,Li,Lo,Mi,Mo;num_th=
+         Threads.@spawn begin
+             for block in worker:workers:blocks
+                 columns=bounds[block]:bounds[block+1]-1
+-                output[block]=assemble_columns(orb,caches[worker],source,target,projected,
++                triplets[block]=assemble_columns(orb,caches[worker],source,target,projected,
+                     channels,Li,Lo,cgweight,columns,diagonal)
+             end
+         end
+@@ -736,7 +846,17 @@ function assemble_parallel(orb,cache,source,target,projected,Li,Lo,Mi,Mo;num_th=
+     for localcache in caches
+         merge!(cache,localcache.added)
+     end
+-    hcat(output...)
++    # Disjoint column blocks: offset each block's local column indices back to
++    # global ones, concatenate triplets and build one sparse matrix instead of
++    # per-block sparse() plus hcat.
++    rows=Int[];cols=Int[];vals=ComplexF64[]
++    for b in eachindex(triplets)
++        blockrows,blockcols,blockvals=triplets[b]
++        append!(rows,blockrows)
++        append!(cols,blockcols .+ (bounds[b]-1))
++        append!(vals,blockvals)
++    end
++    A=sparse(rows,cols,vals,length(target),length(source));droptol!(A,1e-13);A
+ end
+ end # NativeO5
+ 
+@@ -813,17 +933,49 @@ function transition(source::ExactLSpace,target::ExactLSpace;channel=:field,l=1,m
+     exact_operator(source,target,t,l;key=(:insertion,channel,l,component),parallel,num_th)
+ end
+ 
++# Observable of the k-th Lambda_z generator candidate (k=1,2,3), built on
++# demand so streaming callers never hold all three at once.
++function _generator_observable(source::ExactLSpace,k::Integer;terms=source.context.terms)
++    if k==1
++        terms.density_obs'*terms.density_obs
++    elseif k==2
++        lap=[Laplacian(v;norm_r2=Float64(source.N)) for v in terms.vector_obs]
++        (terms.vector_obs'*lap+lap'*terms.vector_obs)/2
++    elseif k==3
++        terms.field_obs
++    else
++        throw(ArgumentError("generator candidate index must be 1, 2 or 3"))
++    end
++end
++
++"""Assemble one Lambda_z generator candidate (k=1,2,3). Returns the same
++matrix, with the same context cache entry, as the k-th element of
++`generator_candidates`, but constructs only that candidate."""
++function generator_candidate(source::ExactLSpace,target::ExactLSpace,k::Integer;
++                             terms=source.context.terms,num_th=Threads.nthreads(),parallel=num_th>1)
++    target.M==source.M || throw(ArgumentError("Lambda_z preserves M"))
++    o=_generator_observable(source,k;terms)
++    exact_operator(source,target,SimplifyTerms(GetComponent(o,1,0)),1;
++                   key=(:generator,k),parallel,num_th)
++end
++
++"""Lazy stream of the three generator candidates: constructs candidate k only
++when the iterator advances, so callers can assemble, use and release one
++candidate at a time."""
++function generator_candidate_stream(source::ExactLSpace,target::ExactLSpace;
++                                    terms=source.context.terms,num_th=Threads.nthreads(),parallel=num_th>1)
++    target.M==source.M || throw(ArgumentError("Lambda_z preserves M"))
++    (generator_candidate(source,target,k;terms,num_th,parallel) for k in 1:3)
++end
++
+ function generator_candidates(source::ExactLSpace,target::ExactLSpace;
+                               terms=source.context.terms,num_th=Threads.nthreads(),parallel=num_th>1)
+     target.M==source.M || throw(ArgumentError("Lambda_z preserves M"))
+-    lap=[Laplacian(v;norm_r2=Float64(source.N)) for v in terms.vector_obs]
+-    obs=(terms.density_obs'*terms.density_obs,
+-         (terms.vector_obs'*lap+lap'*terms.vector_obs)/2,terms.field_obs)
+-    [exact_operator(source,target,SimplifyTerms(GetComponent(o,1,0)),1;
+-                    key=(:generator,k),parallel,num_th) for (k,o) in enumerate(obs)]
++    [generator_candidate(source,target,k;terms,num_th,parallel) for k in 1:3]
+ end
+ 
+-export ExactLContext,ExactLSpace,build_exact_l_space,prepare_exact_l,exact_operator
++export ExactLContext,ExactLSpace,build_exact_l_space,prepare_exact_l,exact_operator,
++       generator_candidate,generator_candidate_stream
+ 
+ # Explicit magnetic expansion is an oracle/interoperability tool only. Native H
+ # and tensor assembly above never constructs it and never constructs an M basis.

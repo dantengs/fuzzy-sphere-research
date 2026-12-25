@@ -1,0 +1,56 @@
+# dqcp_dmrg v0.1.0：block2 自旋适配 DMRG（U(1)_N × SU(2) × U(1)_Lz）
+
+四味 SO(5) DQCP fuzzy-sphere 模型的新版 DMRG。和 v0.0.1（ITensor，4 个 U(1)，每个费米子模一个站点）完全独立：纯 Python 实现，核心是 block2 0.5.4。模型约定逐项照抄 FuzzifiED 1.3.0（与 v0.0.1、Tcc 相同）。
+
+## 设计
+
+| 项目 | 做法 |
+| --- | --- |
+| 站点 | 空间轨道 p=2(m−1)+段，段 A=(1,3)、B=(2,4)，共 2N 个站点，每站点为 d=4 的 SU(2) 局域空间 |
+| 自旋 | ↑={1,2}，↓={3,4}，即 SU(2)_A×SU(2)_B 的对角子群 |
+| 守恒量 | 粒子数、总自旋 S（非 Abelian）、2Lz |
+| 哈密顿量 | `fsdmrg/model.py` 构造自旋轨道算符，`spinfree.py` 抽出自旋无关积分 h、g，并做往返门槛（≤1e-12，同时证明 SU(2) 不变） |
+| MPO | block2 FastBipartite，二体项按 block2 量子化学约定 `((C+(C+D)0)1+D)0` 输入 |
+| Lz | block2 自带的 SAnySU2LZ 模式对本模型给出错误能量（即使 orb_sym 全为 0，一体随机测试也错）；改用通用自定义哈密顿量，加入可加的 "U1" 群，并覆写两个量子数钩子（`block2_ham.py`） |
+| 扇区补种 | Lz 扇区很多，小 χ 阶段截掉的扇区无法被噪声恢复（N=6 真空卡在比 ED 高 1.4e-4 处）。每次增大 χ 前，把 ε·随机 MPS 拟合叠加进去（`reinject_eps`，默认 1e-3） |
+
+## 目标态（`fsdmrg/targets.py`）
+
+| 目标 | 2S | 2Lz | 辅助项 |
+| --- | --- | --- | --- |
+| vacuum | 0 | 0 | 无 |
+| V | 2 | 0 | 无（最低 S=1 态） |
+| T14 | 4 | 0 | 无（最低 S=2 态） |
+| S | 0 | 0 | λ_L L² + λ_C C2，并对真空做投影 |
+| current | 2 | 2 | μ S_B²（排除 ∂V） |
+| stress | 0 | 4 | λ_C C2（排除 ∂²V） |
+
+## 已完成的验证（云端 2 核）
+
+- 往返门槛：N=3–6 的 H、L²、C2、S_B² 误差 ≤3.3e-16。
+- 独立 Fock ED：N=6 的 vacuum、V、T14 与 Tcc ED 相差 ≤2.3e-14；C2 取整数 0、2、5。
+- block2 N=4：六个目标与 ED 相差 ≤1e-10。
+- block2 N=6：最终 M=800 个 SU(2) 多重态。六个目标全部算完约 2 分钟。
+  - 能量误差：S 为 4.8e-7，vacuum 为 3.2e-8，其余 ≤5e-12。
+  - 双标定维数对 Tcc ED 的最大误差为 2.5e-7（要求是 1e-4）。
+  - 对照 v0.0.1：要 χ=2048 个 U(1) 态、数小时才达到同等精度。
+- N=8 真空：M=1500 时误差 2.5e-4，约 4 分钟。对照 v0.0.1：χ=3072 时误差 1.6e-3，约 2 小时。
+
+## 使用
+
+```bash
+pip install block2==0.5.4 numpy scipy          # 集群离线安装见 scripts/setup_env.sh
+python tests/test_small.py                       # 门槛 + ED + block2 N=4
+python -m fsdmrg.run configs/test_N6.toml vacuum # 每个进程算一个目标；S 需要先算 vacuum
+python -m fsdmrg.summarize OUT_DIR references/N6.toml
+sbatch scripts/run_target.sbatch configs/N16_epyc9755.toml vacuum
+```
+
+结果写在 `OUT/<目标>/results.json`，每个阶段完成后原子重写。积分和门槛报告在 `OUT/integrals.npz` 与 `integrals_report.json`。
+续算：保留 scratch 目录，重新运行同一命令即可，已完成的 χ 阶段会跳过。
+
+## 限制
+
+- 截断误差外推（`extrapolation`）只作诊断。各阶段若没有在各自的 χ 下收敛，外推不可靠，N=6 中 S 的外推偏差达到 6e-4。
+- 只利用了对角 SU(2)。同时守恒 SU(2)_A×SU(2)_B 还需要自定义群，留待下一步。
+- 没有测 H 方差；态的身份由 C2、L²、S_B² 期望值和投影重叠来检查。

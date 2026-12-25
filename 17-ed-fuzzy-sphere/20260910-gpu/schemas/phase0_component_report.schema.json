@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 0 component report",
+  "type": "object",
+  "required": ["schema_version", "status", "gate", "started_utc", "command", "environment", "metrics", "failures"],
+  "properties": {
+    "schema_version": {"const": "phase0-component-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "gate": {"enum": ["0A", "0B", "0C"]},
+    "started_utc": {"type": "string"},
+    "command": {"type": "string"},
+    "environment": {"type": "object"},
+    "metrics": {"type": "object"},
+    "failures": {"type": "array"}
+  }
+}

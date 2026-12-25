@@ -1,0 +1,19 @@
+{
+ "n6": {
+  "N": 6,
+  "g": 0.862,
+  "reference": "calibration_n6/raw/hi/pilot/stress.json"
+ },
+ "lo": {
+  "N": 10,
+  "g": 0.9431,
+  "reference": "calibration_n10/dmrg/lo/stress.json"
+ },
+ "confirm": {
+  "N": 10,
+  "g": 0.9435890550052864,
+  "reference": "calibration_n10/dmrg/confirm/stress.json",
+  "proposal_sha256": "3e73e443cac8b71c8a815461fee831f4d12039405b3d78a12f6fbeb84c8e5c19",
+  "schedule_sha256": "ba2b12578d352b2f5efccb60dde1e12de5c755faee020b2e46811703e202678b"
+ }
+}

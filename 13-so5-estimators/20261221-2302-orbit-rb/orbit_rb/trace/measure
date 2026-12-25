@@ -1,0 +1,3 @@
+#!/bin/bash
+set -euo pipefail
+exec /usr/bin/time -a -f "%M" -o "$ORBIT_RSS" orbit_rb/job-43310/orbit "$@"

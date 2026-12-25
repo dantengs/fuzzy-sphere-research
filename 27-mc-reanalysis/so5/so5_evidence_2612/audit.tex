@@ -1,0 +1,67 @@
+\pg{16}{独立审查}{什么已经复现，什么仍无法核实}
+\sub{从图元到统计量}
+本报告在保存的图示表上重算全部差分及加权回归，逐点复核 96 个差分和 16 个黑方块，再将两类预测送回相同估计器。另用矩阵指数解二次微分方程，独立核算 90 个已保存的连续流解。若 $z=x-v$、$z'=a+bz+cz^2$，可用下式避免重复求解器的同一实现错误，
+\[
+ \begin{pmatrix}u(t)\\w(t)\end{pmatrix}=
+ \exp\left[t\begin{pmatrix} b/2 & a\\-c&-b/2\end{pmatrix}\right]
+ \begin{pmatrix}z(0)\\1\end{pmatrix},
+ \qquad z(t)=u(t)/w(t),\qquad t=\ln(L/L_{\max}).
+\]
+分母为零时会有极点。只在离散观测点取值正确还不足以保证整段轨迹可行。此前的独立审查还检验了连续区间、边界与高精度解。新版重点复核的 12 个高角解和 798 套条件模拟，其拟合与留出评分复算最大差异均在 $10^{-11}$ 量级以内。
+
+\sub{保留失败与修复记录}
+第一轮差分法的 27 个扰动组共用 256 套扰动。6,912 次拟合中，6,351 次没有有效内根、480 次有正斜率内根、81 次有负斜率内根。这些计数反映参数对扰动的敏感性，不能除以总数来估计理论为真的概率。
+
+连续流搜索曾因起点处的浮点相消误判边界。用精确初值恒等式修复后重做 900 次搜索，纠正 29 个终态。767 次可行，288 个分支中 250 个找到可行解，保留解中 5 个未正常收敛。独立 70 位精度验域一致，36 个一般流最佳 $\chi^2$ 的变化均小于 $6\times10^{-11}$。未收敛或未找到解的分支不能作为排除证据。条件模拟采用后来增加起点的版本，早期 $T=2.4468$ 的结果另存，未合并统计。
+
+\sub{原始数据和生产代码的边界}
+arXiv 源包提供排版文件与矢量图。公开检索范围内未取得目标论文的蒙特卡洛分箱、联合协方差及一套可验证的专用生产程序。通用 ALF 框架含 HMC 更新模块。现有检索不足以证明专用代码一定不存在，也无法从图中估出所有系统误差。
+
+\panel{\strong{小系统原型检验}\quad 独立实现此前通过 29 项测试，含 $N=1,2$ 的小空间校验。球面小系统力与数值差分最大绝差约 $7.5\times10^{-11}$。$N=1$ 单指数实现将时间步从 0.2 减到 0.025，测得能量收敛阶约 0.915、0.946、0.970。该测试只约束原型自己的离散方案，不能据此推断原作者的系统误差。没有复跑 $N=7$ 至 193 的大规模生产模拟。}
+
+\pg{17}{结论与检验设计}{怎样把两个假说真正区分开}
+\sub{当前可以引用的结论}
+\panel{Stocker 等的 SO(5) 数据支持可达尺寸上的慢流，多个比值均未显示持续的非平凡交点。以图 2(a) 重建原文估计量后，我们发现，固定共形自举给出的 $\Delta_\phi=0.614$、$\Delta_s=2.258$ 并允许有限尺寸修正，可以在高角区同时重现观测下降和全部负的拟合流速。一个实轴无零点的模型也能达到相近精度。从 $N=25$ 起算时，两族的全角简化模型都失配，最大尺寸的高角预测更有利于慢流。现有比较不足以唯一确定无限尺寸流的零点结构，亦未独立确证这一多临界候选。}
+
+\sub{最有判别力的下一批数据}
+\strong{一 \quad 优先取得可联合重抽样的量。} 需要各尺寸、各裸角的分箱关联函数 $C_A(\gamma)$、结构因子 $S_\ell$、自相关时间、热化与生产长度，以及重加权或共享样本的对应关系。在同一分箱上计算所有比值，传播联合协方差。当前图示半宽只能给出条件诊断。
+
+\strong{二 \quad 加密候选附近的角度，并扩大长度杠杆。} 以第 13 至 16 角为起点，保留两侧对照。先在相同 $\theta$ 下增加尺寸，再研究逐尺寸调耦路径。轨道数翻倍只使长度增加 $\sqrt2$，从 193 出发若要长度翻倍约需 772 轨道。这是尺度换算，不能预先断言该尺寸已经足够。
+
+\strong{三 \quad 分离温度与虚时间步长。} 对同一组 $(N,\theta)$ 改变 $\beta_T/L$ 和 $\Delta\tau$。分别检验 $Q$、结构因子比值及其尺寸差分的漂移，确定系统误差是否小于候选流速和修正项之差。若能直接测量最低单态的时间关联或能隙比，可独立约束 $y$。
+
+\strong{四 \quad 在新数据出现前固定预测。} 两族使用相同的角窗、物理域和修正阶数，限定修正振幅随裸角光滑变化。在实根族中联合拟合多个角比时共享相关指数和临界裸角，各观测量保留独立振幅。对真正未参与选择的新尺寸比较预测分布，包含训练参数不确定度，完整报告出域、贴界及预测失败。
+
+\sub{什么结果会改变判断}
+若扣除受控修正后，两侧流向在多个新尺寸和观测量上稳定异号，零点与正斜率稳定且单态测量吻合，实多临界解释会增强。若同时覆盖两侧的合理实根族在联合误差下系统失配，而严格负流能稳定预测新数据，则可在这条微观路径上反对该候选。要进一步确认复根机制，还需跨群指标检验碰撞关系，并与其他无实根慢流区别。
+\vfill
+\cpt{一个可达区间内的模型检验不能覆盖所有 SO(5) 理论。反驳过强结论最有力的方式是展示可复算的反例，并把它没有覆盖的观测量一并列出。}
+
+\clearpage\renewcommand{\arraystretch}{1.08}\fontsize{10.3pt}{15.2pt}\selectfont\setlength{\parskip}{3pt}\pg{18}{资料与复算}{原文定位与可复核材料}
+\label{lastpage}
+\sub{论文及实现}
+\strong{[1]} Lidia Stocker, Emilie Huffman, Johannes S. Hofmann. \emph{Deconfined quantum critical points on the fuzzy sphere: absence of symmetric fixed points in the SO(5) nonlinear sigma model with Wess-Zumino-Witten term}. \href{https://arxiv.org/abs/2612.27410v1}{arXiv:2612.27410v1}。
+\par\cpt{\href{https://arxiv.org/pdf/2612.27410v1\#page=3}{第 3–5 页，图 2–3 和讨论}\quad
+\href{https://arxiv.org/pdf/2612.27410v1\#page=8}{第 8–9 页，图 4–5 及式（7）至（17）}\quad
+\href{https://arxiv.org/pdf/2612.27410v1\#page=10}{补充材料 A–B 与图 S1–S2}\quad
+\href{https://arxiv.org/src/2612.27410v1}{排版及图源}}
+
+\strong{[2]} Zhijin Li, Tinghong Shen. \emph{Decoding SO(5) Deconfined Multicriticality: Conformal Bootstrap and Fuzzy-Sphere Spectroscopy}. \href{https://arxiv.org/abs/2611.20214v1}{arXiv:2611.20214v1}。
+\par\cpt{\li{S2.T1}{表 1，三种方法的比较}\quad \li{S4.SS1}{第 IV.1 节，能标}\quad \li{S4.T6}{表 6，最低单态}\quad \li{A2.SS1}{附录 B.1，半径与耦合约定}}
+
+\strong{[3]} Emilie Huffman, Zheng Zhou, Yin-Chen He, Johannes S. Hofmann. \emph{Generalizing Deconfined Criticality to 3D $N$-Flavor SU(2) Quantum Chromodynamics on the Fuzzy Sphere}. \href{https://arxiv.org/html/2602.11255v1\#S2.SS4}{arXiv:2602.11255v1，第 II.4 节}。
+
+\strong{[4]} \href{https://github.com/ALF-QMC/ALF}{ALF-QMC / ALF 通用代码库}。检索说明、固定的提交号与专用模块缺口见复算包。原型以独立实现存放，不代表作者代码。
+
+\sub{如何从材料查到每一个主结果}
+\begin{tbl}{p{.25\linewidth}p{.69\linewidth}}
+报告位置 & 复算包中的相对路径或记录\\\midrule
+第 4–5 节 & \txt{reproduction/input.csv} 为 128 个图示点。\txt{eq5.csv}、\txt{eq6.csv} 将重算的流速与图元逐点对照。\\
+第 7–8 节 & \txt{flow_source_v2.zip} 中有三路取数、方案、差分和连续流搜索、修复及独立复核。\\
+第 9–13 节 & \txt{fixed_v3.zip} 含搜索、差分与局部构造。\txt{projection.csv} 列出回代与留出误差。\txt{calibration.csv} 含 798 行模拟分差。\\
+第 14 节 & \txt{table6/table6.csv}、\txt{table6/fit_table6.py} 和 \txt{table6/fits.csv} 给出原表、求解方法和全部 15 个结果。\\
+第 16 节 & \txt{reproduction/validation.json} 与 \txt{independent_impl_v0.1.zip} 包含原型测试记录和程序。\\
+\end{tbl}
+\cpt{上述未注明目录的材料均在 \txt{reproduction/}。早期拟合见 \txt{reanalysis_2612_27410.zip} 中。压缩包的内容索引、输入校验及复算顺序详见 \txt{README.md}。}
+
+\panel{\txt{python -B verify.py}\quad 重算图 2、已保存解和条件模拟尾频率。\par\txt{python -B diagnostics.py}\quad 重算第 10 节的反例及第 12 节的逐角预测分差。}

@@ -1,0 +1,99 @@
+{
+  "schema": "so3-ising-plan/1",
+  "modules": {
+    "sample": [
+      "experiments/so3_deep/ising/trial.py",
+      "so3_deep/paired/measure.py",
+      "so3_deep/capped/spectrum.py"
+    ],
+    "reference": [
+      "experiments/so3_deep/ising/reference.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/ising/ischeck.py"
+    ]
+  },
+  "stages": {
+    "ic1": {
+      "jobs": {
+        "ics1": {
+          "entry": "trial",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [
+              4,
+              5,
+              6
+            ],
+            "kind": "sample"
+          }
+        },
+        "icr1": {
+          "entry": "reference",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [
+              4,
+              5,
+              6
+            ],
+            "kind": "reference"
+          }
+        }
+      }
+    },
+    "ic_check1": {
+      "source": "ic1",
+      "jobs": {
+        "icverify": {
+          "entry": "ischeck",
+          "minutes": 20,
+          "mem_gib": 4,
+          "inputs": [
+            "ics1",
+            "icr1"
+          ],
+          "cases": {
+            "sizes": [
+              4,
+              5,
+              6
+            ],
+            "inputs": {
+              "ics1": {
+                "sizes": [
+                  4,
+                  5,
+                  6
+                ],
+                "kind": "sample"
+              },
+              "icr1": {
+                "sizes": [
+                  4,
+                  5,
+                  6
+                ],
+                "kind": "reference"
+              }
+            },
+            "checks": [
+              "H",
+              "Z2",
+              "L2",
+              "seeds",
+              "krylov",
+              "draws",
+              "blocks",
+              "deletions",
+              "covariance",
+              "variational"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

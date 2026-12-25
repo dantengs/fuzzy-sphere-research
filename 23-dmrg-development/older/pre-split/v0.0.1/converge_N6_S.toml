@@ -1,0 +1,27 @@
+N = 6
+g = 0.9
+out = "C:/projects/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/results/N6_converge_S"
+warm_start_dir = ""
+initial_state = "orbital_singlet"
+targets = ["vacuum", "S"]
+bond_dimensions = [512, 768, 1024, 1536, 2048]
+sweeps_per_dimension = 20
+sweep_energy_tolerance = 1e-10
+minimum_sweeps = 6
+lambda_L = 5.0
+lambda_C = 5.0
+projector_weight = 100.0
+seed = 6001
+cutoff = 1e-12
+ed_oracle = false
+blas_threads = 1
+resume = true
+requested_dimension_tolerance = 1e-4
+measure_h_variance = false
+
+grow_start_dir = "C:/projects/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/results/N4_memory"
+
+[sweeps_by_chi]
+"512" = 6
+"768" = 6
+"1024" = 6

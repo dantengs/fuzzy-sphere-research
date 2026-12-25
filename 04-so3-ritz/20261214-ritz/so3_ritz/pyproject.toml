@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "so3-ritz"
+version = "1.0.0"
+description = "Symmetry-projected contact Hamiltonian moments on the fuzzy sphere"
+requires-python = ">=3.9"
+dependencies = []
+readme = "README.md"
+
+[project.scripts]
+so3-ritz = "so3_ritz.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

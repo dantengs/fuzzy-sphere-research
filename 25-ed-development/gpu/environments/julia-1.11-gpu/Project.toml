@@ -1,0 +1,21 @@
+name = "FuzzySphereSingleGPUJulia111"
+uuid = "f5ae20a8-2f46-48ce-a2c2-2d3a97a8d111"
+version = "0.1.0"
+
+[deps]
+CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+FuzzifiED = "b45b6d2d-92f2-400f-a7df-d2d897927e5f"
+KrylovKit = "0b1a1467-8014-51b9-945f-bf0ae24f4b77"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+
+[compat]
+CUDA = "=5.11.3"
+FuzzifiED = "=1.3.0"
+KrylovKit = "=0.10.4"
+julia = "=1.11.7"
+
+[extras]
+CUDA_Runtime_jll = "76a88914-d11a-5bdc-97e0-2f5a05c973a2"

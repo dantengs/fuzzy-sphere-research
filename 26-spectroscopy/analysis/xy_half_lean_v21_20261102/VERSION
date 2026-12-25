@@ -1,0 +1,7 @@
+stageB-v2.1-lean v2.1.0  (2026-11-02; v2.0.0 + partial-window checkpoints, solver unchanged)
+code/xy_half_lean.jl sha256 d3ee0cd045e0d1b1c4187a30c8abdd3f0a099e1267b2c9c4aae752ab73dd8168 (LEAN_VERSION="stageB-v2.1-lean")
+base: /nfs/work/researcher/Tcc_XY_Lean_20261028 v2.0.0 (xy_half_lean.jl e1ed38a0...)
+gate: R2 jobs/regress_N8_v21.sbatch -> LEAN21_REGRESS_N8_ALL_PASS in logs/regress_N8_v21-*.out
+Tcc commit 232da369f399e6ec09574dc5f1a67df1e6352a6a
+cluster: /nfs/work/researcher/Tcc_XY_Lean_v21_20261102 (code/jobs/docs read-only; manifest lean.sha256 includes VERSION)
+jobs: R2 regression 6193 (example-node-384-1); N12 L2 insurance 6194 (example-node-384-1, --mem=360G, XY_STOP_AFTER_K=81, afterok:6193)

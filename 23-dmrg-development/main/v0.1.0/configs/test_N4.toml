@@ -1,0 +1,13 @@
+N = 4
+g = 0.9
+out = "/tmp/dmrg-example/fsrun/N4"
+scratch_root = "/tmp/dmrg-example/fsrun/N4_scratch"
+n_threads = 2
+stack_mem_gb = 1
+bond_dims = [100, 200]
+sweeps_per_stage = 8
+lambda_L = 5.0
+lambda_C = 5.0
+mu_SB = 5.0
+proj_weight = 20.0
+iprint = 0

@@ -1,0 +1,19 @@
+2026-12-21T09:57:23,875315341+00:00
+N=5 L=0 X=+1 transfer5basis git tree 7e53e4e1f379d06e0e1aa41c62a49e5f73d2c690. Projection-only C(t) PQMC + GEVP.
+8e037e624b4fcc5734ea59c8818ae6eb5e173ef360b417fb36f4cf20cd0af7fb  locks/v1.sha
+f7d86ea1fa8b917cb4c0ee805be04cecfd24e76a5226f90feecb42a92ea10e2d  locks/m1.sha
+4bdc96d4c8735b1673c77ca1493607a0a4e632414483dc523b206f861590d72e  locks/e1.sha
+68784aa552e0144c7e04018b91191971c336d51b34b9cb36b15cb22326c82ee6  src/v1/mc/plan.json
+8121e7f3ad2815f0550d19c2a875b1ebb1ea147ac4de32fbb7e1463d482cd269  jobs/build1/seal
+070365842e5fcfd32bdc1a9f92493a1ce2fd7cd33babd402ec6957affc90961b  jobs/edcheck1/seal
+c6cd913d5527c3b44dab1eff9dd23ea1281a2a562278963c86f471d5c79d05c1  src/v1/ops/compare.py
+sample1 v1 mc build1
+solve1 v1 reduce build1 sample1
+ed1 v1 ed edcheck1 solve1
+reveal1 v1 compare solve1 ed1
+MC and all statistics sealed before submission of reference. Independent blinded audit before release.
+Only raw status and accounting until then. No physical replay, tuning, block deletion or sample extension.
+One shared 8192-ID cohort. Nested scalar bases of dimensions 2,3,4. No prior outputs as inputs.
+Separate MC and ED source snapshots. Prior results known to coordinator. Clean solver, reference and review contexts. Same account, no OS security boundary.
+Report combined cost for nested bases. wait4 maximum RSS for scientific workers and sum of per-host peaks as an upper bound. Job cgroup.peak includes auxiliary processes and cache, observed at process exit.
+Compare equal-time noiseless spectra and condition numbers separately from empirical runs.

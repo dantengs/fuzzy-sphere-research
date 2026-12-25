@@ -1,0 +1,13 @@
+{
+  "source": [
+    "fixed.csv",
+    "matched.csv",
+    "responses.csv"
+  ],
+  "size_inches": [
+    10.6,
+    7.1
+  ],
+  "dpi": 210,
+  "matplotlib": "3.10.9"
+}

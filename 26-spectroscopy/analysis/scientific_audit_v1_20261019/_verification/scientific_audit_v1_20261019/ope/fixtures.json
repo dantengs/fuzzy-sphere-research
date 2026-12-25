@@ -1,0 +1,207 @@
+{
+  "all_passed": true,
+  "tolerance": "1e-10*max(1,abs(expected))",
+  "fixtures": [
+    {
+      "fixture": "harmonic_rank_0",
+      "passed": true,
+      "detail": {
+        "actual": 1.0,
+        "expected": 1.0
+      }
+    },
+    {
+      "fixture": "harmonic_rank_1",
+      "passed": true,
+      "detail": {
+        "actual": 1.7320508075688748,
+        "expected": 1.7320508075688772
+      }
+    },
+    {
+      "fixture": "harmonic_rank_2",
+      "passed": true,
+      "detail": {
+        "actual": 2.7386127875258204,
+        "expected": 2.7386127875258306
+      }
+    },
+    {
+      "fixture": "harmonic_rank_3",
+      "passed": true,
+      "detail": {
+        "actual": 4.183300132670346,
+        "expected": 4.183300132670378
+      }
+    },
+    {
+      "fixture": "harmonic_rank_4",
+      "passed": true,
+      "detail": {
+        "actual": 6.274950199005501,
+        "expected": 6.274950199005566
+      }
+    },
+    {
+      "fixture": "harmonic_rank_5",
+      "passed": true,
+      "detail": {
+        "actual": 9.307255234493024,
+        "expected": 9.307255234493143
+      }
+    },
+    {
+      "fixture": "harmonic_rank_6",
+      "passed": true,
+      "detail": {
+        "actual": 13.699908758820069,
+        "expected": 13.699908758820257
+      }
+    },
+    {
+      "fixture": "harmonic_rank_7",
+      "passed": true,
+      "detail": {
+        "actual": 20.054612935681124,
+        "expected": 20.054612935681405
+      }
+    },
+    {
+      "fixture": "harmonic_rank_8",
+      "passed": true,
+      "detail": {
+        "actual": 29.234370824424698,
+        "expected": 29.23437082442514
+      }
+    },
+    {
+      "fixture": "vacuum_positive",
+      "passed": true,
+      "detail": {
+        "status": "ok",
+        "connected": 2.0,
+        "lambda_iso": 1.0,
+        "lambda_3j": 2.23606797749979,
+        "signed": false
+      }
+    },
+    {
+      "fixture": "wrong_normfactor_detected",
+      "passed": true,
+      "detail": {
+        "status": "ok",
+        "connected": 2.0,
+        "lambda_iso": 0.5,
+        "lambda_3j": 1.118033988749895,
+        "signed": false
+      }
+    },
+    {
+      "fixture": "missing_normfactor_rejected",
+      "passed": true,
+      "detail": {
+        "status": "normalization_missing_or_zero"
+      }
+    },
+    {
+      "fixture": "zero_normfactor_rejected",
+      "passed": true,
+      "detail": {
+        "status": "normalization_missing_or_zero"
+      }
+    },
+    {
+      "fixture": "forbidden_phi_nonzero_rejected",
+      "passed": true,
+      "detail": {
+        "status": "PH_forbidden_nonzero",
+        "connected": 2.0
+      }
+    },
+    {
+      "fixture": "unresolved_multiplicity_rejected",
+      "passed": true,
+      "detail": {
+        "status": "multiplicity_unresolved"
+      }
+    },
+    {
+      "fixture": "unresolved_PH_rejected",
+      "passed": true,
+      "detail": {
+        "status": "parity_unresolved"
+      }
+    },
+    {
+      "fixture": "S_even_forbidden_exact_zero",
+      "passed": true,
+      "detail": {
+        "status": "ok",
+        "connected": 0.0,
+        "lambda_iso": 0.0,
+        "lambda_3j": 0.0,
+        "signed": false
+      }
+    },
+    {
+      "fixture": "signed_S_vacuum_subtraction",
+      "passed": true,
+      "detail": {
+        "status": "ok",
+        "connected": -2.0,
+        "lambda_iso": 1.0,
+        "lambda_3j": 1.0,
+        "signed": true
+      }
+    },
+    {
+      "fixture": "odd_tensor_without_proof_rejected",
+      "passed": true,
+      "detail": {
+        "status": "tensor_odd_unproved"
+      }
+    },
+    {
+      "fixture": "missing_spin_factor_detected",
+      "passed": true,
+      "detail": {
+        "status": "ok",
+        "connected": 1.0,
+        "lambda_iso": 2.7386127875258204,
+        "lambda_3j": 2.7386127875258204,
+        "signed": false
+      }
+    },
+    {
+      "fixture": "wrong_sqrt_dimension_detected",
+      "passed": true,
+      "detail": {
+        "status": "ok",
+        "connected": 2.0,
+        "lambda_iso": 1.0,
+        "lambda_3j": 2.23606797749979,
+        "signed": false
+      }
+    },
+    {
+      "fixture": "linear_intercept_positive",
+      "passed": true,
+      "detail": {
+        "status": "ok",
+        "value": 1.2500000000000002,
+        "se": 3.4164156478309227e-16,
+        "slope": 0.6999999999999994
+      }
+    },
+    {
+      "fixture": "sparse_fit_rejected",
+      "passed": true,
+      "detail": {}
+    },
+    {
+      "fixture": "relative_tolerance_boundary",
+      "passed": true,
+      "detail": {}
+    }
+  ]
+}

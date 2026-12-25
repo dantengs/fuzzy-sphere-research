@@ -1,0 +1,7 @@
+﻿tag,status,N_old,N_now,maxdist,unmatched_old,unmatched_now
+base,dual,6308,6308,0.0,0,0
+base,primal,12913,12913,0.0,0,0
+33,dual,28809,28809,0.0,0,0
+33,primal,23702,23702,0.0,0,0
+44,dual,35073,35104,0.0,0,31
+44,primal,13941,13974,0.0,0,33

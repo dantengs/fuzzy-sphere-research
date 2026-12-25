@@ -1,0 +1,16 @@
+# v0.2.0 SU(2)_A x SU(2)_B scheme, N=8 at Tcc g*(8); benchmark against v0.1.0 results/N8_gstar (M=4000 SU(2)).
+scheme = "su2xsu2"
+N = 8
+g = 0.8903705662882018
+out = "/work/example/dqcp_dmrg/v0.2.0/results/N8_ab"
+scratch_root = "/tmp/fsdmrg_N8_ab"
+n_threads = 64
+stack_mem_gb = 40
+bond_dims = [500, 1000, 2000, 3000]
+sweeps_per_stage = 12
+stage_tol = 1e-6
+final_tol = 1e-9
+reinject_eps = 1e-3
+lambda_C = 5.0
+proj_weight = 20.0
+iprint = 1

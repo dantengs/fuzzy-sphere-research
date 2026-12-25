@@ -1,0 +1,672 @@
+{
+  "audit": "1de5ff183f6dd73b51b9276a566f54872c60d0542275326a66c3793fe9db9add",
+  "build": "0.88 0.83 0.04 122096",
+  "commit": "95fd755382f6e2d6839e9a7864e3f11c10b5c124",
+  "frozen": "9b7afe2cb142c3e88818c6f2340dcdc44e310bed9a332c0ea9db72cefce36026",
+  "pair": "74e906ae06a41d06fde699afcb7086ed7cb1da1277b567bdbacc6535d37bb7c1",
+  "roles": {
+    "audit4": {
+      "performance": {
+        "audit": {
+          "rss_kb": 38312,
+          "status": 0,
+          "system": 0.048748,
+          "user": 0.9419799999999999,
+          "wall": 1.0294634001329541
+        },
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31744",
+        "manifest": "3e115920e30e288dd986beaeef00de8ad2ebb8127879cb0a13261c5f077e0548",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 2.1187431081198156,
+        "python": "3.9.25",
+        "score": {
+          "rss_kb": 88292,
+          "status": 0,
+          "system": 0.26165499999999997,
+          "user": 0.6025349999999999,
+          "wall": 1.005684478674084
+        }
+      },
+      "receipt": {
+        "child_kb": 88292,
+        "job": "31744",
+        "manifest": "3e115920e30e288dd986beaeef00de8ad2ebb8127879cb0a13261c5f077e0548",
+        "ok": true,
+        "sealed": "2eac69d1aa1adac2cddd57f0fb9500121d8e605e985bc63266d803c6568ada2d",
+        "self_kb": 26624,
+        "wall": 2.1288255779072642
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:45:21",
+        "ExitCode": "0:0",
+        "JobId": "31744",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:02",
+        "StartTime": "2026-12-15T12:45:19",
+        "SubmitTime": "2026-12-15T12:45:00"
+      }
+    },
+    "audit5": {
+      "performance": {
+        "audit": {
+          "rss_kb": 41564,
+          "status": 0,
+          "system": 0.048294,
+          "user": 1.029805,
+          "wall": 1.1114860898815095
+        },
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31745",
+        "manifest": "5f0dd7af19114c2b31a4fe4a64c6defc3a7ae7782b92bcb075b922714f1501c5",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 2.1190403080545366,
+        "python": "3.9.25",
+        "score": {
+          "rss_kb": 89240,
+          "status": 0,
+          "system": 0.24961599999999998,
+          "user": 0.594252,
+          "wall": 0.9181266198866069
+        }
+      },
+      "receipt": {
+        "child_kb": 89240,
+        "job": "31745",
+        "manifest": "5f0dd7af19114c2b31a4fe4a64c6defc3a7ae7782b92bcb075b922714f1501c5",
+        "ok": true,
+        "sealed": "408cd7b8fa9e6686a584edc15ff71de8be1e6d91a61e9d34bbb72ecdc5d43471",
+        "self_kb": 32536,
+        "wall": 2.129765236750245
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:45:21",
+        "ExitCode": "0:0",
+        "JobId": "31745",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:02",
+        "StartTime": "2026-12-15T12:45:19",
+        "SubmitTime": "2026-12-15T12:45:01"
+      }
+    },
+    "audit6": {
+      "performance": {
+        "audit": {
+          "rss_kb": 43768,
+          "status": 0,
+          "system": 0.04933,
+          "user": 1.147843,
+          "wall": 1.2144271358847618
+        },
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31746",
+        "manifest": "6cde7f97f4e089ebde41becd701812de04a09e4758a8fc4bc1f44200a84fba6b",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 2.191701166331768,
+        "python": "3.9.25",
+        "score": {
+          "rss_kb": 91460,
+          "status": 0,
+          "system": 0.23413799999999999,
+          "user": 0.604217,
+          "wall": 0.8660215777345002
+        }
+      },
+      "receipt": {
+        "child_kb": 91460,
+        "job": "31746",
+        "manifest": "6cde7f97f4e089ebde41becd701812de04a09e4758a8fc4bc1f44200a84fba6b",
+        "ok": true,
+        "sealed": "73846d9c0ba43c172c683c317d53377f6dfe3493f3ce83c202b0622a27c60676",
+        "self_kb": 34816,
+        "wall": 2.203063334338367
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:45:21",
+        "ExitCode": "0:0",
+        "JobId": "31746",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:02",
+        "StartTime": "2026-12-15T12:45:19",
+        "SubmitTime": "2026-12-15T12:45:01"
+      }
+    },
+    "audit7": {
+      "performance": {
+        "audit": {
+          "rss_kb": 61444,
+          "status": 0,
+          "system": 0.11820399999999999,
+          "user": 1.394057,
+          "wall": 1.5472265472635627
+        },
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31747",
+        "manifest": "3f0033dd7fd1069920cc8d819a4f797cf84f2e7020f594dda84a10c16568df24",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 2.5880962279625237,
+        "python": "3.9.25",
+        "score": {
+          "rss_kb": 90004,
+          "status": 0,
+          "system": 0.24995499999999998,
+          "user": 0.63476,
+          "wall": 0.9128185887821019
+        }
+      },
+      "receipt": {
+        "child_kb": 90004,
+        "job": "31747",
+        "manifest": "3f0033dd7fd1069920cc8d819a4f797cf84f2e7020f594dda84a10c16568df24",
+        "ok": true,
+        "sealed": "74cde6246b8980b31b7b5fb72827ba2e59390a80744c734b31c0863b6981001f",
+        "self_kb": 45924,
+        "wall": 2.6016790261492133
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:45:22",
+        "ExitCode": "0:0",
+        "JobId": "31747",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:03",
+        "StartTime": "2026-12-15T12:45:19",
+        "SubmitTime": "2026-12-15T12:45:01"
+      }
+    },
+    "audit8": {
+      "performance": {
+        "audit": {
+          "rss_kb": 193216,
+          "status": 0,
+          "system": 0.214296,
+          "user": 3.977639,
+          "wall": 4.23149561136961
+        },
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31748",
+        "manifest": "5c2109b82d0ad547cd2ce6d86d002c07810bf8e70fbb3c1321f7b0e9f531f432",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 5.198968349955976,
+        "python": "3.9.25",
+        "score": {
+          "rss_kb": 92424,
+          "status": 0,
+          "system": 0.24989799999999998,
+          "user": 0.544186,
+          "wall": 0.8138800770975649
+        }
+      },
+      "receipt": {
+        "child_kb": 193216,
+        "job": "31748",
+        "manifest": "5c2109b82d0ad547cd2ce6d86d002c07810bf8e70fbb3c1321f7b0e9f531f432",
+        "ok": true,
+        "sealed": "1a4cd91fe8b5a909a18ed761f5590165e4a3b7eb27bf8cd60700e1a97094c209",
+        "self_kb": 54784,
+        "wall": 5.212896658107638
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:45:24",
+        "ExitCode": "0:0",
+        "JobId": "31748",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:05",
+        "StartTime": "2026-12-15T12:45:19",
+        "SubmitTime": "2026-12-15T12:45:02"
+      }
+    },
+    "mc4": {
+      "performance": {
+        "binary": "8ae037e7ad6a5493b866cf193317a32a7c98dda5242f853fc8d1bc2cd3650f0f",
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31734",
+        "manifest": "b26be166b426706d7f3d0f082a6983c21d083e0a4c0711bba42e56e6638f2cf9",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 2.8815007992088795,
+        "python": "3.9.25",
+        "sample": {
+          "rss_kb": 56488,
+          "status": 0,
+          "system": 0.19172899999999998,
+          "user": 2.5837719999999997,
+          "wall": 2.845286167692393
+        }
+      },
+      "receipt": {
+        "child_kb": 56488,
+        "job": "31734",
+        "manifest": "b26be166b426706d7f3d0f082a6983c21d083e0a4c0711bba42e56e6638f2cf9",
+        "ok": true,
+        "sealed": "73575730801894a023bb1ee4d43f7e2dfb0987646f00376aedf60bb065780cb7",
+        "self_kb": 26624,
+        "wall": 2.948035939130932
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:36:52",
+        "ExitCode": "0:0",
+        "JobId": "31734",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:03",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:31"
+      }
+    },
+    "mc5": {
+      "performance": {
+        "binary": "8ae037e7ad6a5493b866cf193317a32a7c98dda5242f853fc8d1bc2cd3650f0f",
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31736",
+        "manifest": "5b5446a1aa2b4d129f4a75da63d4ade5cb8c33341a82b23b66531efb1845d215",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 4.193940923083574,
+        "python": "3.9.25",
+        "sample": {
+          "rss_kb": 59856,
+          "status": 0,
+          "system": 0.198438,
+          "user": 3.8881319999999997,
+          "wall": 4.156687675975263
+        }
+      },
+      "receipt": {
+        "child_kb": 59856,
+        "job": "31736",
+        "manifest": "5b5446a1aa2b4d129f4a75da63d4ade5cb8c33341a82b23b66531efb1845d215",
+        "ok": true,
+        "sealed": "8ed89452d3eeedf9e7074c566ecbfac1a2434f0aadbda2f447f94b4d2f480ade",
+        "self_kb": 24576,
+        "wall": 4.297430837061256
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:36:53",
+        "ExitCode": "0:0",
+        "JobId": "31736",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:04",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:32"
+      }
+    },
+    "mc6": {
+      "performance": {
+        "binary": "8ae037e7ad6a5493b866cf193317a32a7c98dda5242f853fc8d1bc2cd3650f0f",
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31738",
+        "manifest": "587ba17cb12307e24d598b7915f4a04179a6b332be8b52a8513b9227991e3519",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 43.549228391144425,
+        "python": "3.9.25",
+        "sample": {
+          "rss_kb": 57784,
+          "status": 0,
+          "system": 0.228484,
+          "user": 42.975002,
+          "wall": 43.513444560114294
+        }
+      },
+      "receipt": {
+        "child_kb": 57784,
+        "job": "31738",
+        "manifest": "587ba17cb12307e24d598b7915f4a04179a6b332be8b52a8513b9227991e3519",
+        "ok": true,
+        "sealed": "c34387771cefbd26c585afd0e72d3eed7dd7957f180ee00121e7ba4074df102f",
+        "self_kb": 30720,
+        "wall": 43.69066514680162
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:37:33",
+        "ExitCode": "0:0",
+        "JobId": "31738",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:44",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:32"
+      }
+    },
+    "mc7": {
+      "performance": {
+        "binary": "8ae037e7ad6a5493b866cf193317a32a7c98dda5242f853fc8d1bc2cd3650f0f",
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31740",
+        "manifest": "cbd06cc820f3166f70cb1095e87450fcffea209c33be7f439a8d57f91d39c2eb",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 156.34315375285223,
+        "python": "3.9.25",
+        "sample": {
+          "rss_kb": 64772,
+          "status": 0,
+          "system": 0.23168799999999998,
+          "user": 155.028888,
+          "wall": 156.30507527291775
+        }
+      },
+      "receipt": {
+        "child_kb": 64772,
+        "job": "31740",
+        "manifest": "cbd06cc820f3166f70cb1095e87450fcffea209c33be7f439a8d57f91d39c2eb",
+        "ok": true,
+        "sealed": "abc115c2558b64a540be7f231b5d9560d33e5b360d5e6b6541d46a639fbb4d31",
+        "self_kb": 36456,
+        "wall": 156.56988542480394
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:39:26",
+        "ExitCode": "0:0",
+        "JobId": "31740",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:02:37",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:33"
+      }
+    },
+    "mc8": {
+      "performance": {
+        "binary": "8ae037e7ad6a5493b866cf193317a32a7c98dda5242f853fc8d1bc2cd3650f0f",
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31742",
+        "manifest": "a78f15947b1647dfe6923d4e1e7c452c8a0bdf5f4dc3d983c68c11edc2a120c2",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 470.8712535277009,
+        "python": "3.9.25",
+        "sample": {
+          "rss_kb": 67388,
+          "status": 0,
+          "system": 0.246336,
+          "user": 467.802578,
+          "wall": 470.8385336538777
+        }
+      },
+      "receipt": {
+        "child_kb": 67388,
+        "job": "31742",
+        "manifest": "a78f15947b1647dfe6923d4e1e7c452c8a0bdf5f4dc3d983c68c11edc2a120c2",
+        "ok": true,
+        "sealed": "d204dad2d83b3c32b2ca79f50f2e09114672e57711cbcb4feee3dd4dca678e63",
+        "self_kb": 45004,
+        "wall": 471.187090348918
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:44:40",
+        "ExitCode": "0:0",
+        "JobId": "31742",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:07:51",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:33"
+      }
+    },
+    "ref4": {
+      "performance": {
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31735",
+        "manifest": "27431da74debfa31271f964bb6d08ba268bcc165fe1ed245976a24f82af283e5",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 0.536322686355561,
+        "python": "3.9.25",
+        "reference": {
+          "rss_kb": 52384,
+          "status": 0,
+          "system": 0.16117299999999998,
+          "user": 0.29547999999999996,
+          "wall": 0.5046802400611341
+        }
+      },
+      "receipt": {
+        "child_kb": 52384,
+        "job": "31735",
+        "manifest": "27431da74debfa31271f964bb6d08ba268bcc165fe1ed245976a24f82af283e5",
+        "ok": true,
+        "sealed": "943d486561d4baff1e162b795574d4939670020865cdfd08abc960ef497bf654",
+        "self_kb": 20480,
+        "wall": 0.5667496542446315
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:36:50",
+        "ExitCode": "0:0",
+        "JobId": "31735",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:01",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:31"
+      }
+    },
+    "ref5": {
+      "performance": {
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31737",
+        "manifest": "e683c6d3c5e855eaa89a08fac82bcec4b80b3cb0b52ae5877cc8dcab2352e6a5",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 0.5499366698786616,
+        "python": "3.9.25",
+        "reference": {
+          "rss_kb": 54860,
+          "status": 0,
+          "system": 0.173377,
+          "user": 0.299023,
+          "wall": 0.5170345427468419
+        }
+      },
+      "receipt": {
+        "child_kb": 54860,
+        "job": "31737",
+        "manifest": "e683c6d3c5e855eaa89a08fac82bcec4b80b3cb0b52ae5877cc8dcab2352e6a5",
+        "ok": true,
+        "sealed": "458bce5aed7bf4b7e2df9d19704d768fd8c3855bf8ac84c366002b0b3df871bc",
+        "self_kb": 22528,
+        "wall": 0.5885018957778811
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:36:50",
+        "ExitCode": "0:0",
+        "JobId": "31737",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:01",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:32"
+      }
+    },
+    "ref6": {
+      "performance": {
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31739",
+        "manifest": "87451a08de6cb0ed438ff5d4e2bc27823c444512f09d4bdcbbaa406af3038acb",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 0.5786051279865205,
+        "python": "3.9.25",
+        "reference": {
+          "rss_kb": 57628,
+          "status": 0,
+          "system": 0.188968,
+          "user": 0.31853899999999996,
+          "wall": 0.5492221750319004
+        }
+      },
+      "receipt": {
+        "child_kb": 57628,
+        "job": "31739",
+        "manifest": "87451a08de6cb0ed438ff5d4e2bc27823c444512f09d4bdcbbaa406af3038acb",
+        "ok": true,
+        "sealed": "ea7ffc1672760cee51fda9bd2e1a4e4cc98ccb1f46baefb731ef3c8856cb6162",
+        "self_kb": 24576,
+        "wall": 0.6119494871236384
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:36:50",
+        "ExitCode": "0:0",
+        "JobId": "31739",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:01",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:33"
+      }
+    },
+    "ref7": {
+      "performance": {
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31741",
+        "manifest": "d4c4aeb1c0ac44d95138bd2cf5839d65102f7cbed1035227a2e2d25af4c5c411",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 0.7056652759201825,
+        "python": "3.9.25",
+        "reference": {
+          "rss_kb": 72648,
+          "status": 0,
+          "system": 0.19866599999999998,
+          "user": 0.42227499999999996,
+          "wall": 0.6735634449869394
+        }
+      },
+      "receipt": {
+        "child_kb": 72648,
+        "job": "31741",
+        "manifest": "d4c4aeb1c0ac44d95138bd2cf5839d65102f7cbed1035227a2e2d25af4c5c411",
+        "ok": true,
+        "sealed": "7a9120550ddfe5192f4dcb53e3afb57af403ceefd3ac90fa97df128e730213e2",
+        "self_kb": 24576,
+        "wall": 0.754330581985414
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:36:50",
+        "ExitCode": "0:0",
+        "JobId": "31741",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:01",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:33"
+      }
+    },
+    "ref8": {
+      "performance": {
+        "host": "epyc7j13-256-0.cluster.home.arpa",
+        "job": "31743",
+        "manifest": "074da4bdf2bf612d026f6cb2c8103f31151f9d43d79b6bf997f8c6c5bc9e95b4",
+        "ok": true,
+        "packages": {
+          "cryptography": "36.0.1",
+          "numpy": "2.0.2",
+          "scipy": "1.13.1"
+        },
+        "preseal_wall": 2.7547502941451967,
+        "python": "3.9.25",
+        "reference": {
+          "rss_kb": 221712,
+          "status": 0,
+          "system": 0.29778299999999996,
+          "user": 2.359488,
+          "wall": 2.728680386207998
+        }
+      },
+      "receipt": {
+        "child_kb": 221712,
+        "job": "31743",
+        "manifest": "074da4bdf2bf612d026f6cb2c8103f31151f9d43d79b6bf997f8c6c5bc9e95b4",
+        "ok": true,
+        "sealed": "e2b49b2db0169bce438ac5a024fd6619b099e2b5eed08eb86cb518ae66eaf740",
+        "self_kb": 28672,
+        "wall": 2.850920422002673
+      },
+      "slurm": {
+        "EndTime": "2026-12-15T12:36:52",
+        "ExitCode": "0:0",
+        "JobId": "31743",
+        "JobState": "COMPLETED",
+        "NodeList": "epyc7j13-256-0",
+        "RunTime": "00:00:03",
+        "StartTime": "2026-12-15T12:36:49",
+        "SubmitTime": "2026-12-15T12:36:34"
+      }
+    }
+  },
+  "run": "i5_fullkk_20261215_a",
+  "scores": {
+    "4": "5ad44bd35c1776eb9680b21701d0b122b65736728f74fe9257195a046026df8d",
+    "5": "a2712ba8e29844897234a96b535f11cc1e6dd32b2e2db6eede0c1992544d79c6",
+    "6": "5d50627f484c1d4c9325ada8d1e86d3f0e6bfa715e60252208c0e41a9f0724b6",
+    "7": "bfb9c812a0bdc6190f43c0316b0a795bfe3ebcec0f718a33522e1047e60e1ee8",
+    "8": "8fdafd04814b022868851f4bfd90b698b12aa2dd3a80ff7712e91f71a2f5e002"
+  }
+}

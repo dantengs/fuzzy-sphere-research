@@ -1,0 +1,675 @@
+{
+  "schema": "so3-cap-plan/1",
+  "modules": {
+    "stream": [
+      "experiments/so3_deep/capped/cap_worker.py",
+      "so3_deep/capped/orbit.cpp",
+      "so3_deep/capped/spectrum.py"
+    ],
+    "explicit": [
+      "experiments/so3_deep/capped/cap_worker.py",
+      "experiments/so3_deep/capped/explicit.py",
+      "experiments/so3_deep/capped/charges.py",
+      "so3_deep/validation/neutral.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/capped/cap_audit.py",
+      "experiments/so3_deep/capped/reconstruct.py",
+      "so3_deep/capped/spectrum.py"
+    ]
+  },
+  "stages": {
+    "pc1": {
+      "jobs": {
+        "pca3sjt": {
+          "entry": "cap_worker",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "pcb3sjt": {
+          "entry": "cap_worker",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "pce": {
+          "entry": "cap_worker",
+          "minutes": 35,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "pc_check1": {
+      "source": "pc1",
+      "jobs": {
+        "pcverify": {
+          "entry": "cap_audit",
+          "minutes": 18,
+          "mem_gib": 4,
+          "inputs": [
+            "pca3sjt",
+            "pcb3sjt",
+            "pce"
+          ],
+          "cases": {
+            "sizes": [
+              3,
+              4
+            ],
+            "inputs": {
+              "pca3sjt": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pcb3sjt": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pce": {
+                "sizes": [
+                  3,
+                  4
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "explicit"
+              }
+            },
+            "checks": [
+              "analytic",
+              "counts",
+              "deflation",
+              "energy",
+              "explicit",
+              "frames",
+              "legs",
+              "metric",
+              "nesting",
+              "norm",
+              "ratio",
+              "residual",
+              "signed",
+              "stencil"
+            ]
+          }
+        }
+      }
+    },
+    "pd1": {
+      "gate": "pc_check1",
+      "jobs": {
+        "pda5sjt": {
+          "entry": "cap_worker",
+          "minutes": 18,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "pdb5sjt": {
+          "entry": "cap_worker",
+          "minutes": 18,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "pde": {
+          "entry": "cap_worker",
+          "minutes": 35,
+          "mem_gib": 8,
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "explicit"
+          }
+        }
+      }
+    },
+    "pd_check1": {
+      "gate": "pc_check1",
+      "source": "pd1",
+      "jobs": {
+        "pdverify": {
+          "entry": "cap_audit",
+          "minutes": 18,
+          "mem_gib": 4,
+          "inputs": [
+            "pda5sjt",
+            "pdb5sjt",
+            "pde"
+          ],
+          "cases": {
+            "sizes": [
+              5,
+              6
+            ],
+            "inputs": {
+              "pda5sjt": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pdb5sjt": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pde": {
+                "sizes": [
+                  5,
+                  6
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "explicit"
+              }
+            },
+            "checks": [
+              "analytic",
+              "counts",
+              "deflation",
+              "energy",
+              "explicit",
+              "frames",
+              "legs",
+              "metric",
+              "nesting",
+              "norm",
+              "ratio",
+              "residual",
+              "signed",
+              "stencil"
+            ]
+          }
+        }
+      }
+    },
+    "pe1": {
+      "gate": "pd_check1",
+      "jobs": {
+        "pea7sjt": {
+          "entry": "cap_worker",
+          "minutes": 26,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "peb7sjt": {
+          "entry": "cap_worker",
+          "minutes": 26,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        }
+      }
+    },
+    "pe_check1": {
+      "gate": "pd_check1",
+      "source": "pe1",
+      "jobs": {
+        "peverify": {
+          "entry": "cap_audit",
+          "minutes": 18,
+          "mem_gib": 4,
+          "inputs": [
+            "pea7sjt",
+            "peb7sjt"
+          ],
+          "cases": {
+            "sizes": [
+              7,
+              8
+            ],
+            "inputs": {
+              "pea7sjt": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "peb7sjt": {
+                "sizes": [
+                  7,
+                  8
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "checks": [
+              "analytic",
+              "counts",
+              "deflation",
+              "energy",
+              "explicit",
+              "frames",
+              "legs",
+              "metric",
+              "nesting",
+              "norm",
+              "ratio",
+              "residual",
+              "signed",
+              "stencil"
+            ]
+          }
+        }
+      }
+    },
+    "pf1": {
+      "gate": "pe_check1",
+      "jobs": {
+        "pfa9sjt": {
+          "entry": "cap_worker",
+          "minutes": 75,
+          "mem_gib": 10,
+          "cases": {
+            "sizes": [
+              9,
+              10
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "pfb9sjt": {
+          "entry": "cap_worker",
+          "minutes": 75,
+          "mem_gib": 10,
+          "cases": {
+            "sizes": [
+              9,
+              10
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "pfa11sjt": {
+          "entry": "cap_worker",
+          "minutes": 150,
+          "mem_gib": 14,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "pfb11sjt": {
+          "entry": "cap_worker",
+          "minutes": 150,
+          "mem_gib": 14,
+          "cases": {
+            "sizes": [
+              11
+            ],
+            "sectors": [
+              "S",
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "pfa12s": {
+          "entry": "cap_worker",
+          "minutes": 210,
+          "mem_gib": 24,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "S"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "pfb12s": {
+          "entry": "cap_worker",
+          "minutes": 210,
+          "mem_gib": 24,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "S"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        },
+        "pfa12jt": {
+          "entry": "cap_worker",
+          "minutes": 210,
+          "mem_gib": 20,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 0
+          }
+        },
+        "pfb12jt": {
+          "entry": "cap_worker",
+          "minutes": 210,
+          "mem_gib": 20,
+          "cases": {
+            "sizes": [
+              12
+            ],
+            "sectors": [
+              "J",
+              "T"
+            ],
+            "kind": "stream",
+            "leg": 1
+          }
+        }
+      }
+    },
+    "pf_check1": {
+      "gate": "pe_check1",
+      "source": "pf1",
+      "jobs": {
+        "pfverify": {
+          "entry": "cap_audit",
+          "minutes": 18,
+          "mem_gib": 4,
+          "inputs": [
+            "pfa9sjt",
+            "pfb9sjt",
+            "pfa11sjt",
+            "pfb11sjt",
+            "pfa12s",
+            "pfb12s",
+            "pfa12jt",
+            "pfb12jt"
+          ],
+          "cases": {
+            "sizes": [
+              9,
+              10,
+              11,
+              12
+            ],
+            "inputs": {
+              "pfa9sjt": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb9sjt": {
+                "sizes": [
+                  9,
+                  10
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pfa11sjt": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb11sjt": {
+                "sizes": [
+                  11
+                ],
+                "sectors": [
+                  "S",
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pfa12s": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "S"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb12s": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "S"
+                ],
+                "kind": "stream",
+                "leg": 1
+              },
+              "pfa12jt": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 0
+              },
+              "pfb12jt": {
+                "sizes": [
+                  12
+                ],
+                "sectors": [
+                  "J",
+                  "T"
+                ],
+                "kind": "stream",
+                "leg": 1
+              }
+            },
+            "checks": [
+              "analytic",
+              "counts",
+              "deflation",
+              "energy",
+              "explicit",
+              "frames",
+              "legs",
+              "metric",
+              "nesting",
+              "norm",
+              "ratio",
+              "residual",
+              "signed",
+              "stencil"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

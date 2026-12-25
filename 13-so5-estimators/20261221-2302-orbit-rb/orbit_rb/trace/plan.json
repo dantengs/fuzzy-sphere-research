@@ -1,0 +1,17 @@
+{
+  "id": "orbit-rb-trace-0-v1",
+  "source": "score/fresh01/chains/0",
+  "host": "example-node-384-0",
+  "input": "cd1b05c8e668e3029bb986f5b851ff4f34ea273ca0afc006aa3a927b5c14ed66",
+  "state": "46142a8cb8fe4a41b0a9b27b0edeb892a19917e3a7702f5a860f259af13b070f",
+  "manifest": "7b03142a542913dda9f4d950019afa9842c4b7021103ebf2607cf3c13fb521c8",
+  "fixed": "dd3e86f16c31ff9da27186765c1e1b8113ed2902594dc342a0f03d91b6240eae",
+  "engine": "16fd35f71df999960786c3b96859ab2703e08921aa0e2cdcc26b2ea6c18c4697",
+  "scope": "Only N5 g=1 dt=.04 200 slices, chain 0 trace=2. Read all 288 measured paths once in order. No draws, transitions, new samples, other chains, ED, spectra, fits, exclusions or production changes.",
+  "checks": "Replay the sealed orbit binary once in batch and once row-wise on the swapped paths. Check all archived raw V early/late/ordered two, J components/mean, energy and physical diagnostics. Cross-check all three positive branches using independent one-sided stabilized QR, midpoint determinants, normalization, exchange and the conditional first and second moments. Stop on any failure, preserve all attempts.",
+  "strict": 2e-8,
+  "error": "Maximum absolute logarithm difference, scaled absolute error / max(1,abs(reference)) elsewhere. All rows retained even for tiny probabilities or duplicate fields.",
+  "diagnostic": "Use archived ratio-of-sums means for a shared first-order influence transform of every complex connected C_ab and J. Report weight variance and average p(1-p) times squared branch difference separately for real and imaginary parts. Also center each estimator at its own full-chain ratio for empirical marginal population variances, no independent-sample errors, no inference on integrated variance or gap.",
+  "headline": "C22, C24, C42, C44 and J at cut index 5, late minus early = .40. Keep all 12 pairs, every cross entry and all 288 samples.",
+  "cost": "Batch elapsed time per original path (both evaluations) and child peak RSS. Record wall time and process peak RSS for each swapped single-row call including process startup. Record parent RSS independently."
+}

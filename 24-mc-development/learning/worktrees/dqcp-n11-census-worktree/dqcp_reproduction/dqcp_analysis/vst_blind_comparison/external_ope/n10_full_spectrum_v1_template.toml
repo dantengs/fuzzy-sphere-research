@@ -1,0 +1,31 @@
+# Exact v8 state-cache identities. This template also deliberately records a
+# component-completeness blocker instead of turning a second zero-sector level
+# into H by energy matching.
+protocol_id = "dqcp-vst-blind-comparison/v1"
+model_id = "so5_dqcp_sp4_half_filled"
+nm = 10
+source_commit = "0000000000000000000000000000000000000000"
+cache_bundle = "dqcp-full-spectrum-kk/v1"
+endpoint_sector_pair = "n10_pair_01_02+n10_pair_07_08"
+operator_contract_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+projection_contract_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+result_root = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/PENDING_NEW_ROOT/n10"
+tensor_components = ["tensor_g"]
+blocker = "N10 currently has no second independently cache-bound G/H or validated charged F/G tensor leg."
+
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_01_02/cache/P1_Z11_X1_Rym1_states.jls"
+sha256 = "a390b17c6fe79910638d75585a6293248fc6661ce0c381d5bd60a2a29b648638"
+basis_sha256 = "099677f6dcdf2bd128119ad653866c6d9d6db5377c39e7f6a643d72475cb6168"
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_01_02/cache/P1_Z11_X1_Ry1_states.jls"
+sha256 = "47e180b8fc086067eee19714bec5ef33f005babc36d9f1c298debdc1c6fb6770"
+basis_sha256 = "76a1bdf900507b9232473d7f1a3ac35715975010d009d270724de6e295f03132"
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_07_08/cache/P1_Zm1m1_X1_Rym1_states.jls"
+sha256 = "3955867f5de126682ed43c23321bcf76f42c72ef09e9e52be57287e0b4021c77"
+basis_sha256 = "d2a2b45766f16a17edfc774c7a2f061ea3c70bcddc82d257f2a1b77f994609e3"
+[[cache_files]]
+path = "/scratch/researcher/fuzzy_sphere_so5_dqcp_20260830/results/clusterseu_prod_20260905_dqcp_full_spectrum_kk_v8/nm10/shards/n10_pair_07_08/cache/P1_Zm1m1_X1_Ry1_states.jls"
+sha256 = "5c5031a439a94dcbbfb5c5da1e4c1927d36820fae823550fefdd7c56c7a9e53b"
+basis_sha256 = "267065f90506d2bb217fc6661d5223ef1766bfcc81e6c8e04fda9dbd8ba2ee27"

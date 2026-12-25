@@ -1,0 +1,62 @@
+{
+  "route": "C-helmert-psd-2pole-v1",
+  "storage": "ResearchCluster:/nfs/work/researcher/so5_n5_match_20261221/routeC",
+  "partition": "normal",
+  "node": "xeon8474c-512-1",
+  "requested": {"ntasks": 1, "cpus_per_task": 1, "memory": "1G", "hint": "nomultithread"},
+  "failed_launcher": {
+    "job": 43097,
+    "exit_code": 127,
+    "cause": "compute node lacks /usr/bin/time, scientific code did not start",
+    "retained_log": "synthetic-43097/synthetic.stderr",
+    "change": "run-v2.sh uses resource.getrusage on its Python child"
+  },
+  "synthetic": {
+    "job": 43104,
+    "start_utc": "2026-12-21T13:14:10Z",
+    "tests": 5,
+    "exit_code": 0,
+    "wall_s": 1.108,
+    "peak_kib": 66720
+  },
+  "freeze": {
+    "utc": "2026-12-21T13:15:47Z",
+    "manifest": "exact-v2.sha256",
+    "sha256": "ac97d742505ca93b6afe60f477b8fedad294e8a8ac85856d56fd38fc2aa98683"
+  },
+  "exact": {
+    "job": 43107,
+    "start_utc": "2026-12-21T13:15:54Z",
+    "exit_code": 0,
+    "isolate": {"wall_s": 0.087, "peak_kib": 29184},
+    "fitting": {"wall_s": 0.351, "peak_kib": 69096},
+    "fields": ["two.real", "j.real"],
+    "manifest": "exact-43107/sealed.sha256",
+    "sha256": "5d385a3a163327c723990d96fd59d7e9bb99e6ba62e6a744aaab3ef828177156",
+    "integrity_checked": true
+  },
+  "independent_gate": {
+    "job": 43109,
+    "status_by_reviewer": "passed all 24 checks",
+    "release": "release.json",
+    "hash_verified_before_mc": true
+  },
+  "mc_diagnostic": {
+    "job": 43173,
+    "start_utc": "2026-12-21T13:17:19Z",
+    "exit_code": 0,
+    "source": "mc01/combined.npz",
+    "fields": ["two.real", "j.real"],
+    "full_rows": 1,
+    "whole_chain_deletions": 64,
+    "new_chains": 0,
+    "isolate": {"wall_s": 0.088, "peak_kib": 29184},
+    "fitting": {"wall_s": 2.482, "peak_kib": 68800},
+    "source_lock": "mc-v2.sha256",
+    "source_lock_sha256": "b88a00941753810428f312193124da5650636d91c9628b89a41e11d9a8592472",
+    "manifest": "mc-43173/sealed.sha256",
+    "sha256": "a0379f6133dd92157da3493ca0f0fc2a2bdf0bfb5f236ab6ea77128b39980521",
+    "integrity_checked": true,
+    "scope": "sealed for external assessment, no prediction inspected by extraction analyst"
+  }
+}

@@ -1,0 +1,21 @@
+schema_version = "exact-l-result-manifest-v1"
+result = "exact_l_n9_compact_rbm_ec"
+status = "CERTIFIED_DUAL_MODEL"
+runner = "../../exact_l_n9_minimal_ec.jl"
+result_files = ["summary.toml", "snapshots.csv", "query.csv", "ground_query.csv", "independent_reference_check.toml", "provenance_note.toml"]
+adapters = ["../../FourTowerRBMAdapter.jl", "../../FourTowerCompactRBMAdapter.jl", "../../RBMCore.jl"]
+backend_inputs = ["../../../exact_l_backend/FourTowerDQCP.jl", "../../../exact_l_backend/FourTowerCD8.jl", "../../../exact_l_backend/CD8_STATUS.md"]
+independent_reference = "../../../../blind_vst_20260909/preunblind_full_spectrum_n6_n10_v2/level_inventory.csv"
+original_run_summary_unchanged = true
+independent_reference_pass = true
+provenance_checksum_correction_companion = "provenance_note.toml"
+
+[source_sha256]
+runner = "35eac4487d2bbad5eebeb506f215b62c13c791e8aa2a5297f3d2325d9dcbea7b"
+four_tower_rbm_adapter = "ac83e924fd42143b9661172aa2c39db032e05bf4f02953069cad8e5e168686a8"
+four_tower_compact_rbm_adapter = "ae66c2bf73fe3187b0bbb50f2aba4aff04c41c9eb8ca756fcd59bdbd8c194777"
+rbm_core = "723d662d8192f9573cea61987329b788481dd6784b936cb721a77ccc77fecb38"
+four_tower_dqcp = "ea7236c002cd46ef136e128ee9bc27d6ef4ae1e6912b62a4be946b4725ac03b7"
+four_tower_cd8 = "fbf3f31b2d5afedc543d3997d5faa6771fb3a07ad2764030070b708e3a495f54"
+cd8_status = "1a1c47e483dea5370a3852a2bea56c95025a10ff39339d2d9fbbd1ab131da4f5"
+fuzzified_level_inventory = "cc1fa8020e9f0472898e14fb5d232827c5d6f6a1772c65b406b01ca2345e2c8f"

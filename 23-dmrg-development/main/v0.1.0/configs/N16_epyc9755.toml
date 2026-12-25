@@ -1,0 +1,22 @@
+# Template for one EPYC9755 node (256 cores, ~370 GB). NOT submitted.
+# g: Tcc g*(N) is known to N=11 (0.97535); choose N=16 g by extrapolating g*(N) or scan.
+N = 16
+g = 0.9
+out = "/work/example/dqcp_dmrg_v010/results/N16_g0.9"
+scratch_root = "/tmp/fsdmrg_N16"          # node-local disk; environments for all sites live here
+n_threads = 256
+stack_mem_gb = 300
+bond_dims = [1000, 2000, 4000, 6000, 8000, 10000]
+sweeps_per_stage = 10
+stage_tol = 1e-6
+final_tol = 1e-8
+davidson_thrd = 1e-8
+final_davidson_thrd = 1e-10
+first_noises = [1e-5, 1e-5, 1e-6, 1e-6, 0.0]
+later_noises = [1e-7, 0.0]
+reinject_eps = 1e-3
+lambda_L = 5.0
+lambda_C = 5.0
+mu_SB = 5.0
+proj_weight = 20.0
+iprint = 1

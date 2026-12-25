@@ -1,0 +1,28 @@
+{
+  "stage": "so5_mirror_8g1_E",
+  "registered_utc": "2026-12-21T13:52:02Z",
+  "prior": {
+    "N5_independent_pass": "ba6210280012b12fc4958eb1423e094fa2a074cbab37dcae18243d53e727bf92",
+    "N5_same_field_replay": "48e1db659afcac9ac6c1444da7e87f0aa0121b332fdbc86c22f0c7f719dea889",
+    "N5_review": "Independent review permits only the first noiseless N=8 stage. Keep all N=5 failures, heavy-tail and temporal-drift qualifications."
+  },
+  "inherit": "Use p03/plan.json ed, mc, chains, blocks, trace2_chains, exact_gate, mc_gate. Override only mc.n, mc.root_seed, mc.task_id and the estimator as specified below.",
+  "overrides": {"n": 8, "root_seed": 202612211851, "task_id": "so5_center_E_8g1_v1"},
+  "estimator": "Frozen routeE/moments.py for S, J and 2S/J, with no retraining, other choices of windows or new operators. Only conn.real and j.real, all 64 chain deletions for MC.",
+  "targets": "g=1. Same PH as ground. S is first excited L2=0 C2=0. J is first L2=2 C2=3. Match ordered V0,V2,V4 and average the three J components in the discrete calculation.",
+  "locked_sha256": {
+    "p03/plan.json": "885732346f0e00ddb01b6cef9f0173e43717227dc1b4b31676e35d1a72312600",
+    "routeE/protocol.sha256": "c48aa180688eb4b7bc41b91e687938a0854b7d79d46113a4793d35e522bbc4e6",
+    "routeE/moments.py": "eb23f5844058557961e5a1ba66a7dcfbfd2cf9468aa9bbbaa777a01b51f27ced",
+    "p08/blind2/extract.py": "3562de2c9169e9238af80e3f66fa7a7eacac511a039d41090a80864b154d6e99",
+    "p03/compare/ed_gate.py": "1d48b797e5a4602198ab680e964fc46dd62cc5f2a25a16ffba6e288706a632d6",
+    "p06/compare/match.py": "ee48da42f8cc41f8cb56f5eab73a2f51572f47bd4745a854db25ad46ebbe71d8"
+  },
+  "order": [
+    "Each new reference implementation must pass its N=5 comparison before use at N=8. Freeze each worker and its checks before it runs.",
+    "Seal independent sparse FuzzifiED targets and continuous curves at Theta=8,12. Evaluate E and seal both predictions without seeing any label. Check only the corresponding p03 shape, accuracy and depth conditions. Stop on any failure.",
+    "Only if both continuous outputs pass, authorize the expensive exact Gaussian-averaged transfer for 200 steps with dt=0.04. Seal the third E prediction, then execute all 24 p03 checks on the original three predictions.",
+    "Only on complete independent acceptance and separate release, run one N=8 MC batch of 64 chains of 288 measurements. Seal all outputs and E prediction, review the seals before raw and spectral comparisons, require the p06 family of 602 and all three spectral gates.",
+    "Retain all failures. No post hoc seed, operator, window, coupling or sample changes. No substitute for an unsuccessful batch. Report statistical sensitivity separately from the predeclared gates."
+  ]
+}

@@ -1,0 +1,23 @@
+name = "DQCPDMRG"
+uuid = "86d2c08b-23ed-4a9c-8a8d-69249b404455"
+version = "0.0.1"
+
+[deps]
+FuzzifiED = "b45b6d2d-92f2-400f-a7df-d2d897927e5f"
+ITensors = "9136182c-28ba-11e9-034c-db9fb085ebd5"
+ITensorMPS = "0d1a4710-d33b-49a5-8f18-73bdf49b47e2"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+KrylovKit = "0b1a1467-8014-51b9-945f-bf0ae24f4b77"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+Serialization = "9e88b42a-f829-5b0c-bbe9-9e923198166b"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+
+[compat]
+FuzzifiED = "=1.3.0"
+ITensors = "0.9"
+ITensorMPS = "0.3"
+KrylovKit = "0.10"
+julia = "1.11"

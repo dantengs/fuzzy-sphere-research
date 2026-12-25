@@ -1,0 +1,13 @@
+N = 4
+g = 0.9
+out = "E:/CodeXFiles/fuzzy sphere计算优化/dqcp_dmrg/v0.0.1/results/N4_dmrg_only"
+bond_dimensions = [64, 128, 192]
+sweeps_per_dimension = 10
+lambda_L = 5.0
+lambda_C = 5.0
+projector_weight = 100.0
+seed = 3141
+cutoff = 1e-12
+ed_oracle = false
+blas_threads = 1
+resume = false

@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1b full N=6 child launcher receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "sector", "mode", "repeat_index", "invocation_uuid", "exit_code",
+    "component_relative_path", "component_sha256", "component_schema", "component_status",
+    "evidence_sha256", "telemetry_relative_path", "telemetry_sha256", "telemetry",
+    "contract_sha256", "phase1_o5_contract_sha256", "original_workspace_path",
+    "effective_launch_workspace_path", "stdout_sha256", "stderr_sha256", "process_identity"
+  ],
+  "properties": {
+    "schema_version": {"const": "phase1b-full-n6-repeat-child-receipt-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "sector": {"$ref": "#/$defs/sector"},
+    "mode": {"$ref": "#/$defs/mode"},
+    "repeat_index": {"$ref": "#/$defs/repeat_index"},
+    "invocation_uuid": {"$ref": "#/$defs/nonempty_string"},
+    "exit_code": {"type": "integer"},
+    "component_relative_path": {"const": "phase1b_full_n6_repeat_child.json"},
+    "component_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"const": ""}]},
+    "component_schema": {"enum": ["phase1b-full-n6-repeat-child-v1", "missing", "unreadable"]},
+    "component_status": {"enum": ["computed_unvalidated", "failed", "missing", "unreadable"]},
+    "evidence_sha256": {"$ref": "#/$defs/evidence_hashes"},
+    "telemetry_relative_path": {"const": "external_gpu_telemetry.json"},
+    "telemetry_sha256": {"$ref": "#/$defs/sha"},
+    "telemetry": {"$ref": "#/$defs/telemetry"},
+    "contract_sha256": {"$ref": "#/$defs/sha"},
+    "phase1_o5_contract_sha256": {"$ref": "#/$defs/sha"},
+    "original_workspace_path": {"$ref": "#/$defs/nonempty_string"},
+    "effective_launch_workspace_path": {"$ref": "#/$defs/nonempty_string"},
+    "stdout_sha256": {"$ref": "#/$defs/sha"},
+    "stderr_sha256": {"$ref": "#/$defs/sha"},
+    "process_identity": {"$ref": "#/$defs/process_identity"}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {"const": "computed_unvalidated"},
+        "exit_code": {"const": 0},
+        "component_sha256": {"$ref": "#/$defs/sha"},
+        "component_schema": {"const": "phase1b-full-n6-repeat-child-v1"},
+        "component_status": {"const": "computed_unvalidated"},
+        "evidence_sha256": {"$ref": "#/$defs/complete_evidence_hashes"},
+        "telemetry": {
+          "allOf": [
+            {"$ref": "#/$defs/telemetry"},
+            {"properties": {"pass": {"const": true}, "target_pid_sample_count": {"type": "integer", "minimum": 1}}}
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "status": {"const": "failed"},
+        "component_status": {"const": "missing"},
+        "component_sha256": {"const": ""},
+        "component_schema": {"const": "missing"},
+        "evidence_sha256": {"maxProperties": 0}
+      }
+    },
+    {
+      "properties": {
+        "status": {"const": "failed"},
+        "component_status": {"const": "unreadable"},
+        "component_sha256": {"$ref": "#/$defs/sha"},
+        "component_schema": {"const": "unreadable"},
+        "evidence_sha256": {"maxProperties": 0}
+      }
+    },
+    {
+      "properties": {
+        "status": {"const": "failed"},
+        "component_status": {"const": "failed"},
+        "component_sha256": {"$ref": "#/$defs/sha"},
+        "component_schema": {"const": "phase1b-full-n6-repeat-child-v1"},
+        "evidence_sha256": {"maxProperties": 0}
+      }
+    },
+    {
+      "properties": {
+        "status": {"const": "failed"},
+        "component_status": {"const": "computed_unvalidated"},
+        "component_sha256": {"$ref": "#/$defs/sha"},
+        "component_schema": {"const": "phase1b-full-n6-repeat-child-v1"},
+        "evidence_sha256": {"$ref": "#/$defs/complete_evidence_hashes"}
+      },
+      "anyOf": [
+        {"properties": {"exit_code": {"not": {"const": 0}}}},
+        {"properties": {"telemetry": {"properties": {"pass": {"const": false}}}}}
+      ]
+    }
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonempty_string": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"},
+    "sector": {"enum": ["00p", "00m", "10p", "10m", "20p", "20m", "11m"]},
+    "mode": {"enum": ["analytic", "default_like"]},
+    "repeat_index": {"type": "integer", "minimum": 1, "maximum": 3},
+    "process_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pid", "started_utc", "ended_utc", "invocation_uuid", "cuda_uuid"],
+      "properties": {
+        "pid": {"type": "integer", "minimum": 1},
+        "started_utc": {"$ref": "#/$defs/timestamp"},
+        "ended_utc": {"$ref": "#/$defs/timestamp"},
+        "invocation_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "cuda_uuid": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "evidence_hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu_published": {"$ref": "#/$defs/sha"},
+        "gpu_published": {"$ref": "#/$defs/sha"},
+        "cpu_raw": {"$ref": "#/$defs/sha"},
+        "gpu_raw": {"$ref": "#/$defs/sha"},
+        "cpu_oversolve": {"$ref": "#/$defs/sha"},
+        "gpu_oversolve": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "complete_evidence_hashes": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence_hashes"},
+        {"required": ["cpu_published", "gpu_published", "cpu_raw", "gpu_raw", "cpu_oversolve", "gpu_oversolve"]}
+      ]
+    },
+    "telemetry_sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timestamp_utc", "device_uuid", "device_name", "pid", "target_pid_present", "total_mib", "used_mib", "utilization_percent"],
+      "properties": {
+        "timestamp_utc": {"$ref": "#/$defs/timestamp"},
+        "device_uuid": {"$ref": "#/$defs/nonempty_string"},
+        "device_name": {"const": "NVIDIA GeForce RTX 4070"},
+        "pid": {"type": "integer", "minimum": 0},
+        "target_pid_present": {"type": "boolean"},
+        "total_mib": {"type": "number", "minimum": 1},
+        "used_mib": {"type": "number", "minimum": 0},
+        "utilization_percent": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "prelaunch_baseline", "baseline", "samples", "sample_count", "target_pid_sample_count", "peak_total_used_mib", "limit_mib", "pass"],
+      "properties": {
+        "schema_version": {"const": "phase1b-full-n6-external-gpu-telemetry-v1"},
+        "prelaunch_baseline": {"$ref": "#/$defs/telemetry_sample"},
+        "baseline": {"$ref": "#/$defs/telemetry_sample"},
+        "samples": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/telemetry_sample"}},
+        "sample_count": {"type": "integer", "minimum": 2},
+        "target_pid_sample_count": {"type": "integer", "minimum": 0},
+        "peak_total_used_mib": {"type": "number", "minimum": 0},
+        "limit_mib": {"const": 7372.8},
+        "pass": {"type": "boolean"}
+      }
+    }
+  }
+}

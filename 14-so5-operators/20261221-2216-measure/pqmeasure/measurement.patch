@@ -1,0 +1,123 @@
+--- a/backend/greens.cpp
++++ b/backend/greens.cpp
+@@ -6,8 +6,8 @@
+ #include <quadmath.h>
+ #include <utility>
+ 
+-extern "C" int dqcp_v2_history(int,int,int,int,double,double,const transport::Z*,
+-                              transport::Z*,double*,transport::Z*,double*) noexcept;
++int measurement_history(int,int,int,double,double,const transport::Z*,
++                        transport::Z*,double*,transport::Z*,double*) noexcept;
+ extern "C" const char* dqcp_v2_transport_error() noexcept;
+ 
+ namespace dqcp {
+@@ -63,11 +63,11 @@
+     History(Path& p,const Dense& layers,const Dense& trial,bool forward)
+         : frames((p.L+1)*p.dn), upper(forward?size_t(p.L)*p.n*p.n:0), vol(p.L+1) {
+         std::copy(trial.begin(),trial.end(),frames.begin());
+-        double diag[2]{};
+-        int status=dqcp_v2_history(p.d,p.n,p.L,1,p.cfg.max_condition,p.cfg.max_residual,
+-                                   layers.data(),frames.data(),vol.data(),forward?upper.data():nullptr,diag);
++        double residual=0;
++        int status=measurement_history(p.d,p.n,p.L,p.cfg.max_condition,p.cfg.max_residual,
++                                       layers.data(),frames.data(),vol.data(),forward?upper.data():nullptr,&residual);
+         if (status) throw std::runtime_error(std::string("Green QR history: ")+dqcp_v2_transport_error());
+-        p.result.qr_residual=std::max(p.result.qr_residual,diag[1]);
++        p.result.qr_residual=std::max(p.result.qr_residual,residual);
+     }
+ };
+ 
+--- a/backend/observables.cpp
++++ b/backend/observables.cpp
+@@ -62,6 +62,7 @@
+ class Wick {
+     const int n, d, size, groups;
+     const double* w;
++    std::vector<int> lo, end;
+     Vec down, factors, products, xg, xh, exchange;
+ 
+     const double* mode(int i, int s) const {
+@@ -73,7 +74,7 @@
+     void vertex(int i, const Z* density, Z* out) const {
+         for (int a=0; a<n; ++a) for (int c=0; c<n; ++c) {
+             Z v00{}, v01{}, v10{}, v11{};
+-            for (int s=std::max(a,c); s<std::min(a,c)+n; ++s) {
++            for (int s=std::max(std::max(a,c),lo[i]); s<std::min(std::min(a,c)+n,end[i]); ++s) {
+                 auto v = mode(i,s);
+                 double k = v[a]*v[c];
+                 if (k==0.) continue;
+@@ -111,8 +112,17 @@
+ public:
+     Wick(int orbitals, int count, const double* weights)
+         : n(orbitals), d(2*n), size(d*d), groups(count), w(weights),
+-          down(4u*size), factors(4u*size), products(4u*size_t(groups)*size),
+-          xg(size_t(groups)*n*n), xh(xg.size()), exchange(size_t(groups)*groups) {}
++          lo(groups,2*n-1), end(groups,0), down(4u*size), factors(4u*size),
++          products(4u*size_t(groups)*size), xg(size_t(groups)*n*n), xh(xg.size()),
++          exchange(size_t(groups)*groups) {
++        // For relative k, total L=n-1-k and M=s-(n-1), hence k<=s<2*n-1-k.
++        // Infer support from exact zeros so arbitrary basis order is preserved.
++        for (int i=0;i<groups;++i) for (int s=0;s<2*n-1;++s)
++            for (int a=0;a<n;++a) if (mode(i,s)[a]!=0.) {
++                lo[i]=std::min(lo[i],s); end[i]=s+1;
++                break;
++            }
++    }
+ 
+     void pair(const Z* row, Z* early, Z* late, Z* two) {
+         const Z* u2 = row;
+@@ -140,8 +150,9 @@
+         for (int s=0; s<2*n-1; ++s) {
+             partial<false>(s,gu,gd,xg);
+             partial<true>(s,hu,hd,xh);
+-            for (int i=0; i<groups; ++i) for (int j=0; j<groups; ++j) {
+-                for (int t=0; t<2*n-1; ++t) {
++            for (int i=0; i<groups; ++i) if (s>=lo[i] && s<end[i])
++            for (int j=0; j<groups; ++j) {
++                for (int t=lo[j]; t<end[j]; ++t) {
+                     Z g{}, h{};
+                     auto v = mode(j,t);
+                     for (int c=std::max(0,t-n+1); c<=std::min(n-1,t); ++c) {
+--- a/backend/transport.cpp
++++ b/backend/transport.cpp
+@@ -103,7 +103,7 @@
+ // use C order (time, chain, ...). 'upper' is optional and only holds L entries.
+ static int history_impl(int d, int n, int slices, int chains, double cond, double tol,
+         const transport::Z* layers, transport::Z* frames, double* volumes, transport::Z* upper,
+-        double* diagnostics) noexcept {
++        double* diagnostics, double* qr_residual=nullptr) noexcept {
+     using namespace transport;
+     if (!valid_dimensions(d,n,slices,chains) || !(cond>0) || !(tol>=0)
+             || !layers || !frames || !volumes) return 1;
+@@ -125,12 +125,12 @@
+                 diagnostics[0]=op.max_cond;
+                 diagnostics[1]=op.max_res;
+             }
++            if (qr_residual) *qr_residual=op.max_res;
+         });
+     });
+ }
+ 
+-// Public histories, including Green measurements and reference replay,
+-// always compute the true SVD diagnostic. Only the sampler can opt out.
++// Public histories and reference replay always compute the true SVD diagnostic.
+ DQCP_EXPORT int dqcp_v2_history(int d, int n, int slices, int chains, double cond, double tol,
+         const transport::Z* layers, transport::Z* frames, double* volumes, transport::Z* upper,
+         double* diagnostics) noexcept {
+@@ -141,6 +141,16 @@
+ int sampling_history(int d,int n,int slices,double cond,double tol,
+         const transport::Z* layers,transport::Z* frames,double* volumes) noexcept {
+     return history_impl(d,n,slices,1,cond,tol,layers,frames,volumes,nullptr,nullptr);
++}
++
++// Only Greens::qr_residual is consumed. Use the existing conservative R
++// certificate and triangular logdet, never substitute a bound for an SVD
++// diagnostic. All per-cut overlap SVDs remain in greens.cpp.
++int measurement_history(int d,int n,int slices,double cond,double tol,
++        const transport::Z* layers,transport::Z* frames,double* volumes,
++        transport::Z* upper,double* residual) noexcept {
++    if (!residual) return 1;
++    return history_impl(d,n,slices,1,cond,tol,layers,frames,volumes,upper,nullptr,residual);
+ }
+ 
+ // Backward histories are already QR-checked by the caller. In a shared sweep,

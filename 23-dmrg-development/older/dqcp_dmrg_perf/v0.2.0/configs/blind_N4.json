@@ -1,0 +1,8 @@
+{
+  "N": 4, "g": 0.957361, "seed": 1240702, "keep_one": true,
+  "dims": [64, 200], "sweeps": 8,
+  "noises": [1e-5, 1e-6], "later_noise": 1e-7,
+  "threshold": 1e-18, "subspace": 16, "full_fci": true, "lowmem_noise": true,
+  "penalties": {"L2": 8.0, "C2": 8.0},
+  "threads": 2, "stack_gib": 1
+}

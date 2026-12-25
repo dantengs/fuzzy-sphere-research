@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "mode", "repeat_index", "exit_code",
+    "component_relative_path", "component_sha256", "component_schema", "component_status",
+    "evidence_sha256", "telemetry_relative_path", "telemetry_sha256", "telemetry",
+    "contract_sha256", "original_workspace_path", "effective_launch_workspace_path",
+    "stdout_sha256", "stderr_sha256", "process_identity"
+  ],
+  "properties": {
+    "schema_version": {"const": "phase1b-p8-repeat-child-receipt-v1"},
+    "status": {"enum": ["computed_unvalidated", "failed"]},
+    "mode": {"enum": ["analytic", "default_like"]},
+    "repeat_index": {"type": "integer", "minimum": 1, "maximum": 3},
+    "exit_code": {"type": "integer"},
+    "component_relative_path": {"const": "phase1b_p8_repeat_child.json"},
+    "component_sha256": {"anyOf": [{"$ref": "#/$defs/sha"}, {"const": ""}]},
+    "component_schema": {"enum": ["phase1b-p8-repeat-child-v1", "missing", "unreadable"]},
+    "component_status": {"enum": ["computed_unvalidated", "computed_incomplete", "failed", "missing", "unreadable"]},
+    "evidence_sha256": {"$ref": "#/$defs/evidence"},
+    "telemetry_relative_path": {"const": "external_gpu_telemetry.json"},
+    "telemetry_sha256": {"$ref": "#/$defs/sha"},
+    "telemetry": {"$ref": "#/$defs/telemetry"},
+    "contract_sha256": {"$ref": "#/$defs/sha"},
+    "original_workspace_path": {"type": "string", "minLength": 1},
+    "effective_launch_workspace_path": {"type": "string", "minLength": 1},
+    "stdout_sha256": {"$ref": "#/$defs/sha"},
+    "stderr_sha256": {"$ref": "#/$defs/sha"},
+    "process_identity": {"$ref": "#/$defs/process"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "computed_unvalidated"}}},
+      "then": {
+        "properties": {
+          "exit_code": {"const": 0},
+          "component_sha256": {"$ref": "#/$defs/sha"},
+          "component_schema": {"const": "phase1b-p8-repeat-child-v1"},
+          "component_status": {"const": "computed_unvalidated"},
+          "evidence_sha256": {"$ref": "#/$defs/complete_evidence"},
+          "telemetry": {"properties": {"pass": {"const": true}}}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"component_status": {"const": "missing"}}},
+      "then": {"properties": {"component_sha256": {"const": ""}, "component_schema": {"const": "missing"}, "evidence_sha256": {"maxProperties": 0}}}
+    },
+    {
+      "if": {"properties": {"component_status": {"const": "unreadable"}}},
+      "then": {"properties": {"component_sha256": {"$ref": "#/$defs/sha"}, "component_schema": {"const": "unreadable"}, "evidence_sha256": {"maxProperties": 0}}}
+    },
+    {
+      "if": {"properties": {"component_status": {"const": "failed"}}},
+      "then": {"properties": {"component_sha256": {"$ref": "#/$defs/sha"}, "component_schema": {"const": "phase1b-p8-repeat-child-v1"}, "evidence_sha256": {"maxProperties": 0}}}
+    },
+    {
+      "if": {"properties": {"component_status": {"const": "computed_incomplete"}}},
+      "then": {"properties": {"status": {"const": "failed"}, "component_sha256": {"$ref": "#/$defs/sha"}, "component_schema": {"const": "phase1b-p8-repeat-child-v1"}, "evidence_sha256": {"maxProperties": 5}}}
+    },
+    {
+      "if": {"properties": {"component_status": {"const": "computed_unvalidated"}}},
+      "then": {"properties": {"component_sha256": {"$ref": "#/$defs/sha"}, "component_schema": {"const": "phase1b-p8-repeat-child-v1"}, "evidence_sha256": {"$ref": "#/$defs/complete_evidence"}}}
+    }
+  ],
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {"$ref": "#/$defs/sha"}, "gpu": {"$ref": "#/$defs/sha"},
+        "cpu_raw": {"$ref": "#/$defs/sha"}, "gpu_raw": {"$ref": "#/$defs/sha"},
+        "cpu_oversolve": {"$ref": "#/$defs/sha"}, "gpu_oversolve": {"$ref": "#/$defs/sha"}
+      }
+    },
+    "complete_evidence": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence"},
+        {"required": ["cpu", "gpu", "cpu_raw", "gpu_raw", "cpu_oversolve", "gpu_oversolve"]}
+      ]
+    },
+    "process": {
+      "type": "object", "additionalProperties": false,
+      "required": ["pid", "started_utc", "ended_utc", "julia_process_identity", "cuda_uuid"],
+      "properties": {
+        "pid": {"type": "integer", "minimum": 1},
+        "started_utc": {"type": "string", "minLength": 1},
+        "ended_utc": {"type": "string", "minLength": 1},
+        "julia_process_identity": {"type": "string", "minLength": 1},
+        "cuda_uuid": {"type": "string", "minLength": 1}
+      }
+    },
+    "sample": {
+      "type": "object", "additionalProperties": false,
+      "required": ["timestamp_utc", "device_uuid", "device_name", "pid", "target_pid_present", "total_mib", "used_mib", "utilization_percent"],
+      "properties": {
+        "timestamp_utc": {"type": "string", "minLength": 1},
+        "device_uuid": {"type": "string", "minLength": 1},
+        "device_name": {"type": "string", "minLength": 1},
+        "pid": {"type": "integer", "minimum": 0},
+        "target_pid_present": {"type": "boolean"},
+        "total_mib": {"type": "number", "minimum": 1},
+        "used_mib": {"type": "number", "minimum": 0},
+        "utilization_percent": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    },
+    "telemetry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "prelaunch_baseline", "baseline", "samples", "sample_count", "peak_total_used_mib", "limit_mib", "pass"],
+      "properties": {
+        "schema_version": {"const": "phase1b-external-gpu-telemetry-v1"},
+        "prelaunch_baseline": {"$ref": "#/$defs/sample"},
+        "baseline": {"$ref": "#/$defs/sample"},
+        "samples": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/sample"}},
+        "sample_count": {"type": "integer", "minimum": 2},
+        "peak_total_used_mib": {"type": "number", "minimum": 0},
+        "limit_mib": {"const": 7372.8},
+        "pass": {"type": "boolean"}
+      }
+    }
+  }
+}

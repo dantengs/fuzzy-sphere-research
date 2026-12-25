@@ -1,0 +1,57 @@
+diff --git a/packages/FuzzySphereCore/src/solvers.jl b/packages/FuzzySphereCore/src/solvers.jl
+index 3590502..9bdce85 100644
+--- a/packages/FuzzySphereCore/src/solvers.jl
++++ b/packages/FuzzySphereCore/src/solvers.jl
+@@ -84,6 +84,22 @@ function _append_block_orthogonal!(Q,W,C,k,X; threshold=1e-12)
+     k
+ end
+ 
++# Resolve orthogonalization=:auto once per solve, before any workspace is
++# allocated, so every iteration uses a fixed path at negligible cost. Measured
++# crossovers (see packages benchmark notes): at n=30011 with ~140 incoming
++# directions the CGS2+SVD block path wins decisively, while a full
++# 768-dimensional solve shows no stable gain, so the gate is deliberately
++# conservative -- both the matrix and the incoming block must be large. More
++# BLAS threads lower the matrix threshold because the BLAS3 block kernels
++# parallelize better than the BLAS1 MGS loops.
++function _select_orthogonalization(strategy,n,width)
++    strategy==:mgs && return :mgs
++    strategy==:block && return :block
++    min_n = BLAS.get_num_threads()>=4 ? 4096 : 8192
++    n>=min_n && width>=32 && return :block
++    :mgs
++end
++
+ """Lowest Hermitian eigenstates using dense oracle or restarted block Rayleigh–Ritz.
+ 
+ The iterative route never constructs H. Several independent starting directions
+@@ -94,7 +110,11 @@ residual. For excitation energies on top of a large identity offset, center H
+ before solving and set atol to the physical energy error budget.
+ seed vectors are optional hints. orthogonalization=:mgs retains the original
+ two-pass modified Gram-Schmidt route; :block uses CGS2, thin SVD and QR to reduce
+-passes over the old basis. BLAS thread settings remain under caller control.
++passes over the old basis. :auto resolves once per solve from n, the incoming
++block width and BLAS.get_num_threads(): only large-n, wide-block problems take
++the :block path, everything else keeps :mgs. info.orthogonalization reports the
++resolved strategy, so :auto reproduces the explicit choice exactly. BLAS thread
++settings remain under caller control.
+ info.phase_seconds reports action, orthogonalization and Rayleigh–Ritz time;
+ these are single-solve timings, including any compilation on first invocation.
+ """
+@@ -108,7 +128,7 @@ function lowest_states(H; nev=6,tol=1e-9,atol=Inf,method=:auto,dense_threshold=2
+     tol>0 || throw(ArgumentError("tol must be positive"))
+     atol>0 || throw(ArgumentError("atol must be positive"))
+     method in (:auto,:dense,:iterative) || throw(ArgumentError("unknown solver method"))
+-    orthogonalization in (:mgs,:block) || throw(ArgumentError("unknown orthogonalization"))
++    orthogonalization in (:mgs,:block,:auto) || throw(ArgumentError("unknown orthogonalization"))
+     matvec_seconds=0.0; orthogonal_seconds=0.0; ritz_seconds=0.0
+     dense = method==:dense || (method==:auto && n<=dense_threshold)
+     if dense
+@@ -135,6 +155,7 @@ function lowest_states(H; nev=6,tol=1e-9,atol=Inf,method=:auto,dense_threshold=2
+     T = promote_type(eltype(H),Float64)
+     width = min(n,max(blocksize,nev+2))
+     capacity = min(n,max(maxspace,2width))
++    orthogonalization=_select_orthogonalization(orthogonalization,n,width)
+     Q = zeros(T,n,capacity)
+     AQ = similar(Q)
+     scratch = zeros(T,n)

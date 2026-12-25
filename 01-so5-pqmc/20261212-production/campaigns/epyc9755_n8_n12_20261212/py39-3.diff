@@ -1,0 +1,30 @@
+--- git/frontend/masked.py
++++ stage3/frontend/masked.py
+@@ -13,6 +13,8 @@
+ 
+ import numpy as np
+ import scipy
++import scipy.linalg
++import scipy.optimize
+ 
+ FILES = ("masked.py", "masked_projection.py", "masked_spectrum.py", "samples.npz")
+ STATUS = "EXPLORATORY_REUSED_CHAINS"
+@@ -99,7 +101,8 @@
+     methods = {}
+     for name in ("projection", "spectrum"):
+         path = folder/("masked_"+name+".py")
+-        source = path.read_bytes()
++        with open(path, "rb") as f:
++            source = f.read()
+         if digest(source) != plan["files"][path.name]:
+             raise ValueError("changed implementation")
+         import types
+@@ -112,7 +115,7 @@
+         results[tag] = {k:fn(c,w,train) for k,fn in methods.items()}
+         print("Completed anonymous case", tag, flush=True)
+     raw = encode(dict(status=STATUS, ticket=pin, cases=results))
+-    with (folder/"estimates.json").open("xb") as f:
++    with open(folder/"estimates.json", "xb") as f:
+         f.write(raw)
+     print("SHA256", digest(raw))
+ 

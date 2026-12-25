@@ -1,0 +1,14 @@
+ROUTE DIFFERENCE CONVENTION REVIEW — 2026-10-19
+
+本次定义澄清适合用户要求的三类误差分列：主拟合误差、模型差、不同微观插入路线差。相同insertion但交换外态的Hermitian reverse测量主要检查Hermiticity、归一化、状态相位/方向一致性；其零差不提供额外微观插入探针。若将它计入公开route_diff，无独立探针的曲线可错误显示0，好像插入系统误差已被测试。
+
+验收定义：
+- Pair表保留全部配对数值，comparison_type分different_insertions与same_insertion_reverse_consistency；pair表route_diff作为通用配对差可继续保留。
+- Route-level route_diff仅对a.route!=b.route且共同主窗口可拟合的pair取最大值；没有此类可用比较则NaN，并区别没有探针与点数不足。真实不同插入数值恰好相等时0是合法测量结果。
+- Reverse单列reverse_consistency_diff，并保留3j/iso/trace三套单位；不并入route_diff或err_main。
+- 每对比较仍使用相同实际主窗口Ns、相同canonical方向与显式phase/magnitude政策；不因分类而重算CG、源矩阵或改变其他曲线。
+- 83个已有different-insertion pair已经冻结为review/cross_insertion_before_clarification.json；最终必须逐键、共同Ns、中心值与差值不变，涵盖TTS的S/T及phi/S等。
+
+5个独立聚合正反例已经通过：reverse-only->public blank；reverse大差不能污染较小cross-insertion差；有探针但缺少共同点仍blank；cross-insertion真实零仍0；无关路线不参与聚合。output_acceptance.py已追加实际每条路线的公开/反向聚合、三单位、pairtype和83配对不变性检查，等待最终生成目录运行。
+
+审查纠错记录：曾短暂怀疑signed convention字串不匹配；随后确认route_fit_values把raw-level signed_S_anchor/signed_invariant_CG_certified汇总为route-level signed_invariant_certified，compare_routes消费的是后者，原判据正确。该警报已撤回，不需要生产更改。当前实际119配对含113个magnitude/magnitude和6个signed/magnitude，无双方signed配对；独立checker仍核验route层的比较basis选择，避免只跟随输出声明。

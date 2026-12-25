@@ -1,0 +1,150 @@
+{
+  "chains": 128,
+  "dt": 0.2,
+  "generator": "PCG64",
+  "mix": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.5,
+      0.8,
+      0.0
+    ],
+    [
+      0.25,
+      -0.45,
+      0.85
+    ]
+  ],
+  "nt": 17,
+  "repeats": 6,
+  "rho": 0.72,
+  "runtime": {
+    "frontend": {
+      "__init__.py": "a11c1cf39b63d6912b6267d05636c7d87a0003fdebe5705c8a6215156d1d6781",
+      "analysis.py": "2de2b13558929dca8b50b333e72fcd334a9381ad3ae2c35a0be8defba99be5d2",
+      "anchor_measure.py": "7b5e9c012799aa0e15db62e84bdb353b69d4ed8a8f954aa92418095251d6ba3d",
+      "archive.py": "145c0d8a738d1dc331cb2938599a9d25ef781573e565ed734d240b8383e0e02f",
+      "blind.py": "0788bdf97083536af3683d14ead92a74228ffd5c713431d9044e26f06d65deed",
+      "campaign.py": "04dfbaebcdc03e84b5e5e02aeea71b070b2491b2a4347933a4cde515dc97606a",
+      "compact.py": "e84869810c762aafb3695b95c187889f97d3109537bde50ff49b7aea0501ec7f",
+      "config.py": "e8090ba970f57132d9ee17156aeef93ab1482cad33717430d994d98078f5a12b",
+      "crossfit.py": "b807068fa4c0d20225ec6db232ca9bb00d78e57a9d9bc227e36c973369bef026",
+      "crossfit_spectrum.py": "5eb33c7e7c8b32ca710137b887e65fe36f4810249f8f48872a18c7451a577089",
+      "design.py": "0758dac54446800acd77c380963f5b1512990e6e6d82004040b54e2f4b3e1e6b",
+      "frozen.py": "84631054fe8c242d55d4a582da486b2f43ba3c5cd9ff8119b68651fb7f7c0e8a",
+      "masked.py": "6cc22f918127bf9e4aa7997f80a72f9dec83a02968d7507e60dfb904a3ca87e7",
+      "masked_design.py": "d5f6d420ad6c597d6e6f083b18d2a4fbc5b6eeec5ed3aa701f3c7118263de385",
+      "masked_projection.py": "2a2c07a8e2206b246f4fab811953740cc1b1f93917c765135de74d763e2eebbf",
+      "masked_spectrum.py": "c14b11ffae3155079eaa832bb8b4a7cfe910948f8a72816914d1d70d45cdaaa8",
+      "operators.py": "c6385eef8efea42a119b7fbda8ef221aed200274991280884fa0fe5f931d110d",
+      "plateau.py": "4709c4a58fec8fa52f9db43fd032cd986bce04661a1a948dd1a9a5902bedd74c",
+      "protocol.py": "90bf8960070328067ecb0bb707d39bd201c9941c5bb6909dbd14e7789bf77a2b",
+      "quadrature.py": "ced4f29e5657206fd9bb113491a356b09204919916750f6c13414ddc8965268a",
+      "remeasure.py": "98c0ddab3f2533e8d8f983e5cdb0a3e1dec8436a2a9bf8e29b69f668bc4e6a05",
+      "rng.py": "c87b41d7c5af9c2f2335b497cb17087099beb7a07ddaea3a9e7d78d756ebf71e",
+      "run.py": "36fe9d1a752e82241210f880d28b0c87c31d952cc04880171d9beccbebd67fc6",
+      "seals.py": "02c10592def426a10b38e1e8ae56cc668c4d3463e785e3568b43dcdd2116a339",
+      "statistics.py": "3d277d8778aa543cec841561af92417dc915ec9d364e325f44a8da850e126498",
+      "submit.py": "19060e15ebd6e9b904f089fac07b62b7cf4c32bdf932b256ae18e0fe1ea4f600",
+      "variational.py": "da3e5c0319d8a7b2c80d35ebe4845bd2d3353df37ab12115324b37466e0cc920",
+      "vertices.py": "bad628e0cbd1ebe789ad4cf2a9c324a7890a1fc399ce66f1f82034545b6072b2"
+    },
+    "numpy": "2.4.6",
+    "python": "3.14.6",
+    "scipy": "1.18.1"
+  },
+  "schema": "cf1-synthetic/1",
+  "seed": 20261212,
+  "sigma": 0.008,
+  "source_sha256": "4e41a7194032a49e66e2eaa50710a752aad315647e0405b479654f0bb8c52abb",
+  "spectra": {
+    "near": [
+      [
+        0.55,
+        0.565,
+        3.9
+      ],
+      [
+        [
+          1.0,
+          0.45
+        ],
+        [
+          0.85,
+          0.4
+        ],
+        [
+          0.55,
+          -0.75
+        ]
+      ]
+    ],
+    "three": [
+      [
+        0.55,
+        1.75,
+        3.9
+      ],
+      [
+        [
+          1.0,
+          0.45
+        ],
+        [
+          0.65,
+          -0.95
+        ],
+        [
+          0.55,
+          0.4
+        ]
+      ]
+    ],
+    "two": [
+      [
+        0.55,
+        1.95
+      ],
+      [
+        [
+          1.0,
+          0.45
+        ],
+        [
+          0.65,
+          -0.95
+        ]
+      ]
+    ],
+    "weak": [
+      [
+        0.25,
+        0.85,
+        2.8
+      ],
+      [
+        [
+          0.025,
+          -0.015
+        ],
+        [
+          0.9,
+          0.42
+        ],
+        [
+          0.65,
+          -0.95
+        ]
+      ]
+    ]
+  },
+  "unit": "V0",
+  "weight_uniform": [
+    0.25,
+    1.0
+  ]
+}

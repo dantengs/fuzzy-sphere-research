@@ -1,0 +1,71 @@
+[meta]
+title = "DQCP 变分补测验证台账"
+page_title = "变分补测"
+updated = "2026-12-12 16:36"
+queue_checked = "依据 Slurm 历史作业日志及本地命令退出状态"
+note = "只记录独立仓库 c6777ab 的开发验收。完成表示工作流完成，不能据此宣称已压低激发态污染。"
+
+[[workstream]]
+id = "V"
+title = "四通道双算符与盲测全网格"
+goal = "检验辅助场复用、算符代数、独立训练和六组几何。"
+
+[[batch]]
+id = "legacy"
+ws = "V"
+kind = "cluster"
+title = "历史轨迹原位复算"
+date = "2026-12-12"
+status = "done"
+summary = "仅用集群原有工具及数组统计命令验证 6 条验收链。"
+docs = ["../legacy-report.md","../short-window.md"]
+outputs = ["/scratch/researcher/dqcp_var_20261212.5jMCT9/legacy/"]
+
+[[batch.job]]
+id = "24032"
+name = "批量归约"
+status = "failed"
+note = "加法顺序改变，未通过精确相等检验。"
+replaced_by = "24033"
+
+[[batch.job]]
+id = "24033"
+name = "按原顺序累加"
+node = "epyc7j13-256-0"
+res = "1 CPU，2 GiB"
+status = "done"
+start = "2026-12-12 16:16"
+end = "2026-12-12 16:18"
+note = "100 秒，COMPLETED，0:0。9520 链扫，2160 次测量，18 个场。"
+replaces = "24032"
+
+[[batch]]
+id = "review"
+ws = "V"
+kind = "analysis"
+title = "WSL 编译、故障注入和短链"
+date = "2026-12-12"
+status = "done"
+summary = "79 项测试通过。按原集群指令集复验 N=8 标杆。12 条 pilot 和 6 条控制短链仅用于诊断。"
+docs = ["../REPORT.md"]
+outputs = ["../c6777ab/"]
+
+[[batch.job]]
+id = "unit"
+name = "独立 Fock、GEVP、原生回放和故障隔离"
+status = "done"
+flow = "../c6777ab/integrated.log"
+
+[[batch.job]]
+id = "probes"
+name = "N=8、12 训练及独立验证"
+status = "done"
+note = "72 次测量。三原点主诊断的八个尺寸/通道全部未决。"
+flow = "../c6777ab/reviewed-study/"
+
+[[batch.job]]
+id = "controls"
+name = "N=12 六组网格短测"
+status = "done"
+note = "合成窗口，真实抽样，每组一链三次测量，仅验证实现。"
+flow = "../c6777ab/controls.json"

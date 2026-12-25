@@ -1,0 +1,81 @@
+{
+  "results": {
+    "flat": {
+      "hashes": {
+        "dimensions.csv": "c3b50ae3d43db8972ae979bda23cb7768f8a820fe21b3d7333d11baa8838d010",
+        "dimensions.md": "b45151680284f9ab9007d2e7674540fbfd63cc2f07c6791b966175bd6481ac1a",
+        "dimensions.pdf": "02c2573fea431d9738328f983af4cd6214b97b0a976e90c13a18f2176802683c",
+        "dimensions.png": "7f678f8d6d035a2d996f4d69cf9fe9f6f967adece38034d83ec1ec9447b8ed5e"
+      },
+      "plot": {
+        "counts": {
+          "5": 18,
+          "6": 18,
+          "7": 18,
+          "8": 18,
+          "9": 19
+        },
+        "matplotlib": "3.10.9",
+        "pixels": [
+          2280,
+          1080
+        ]
+      },
+      "rejections": 18
+    },
+    "holes": {
+      "hashes": {
+        "dimensions.csv": "65beaeaf77e81874da01f758b7af98bfb889ae28985187b093e8118a33daeab7",
+        "dimensions.md": "148ec89a372df3fff188afb5bd7f568cb5a7d526bad5b3f71bd9d329292d24bb",
+        "dimensions.pdf": "ce6126ec55a4f7008d79d133bc10a47d90420f47abfe18a3843a0db3bb49d80b",
+        "dimensions.png": "1dd2236db3a3137f7c67b8a74aed30aa1551d7b51a8111a5a0faf62d40d6c61a"
+      },
+      "plot": {
+        "counts": {
+          "5": 14,
+          "6": 14,
+          "7": 15,
+          "8": 11,
+          "9": 14
+        },
+        "matplotlib": "3.10.9",
+        "pixels": [
+          2280,
+          1080
+        ]
+      },
+      "rejections": 18
+    },
+    "slope": {
+      "hashes": {
+        "dimensions.csv": "5ccae3cc7cfee179bc4f464c6ae301862963f4ef1585ad5d64792b4d4a6442f9",
+        "dimensions.md": "57c06c0f14a77ef9b983b4561c95817780964bce2a76a91ef113f18f8f10d226",
+        "dimensions.pdf": "bdc33c4b98d2da1a013433455a6edf39b8a075ce0d29692b9f81fde2b4ff855d",
+        "dimensions.png": "1db3902c0025be4188f80b1f60404fbba56321e3c42619e4ce3a19872fce6b75"
+      },
+      "plot": {
+        "counts": {
+          "5": 18,
+          "6": 18,
+          "7": 18,
+          "8": 18,
+          "9": 19
+        },
+        "matplotlib": "3.10.9",
+        "pixels": [
+          2280,
+          1080
+        ]
+      },
+      "rejections": 18
+    }
+  },
+  "sources": {
+    "experiments/so3_ritz_v1/publish_dimensions.py": "fad0de40a8fb5665c333e04fe62a9be1fd24dcd97fcde65cd0a9db6bd5a6dcad",
+    "experiments/so3_ritz_v1/render_dimensions.py": "693d3726dd9cfc0362a9ffe5ffb52eb409af746ea0dacae33bb51a2ecaa281eb",
+    "experiments/so3_ritz_v1/test_dimensions.py": "a738038bc340cdfcda627773b45894ea809dd9df0be410857c2343a07c94b9c5",
+    "so3_dimensions/dimensions.py": "6fcf4a1a53f066815a3150960cf69f088547eaad824caa0bddc37edac6b545d7",
+    "so3_dimensions/verify_dimensions.py": "44c66378cb2c229804da7003184dbbb1850140998f3c6d002259e4ab34dd1fc9"
+  },
+  "synthetic": true
+}

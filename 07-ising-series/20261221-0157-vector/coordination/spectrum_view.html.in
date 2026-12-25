@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>N = 5 模糊球 Ising 模型 · 低能谱独立对照</title>
+<style>
+:root{--ink:#102b3d;--blue:#005c94;--muted:#435e70;--rule:#c9d9e1;--paper:#f4f8fa}
+*{box-sizing:border-box}body{margin:0;background:white;color:var(--ink);font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:auto;padding:38px 46px 64px}
+header{border-top:5px solid var(--ink);padding-top:16px}.kicker{font-size:14px;color:var(--blue);letter-spacing:.08em;font-weight:650}h1,h2,h3{line-height:1.35;margin:0}h1{font-size:clamp(27px,4vw,42px);margin:12px 0 14px;letter-spacing:.015em}p{margin:10px 0}header p{font-size:17px;max-width:59em}.caption,small{color:var(--muted);font-size:14px}.caption b{color:var(--ink)}
+dl{margin:26px 0 12px;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);padding:16px 0;gap:12px}dl div{padding-inline:18px;border-left:1px solid var(--rule)}dl div:first-child{padding-left:0;border:0}dt{color:var(--muted);font-size:15px}dd{margin:4px 0;color:var(--blue);font-weight:700;font-size:clamp(24px,3vw,33px);white-space:nowrap;line-height:1.35}dd small{font-size:.72em;font-weight:550;color:inherit}
+h2{font-size:23px;margin:34px 0 12px}h3{font-size:18px;margin:16px 0 12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}h3 span{font-size:15px;color:var(--muted);font-weight:400}
+nav{display:flex;gap:7px;flex-wrap:wrap}button{appearance:none;background:white;border:1px solid #a4bdca;border-radius:5px;font:inherit;font-size:15px;color:var(--ink);padding:7px 17px;cursor:pointer}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white;font-weight:600}button:hover{box-shadow:0 0 0 2px #c4e2ef}button:focus-visible{outline:3px solid #b44000;outline-offset:3px}
+.scroll{max-width:100%;overflow:auto}table{border-collapse:collapse;width:100%;font-size:16px;white-space:nowrap;border-bottom:1px solid var(--rule)}th,td{padding:9px 14px;text-align:right}th:first-child{text-align:left}thead th{color:var(--muted);border-block:1px solid var(--rule);font-weight:500;font-size:15px}tbody tr:nth-child(even){background:var(--paper)}tbody tr:nth-child(4) th,tbody tr:nth-child(4) td{border-top:1px solid var(--rule)}tbody td:nth-child(2){color:var(--blue)}
+figure{margin:26px 0 0;border-top:1px solid var(--rule);padding-top:12px}svg{display:block;width:100%;height:auto;min-width:790px}
+ul{padding-left:1.2rem}li{margin:10px 0}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}footer{border-top:1px solid var(--rule);margin-top:28px;padding-top:15px;overflow-wrap:anywhere}footer a{white-space:nowrap;display:inline-block;margin-right:20px}code{font:13px/1.5 Consolas,monospace}
+@media(max-width:820px){main{padding:22px 20px 38px}dl{grid-template-columns:1fr;padding:14px 0}dl div,dl div:first-child{border:0;padding:0;display:grid;grid-template-columns:minmax(125px,1fr) 1.3fr;align-items:baseline}dd{font-size:23px}dt:last-child{grid-column:2;font-size:13px}th,td{padding:8px 10px}h3{gap:4px 10px}header p{font-size:16px}button{padding:6px 12px}}
+@media(max-width:420px){.kicker{font-size:12px;letter-spacing:0}dl div,dl div:first-child{display:block}dd{font-size:24px}}
+@media print{@page{size:A4 landscape;margin:12mm}main{max-width:none;padding:0;font-size:12px}nav,.controls{display:none}dl{margin:12px 0;padding:8px 0}h1{font-size:28px}header p{font-size:14px}h2{font-size:18px;margin:16px 0 8px}h3{margin:10px 0}dd{font-size:22px}td,th{padding:5px 9px}table{font-size:13px}figure{break-before:page;break-inside:avoid;margin:0}svg{max-height:168mm}section{break-inside:avoid}.scroll{overflow:visible}a{color:var(--ink)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">模糊球 Ising　·　N = Nₑ = 5　·　单点对照</div>
+<h1>三个低能态，两个正能隙</h1>
+<p>在横场 h = 3.160、赝势 V₀ = 9.5、V₁ = 2.0 时，蒙特卡洛（MC）分辨出最低 0⁻ 和 1⁻ 态相对全局基态的能隙。两项能隙和比值均通过与 FuzzifiED 精确对角化（ED）的独立对照。</p>
+<dl>@SUMMARY@</dl>
+<p class="caption">上方始终显示预定终点 β = 2、Δτ = 0.0125 的结果。误差为一个统计标准误，能隙比已计入两项能隙共享基态的相关性。</p>
+</header>
+<h2>五个阶段的独立测量</h2>
+<p class="controls caption">选择阶段查看对应的能量、能隙和比值。β 是总投影时间，Δτ 是分层宽度。数值采用绝对总能量，角动量上标表示两味交换宇称。</p>
+<nav aria-label="选择测量阶段">@BUTTONS@</nav>
+<div aria-live="polite" aria-atomic="true">@TABLES@</div>
+<figure><div class="scroll" tabindex="0" aria-label="五阶段相对本征结果的偏差图，可横向滚动">@GRAPH@</div>
+<figcaption class="caption">同一投影时间的 ED 参考与本征结果之差反映投影偏移。五组结果分别报告，未合并或筛选。</figcaption></figure>
+<h2>哪些结论可以使用</h2>
+<ul>
+<li><b>正能隙可以分辨。</b> 扣除四个标准误和有限投影余量后，两个能隙的诊断下限分别为 2.54839 和 9.20288。比值的中心值与 ED 只差 0.00266，其统计误差仍为 0.15565。</li>
+<li><b>试探态指向明确的扇区。</b> 1⁻ 表示总轨道角动量为 1、交换宇称为负。固定磁量子数 M = 0 后取该扇区最低态。这一量子数标记无法确定它在全谱中的排序。</li>
+<li><b>本次用独立泊松抽样。</b> 求解器在五轨道的低维对称扇区中递推。改变舍弃段并换流用于检查复现性。分层宽度减半用于检查实现。旧辅助场链的热化、扩大尺寸后的效率及共形标度维数仍未验证。</li>
+</ul>
+<footer>
+<a href="N5_SPECTRUM_ZH.md">完整报告与失败记录</a><a href="figure/values.csv">30 行数表</a><a href="METHOD_ZH.md">公式与方法</a><a href="CODE_TREE.md">源码索引</a><a href="released-fine/comparison.json">完整机器判定</a>
+<p class="caption">五阶段结果和图已嵌入本页。附属文件位于同一目录树。数据文件 SHA-256 为 <code>@DIGEST@</code>。</p>
+</footer>
+</main>
+<script>
+const buttons=document.querySelectorAll('nav button')
+for(const b of buttons)b.addEventListener('click',()=>{
+ for(const x of buttons){const active=x===b;x.setAttribute('aria-pressed',String(active));document.getElementById(x.getAttribute('aria-controls')).hidden=!active}
+})
+</script>
+</body>
+</html>

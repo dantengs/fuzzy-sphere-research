@@ -1,0 +1,149 @@
+{
+ "run_id": "R1_pureblind_v060",
+ "rule_set": "R1 (comparison, revised after the first unblinding): v0.5.0/v0.5.1 rules = descendant_span_v1 option B + harden_v1 + S3/S4 resolve (blindpd.formal), same inputs and code as R0.",
+ "sizes": [
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "main_fit_sizes": [
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "window_fit_sizes": [
+  [
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ]
+ ],
+ "Delta_max": 6.25,
+ "L_max": 4,
+ "kk_export": "inputs/kk",
+ "physics": "inputs/physics",
+ "ope_export": "inputs/ope",
+ "ope_fullq_rows": {
+  "5": "inputs/fullq_rows/N5/xy_blocks_raw.csv",
+  "6": "inputs/fullq_rows/N6/xy_blocks_raw.csv",
+  "7": "inputs/fullq_rows/N7/xy_blocks_raw.csv",
+  "8": "inputs/fullq_rows/N8/xy_blocks_raw.csv",
+  "9": "inputs/fullq_rows/N9/xy_blocks_raw.csv",
+  "10": "inputs/fullq_rows/N10/xy_blocks_raw.csv",
+  "11": "inputs/fullq_rows/N11/xy_blocks_raw.csv",
+  "12": "inputs/fullq_rows/N12/xy_blocks_raw.csv"
+ },
+ "kappa_rule": {
+  "pool_sizes": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "search_range": [
+   0.001,
+   0.31622776601683794
+  ],
+  "bin_width_log10": 0.25,
+  "definition": "lowest-count bin of log10(kappa) histogram, kappa=K2/(2 Delta), Delta<=Delta_max, zero-K2 modes excluded"
+ },
+ "raw_class_weight": 0.9,
+ "family_max_level": 7,
+ "family_Delta_margin": 0.5,
+ "blind": true,
+ "tracking_rule": {
+  "max_jump": 0.3,
+  "ambiguity_margin": 0.05
+ },
+ "family_rule": {
+  "null_singular_value": 0.3,
+  "multiplicity": "3d generic-Delta P^n spin content",
+  "identity_has_no_family": true
+ },
+ "copy_match_tol": 0.02,
+ "raw_class_rule": {
+  "gate": 0.9,
+  "no_family_coverage_max_descendant_weight": 0.3
+ },
+ "ope_rule": {
+  "integer": "exact recontraction with blind primary vectors (fullQ edges)",
+  "stageB": "exact recontraction with blind primary vectors (stageB edges, raw-target edges where present)",
+  "cg": "so5cg SO(5) group theory; tensor insertion oriented along +t0",
+  "exact_tol": 1e-06,
+  "approx_tol": 0.002
+ },
+ "stageB": [
+  {
+   "sector": "half",
+   "sizes": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "export": "inputs/stageB/half",
+   "cg_sector": "half",
+   "production_rows": "inputs/stageB_rows/half/N{N}/xy_blocks_raw.csv",
+   "rawtarget": "inputs/rawtarget/half/N{N}/export",
+   "rawtarget_sizes": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  {
+   "sector": "11ext",
+   "sizes": [
+    5,
+    6,
+    7
+   ],
+   "export": "inputs/stageB/11",
+   "cg_sector": "s1_s1",
+   "production_rows": "inputs/stageB_rows/11/N{N}/xy_blocks_raw.csv"
+  }
+ ],
+ "stageB_parity_rule": "P = pseg * (-1)^(N+L), verified against every integer copy",
+ "stageB_imagenorm": "inputs/imagenorm/imgnorm_v2.csv",
+ "not_used": [
+  "ope_per_N_rows (release table with paper columns)",
+  "production named OPE values (ope3_named.csv, named: fields)",
+  "weight gate 0.85",
+  "any comparison/unblinding code"
+ ],
+ "descendant_span": {
+  "rule_config": "E:/CCFiles/fuzzy sphere/DQCP_pure_blind/blind_pd_pipeline_v0.6.0_pureblind/config/descendant_span_v1.json",
+  "rule_sha256": "d544f9b939d0c2de028d58d2131d11b578c172306f296d798cb55acb7314291c",
+  "option": "B",
+  "role": "R1 comparison rule set (post-unblinding revision)"
+ }
+}

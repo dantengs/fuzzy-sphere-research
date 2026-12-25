@@ -1,0 +1,3 @@
+batch,job,name,node,ncores,slurm_cpu,submitted,start,end,queued_s,elapsed_s,physical_core_s,peak_kib,peak_stage,cpu_s,stage_s,read_blocks,write_blocks
+direct,44591,pred-n6-ed,epyc7j13-256-0,4,8,2026-12-23T19:40:46+08:00,2026-12-23T19:40:46+08:00,2026-12-23T19:41:31+08:00,0,45,180,838248,pilot,63.535183,43.986068557947874,2184,88
+direct,44592,pred-n10-ed,epyc7j13-256-0,16,32,2026-12-23T19:41:48+08:00,2026-12-23T19:41:48+08:00,2026-12-23T19:46:44+08:00,0,296,4736,3768440,same,3628.8159560000004,295.818551317323,2184,96

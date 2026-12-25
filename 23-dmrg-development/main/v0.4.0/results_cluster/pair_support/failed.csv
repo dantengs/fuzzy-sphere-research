@@ -1,0 +1,2 @@
+job,N,tag,sha,receipt,accepted,start,end,node,slurm_s,physical_core_h
+44880,6,su6a,2a2fa48101801459eab28d6cf840e595600e5e07,5931943cb237230b6a4a7dea013f65624100bcf3ce55d5a7ce00e226a5cc872d,False,2026-12-24T18:19:36,2026-12-24T18:19:37,example-node-384-4,1.0,0.0011111111111111111

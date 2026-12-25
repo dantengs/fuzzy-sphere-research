@@ -1,0 +1,11 @@
+{
+  "id": "all-even-discrete-reduction-v2",
+  "protocol": "6b0e70f8555d087f334d96d9e1f42e398e6be68b830129f9e71150edda24f710",
+  "diagnosis_seal": "bfaa9dfa2bd412f29e65d9be9d644a53e5a37fe9cf317cc89b90cd97f81a7d72",
+  "preserve": "e1 spin/valley layout, operators, per-slice physical scaling, code and identity. All 20 previous e1 or n8v1 vacuum generations read-only. Preserve n8v1 failed attempts.",
+  "change": "32768 complex amplitudes per block with real/imag math.fsum for norm, one, two, independently centered Gram, J norms and energy. Old long reduction shadow at j=7 on the same corrected arms by linearity, no replay of propagation roundoff.",
+  "checks": "unchanged 1e-10 Gram subtraction and PSD, 1e-9 imaginary and N5 absolute comparison. No estimator or solver effects.",
+  "stages": ["all N5 cuts against sealed ed01", "N8 j=0", "N8 j=7", "N8 remaining ten cuts", "merge only after complete locks"],
+  "groups": [[11,1],[10,2],[9,3],[8,4],[6,5]],
+  "failure": "Each N8 cut committed once. Stop on failure, retain all evidence and diagnostics. No automatic resubmission."
+}

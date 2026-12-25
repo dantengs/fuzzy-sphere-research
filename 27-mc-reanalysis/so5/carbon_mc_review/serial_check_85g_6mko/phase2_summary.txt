@@ -1,0 +1,67 @@
+=== PHASE 2 QUANTITATIVE AUDIT SUMMARY ===
+[1] EXTRACTED INPUTS FROM arXiv:2611.20214v1:
+  - Primary Bootstrap Candidate (Eq. 18, Lambda=23): Delta_phi=0.613735, Delta_s=2.258388 (locked gbar*=0.5022429, slope y_s=+0.741612)
+  - All Bootstrap Variants Extracted: {'Lambda23_gt4_eq18_primary': {'Delta_phi': 0.613735, 'Delta_s': 2.258388, 'Delta_t': 1.464017, 'imposed_Delta_s_prime_gap': 4.0}, 'Lambda23_gt4_rounded': {'Delta_phi': 0.614, 'Delta_s': 2.258}, 'Lambda15_gt4': {'Delta_phi': 0.595, 'Delta_s': 2.201}, 'Lambda19_gt4': {'Delta_phi': 0.607, 'Delta_s': 2.24}, 'Lambda19_gt3.95': {'Delta_phi': 0.599, 'Delta_s': 2.199}}
+  - Table VI Tuned Singlet Sequence (N=5..12): [(5, 0.8643, 2.998), (6, 0.8614, 2.936), (7, 0.8716, 2.894), (8, 0.8904, 2.865), (9, 0.915, 2.845), (10, 0.9437, 2.831), (11, 0.9753, 2.822), (12, 1.00924, 2.816)]
+  - Fig. 6(a) Vector Cross-Check: {'page_number': 25, 'n_drawings': 65, 'has_embedded_images': False, 'left_panel_marker_candidates': 8}
+
+[2A-I] GLOBAL RG-TRAJECTORY FAIR COMPARISON (N_orb >= 25, 96 independent MC pts):
+  - BS_Fixed_1curv_NoFSE (k=17): chi2/dof=2651.994/79 (33.5695, p=0.000e+00), AIC=2685.99, BIC=2729.59, omega=None, max_lat_g=0.61489 (crosses_g*=True)
+  - BS_Fixed_1curv_FSE_lin_omegaFree (k=20): chi2/dof=252.959/76 (3.3284, p=7.161e-21), AIC=292.96, BIC=344.25, omega=1.71797, max_lat_g=0.52068 (crosses_g*=True)
+  - BS_Fixed_1curv_FSE_lin_omegaGeAnalytic0.77 (k=20): chi2/dof=252.959/76 (3.3284, p=7.161e-21), AIC=292.96, BIC=344.25, omega=1.71797, max_lat_g=0.52068 (crosses_g*=True)
+  - BS_Fixed_1curv_FSE_lin_omegaGeSingletGap1.0 (k=20): chi2/dof=252.959/76 (3.3284, p=7.161e-21), AIC=292.96, BIC=344.25, omega=1.71797, max_lat_g=0.52068 (crosses_g*=True)
+  - BS_Fixed_2curv_FSE_quad_omegaFree (k=22): chi2/dof=134.748/74 (1.8209, p=2.056e-05), AIC=178.75, BIC=235.16, omega=1.67087, max_lat_g=0.51193 (crosses_g*=True)
+  - BS_Fixed_1curv_FSE_thetaQuad_omegaFree (k=21): chi2/dof=205.428/75 (2.739, p=4.471e-14), AIC=247.43, BIC=301.28, omega=2.05473, max_lat_g=0.51998 (crosses_g*=True)
+  - CFP_Walking_NoFSE (k=19): chi2/dof=386.977/77 (5.0257, p=7.661e-43), AIC=424.98, BIC=473.7, omega=None, max_lat_g=0.51277 (crosses_g*=True)
+  - CFP_Walking_FSE_lin_omegaFree (k=22): chi2/dof=210.678/74 (2.847, p=4.710e-15), AIC=254.68, BIC=311.09, omega=0.2912, max_lat_g=0.50682 (crosses_g*=True)
+  - CFP_Walking_FSE_lin_omegaGe1.0 (k=22): chi2/dof=220.936/74 (2.9856, p=1.509e-16), AIC=264.94, BIC=321.35, omega=2.33589, max_lat_g=0.51792 (crosses_g*=True)
+
+[2A-II] WINDOW & HOLDOUT STABILITY (AIC & Holdout MSE on N_orb={137,193}):
+  * N>=13: BS_lin(omFree) chi2/dof=7.0002 (AIC=684.01, om=1.34854, ho=None) | BS_lin(om>=1) chi2/dof=7.0002 (AIC=684.01, ho=None) | CFP_NoFSE chi2/dof=8.628 (AIC=840.4, ho=None) | CFP_FSE_lin chi2/dof=4.0881 (AIC=411.92, ho=None)
+  * N>=49: BS_lin(omFree) chi2/dof=1.5808 (AIC=134.85, om=2.06514, ho=None) | BS_lin(om>=1) chi2/dof=1.5808 (AIC=134.85, ho=None) | CFP_NoFSE chi2/dof=2.3576 (AIC=181.81, ho=None) | CFP_FSE_lin chi2/dof=1.4514 (AIC=128.18, ho=None)
+  * N>=25,theta>=pi/4: BS_lin(omFree) chi2/dof=1.14 (AIC=72.74, om=1.7478, ho=None) | BS_lin(om>=1) chi2/dof=1.14 (AIC=72.74, ho=None) | CFP_NoFSE chi2/dof=2.2122 (AIC=116.91, ho=None) | CFP_FSE_lin chi2/dof=1.1696 (AIC=75.62, ho=None)
+  * Holdout(13..97->137,193): BS_lin(omFree) chi2/dof=8.4513 (AIC=547.08, om=1.3064, ho=5.1808) | BS_lin(om>=1) chi2/dof=8.4513 (AIC=547.08, ho=5.1808) | CFP_NoFSE chi2/dof=8.2736 (AIC=542.69, ho=10.9949) | CFP_FSE_lin chi2/dof=3.3958 (AIC=240.96, ho=9.2326)
+
+[2A-III] OMEGA PROFILE SCAN FOR BOOTSTRAP CANDIDATE (N_orb >= 25):
+  - omega=0.0800: chi2/dof=472.01/77 (6.13, p=4.33e-58), max_lat_g=0.48218
+  - omega=0.1500: chi2/dof=476.104/77 (6.1832, p=7.72e-59), max_lat_g=0.48681
+  - omega=0.2500: chi2/dof=483.085/77 (6.2738, p=4.05e-60), max_lat_g=0.49225
+  - omega=0.3500: chi2/dof=491.344/77 (6.3811, p=1.23e-61), max_lat_g=0.49653
+  - omega=0.5000: chi2/dof=506.813/77 (6.582, p=1.71e-64), max_lat_g=0.50265
+  - omega=0.6500: chi2/dof=493.822/77 (6.4133, p=4.29e-62), max_lat_g=0.50305
+  - omega=0.7725: chi2/dof=463.518/77 (6.0197, p=1.54e-56), max_lat_g=0.50373
+  - omega=0.9000: chi2/dof=427.225/77 (5.5484, p=5.58e-50), max_lat_g=0.5061
+  - omega=1.0000: chi2/dof=396.2/77 (5.1455, p=1.83e-44), max_lat_g=0.50778
+  - omega=1.2500: chi2/dof=321.084/77 (4.1699, p=1.49e-31), max_lat_g=0.51153
+  - omega=1.5000: chi2/dof=268.371/77 (3.4853, p=5.33e-23), max_lat_g=0.51639
+  - omega=2.0000: chi2/dof=275.045/77 (3.572, p=4.71e-24), max_lat_g=0.5265
+  - omega=2.5000: chi2/dof=360.062/77 (4.6761, p=3.65e-38), max_lat_g=0.53937
+  - omega=3.0000: chi2/dof=426.893/77 (5.5441, p=6.40e-50), max_lat_g=0.54802
+
+[2A-IV] LOCAL 2D FSS COLLAPSE & DIRECT BETA ZERO+SLOPE GLS AT gbar*_BS=0.502267:
+  - Local(N>=13) physical_U>=0_(theta_c<=pi/2): chi2/dof=3.7402 (p=6.88e-20, AIC=225.19), tc=1.32469, om=1.74087
+  - Local(N>=13) unconstrained_U<0_(theta_c<=2.5): chi2/dof=3.7402 (p=6.88e-20, AIC=225.19), tc=1.32467, om=1.74094
+  - Local(N>=13) Smooth_SlowFlow_6param_MatchedComplexity: chi2/dof=4.9034 (p=4.38e-31, AIC=291.49), tc=None, om=None
+  - Local(N>=25) physical_U>=0_(theta_c<=pi/2): chi2/dof=3.0014 (p=1.55e-11, AIC=156.07), tc=1.29687, om=2.29262
+  - Local(N>=25) unconstrained_U<0_(theta_c<=2.5): chi2/dof=3.0014 (p=1.55e-11, AIC=156.07), tc=1.29687, om=2.29266
+  - Local(N>=25) Smooth_SlowFlow_6param_MatchedComplexity: chi2/dof=2.284 (p=1.01e-06, AIC=121.63), tc=None, om=None
+  - Local(N>=49) physical_U>=0_(theta_c<=pi/2): chi2/dof=1.3485 (p=7.17e-02, AIC=64.59), tc=1.34937, om=2.06683
+  - Local(N>=49) unconstrained_U<0_(theta_c<=2.5): chi2/dof=1.3485 (p=7.17e-02, AIC=64.59), tc=1.34938, om=2.06668
+  - Local(N>=49) Smooth_SlowFlow_6param_MatchedComplexity: chi2/dof=0.9916 (p=4.85e-01, AIC=50.67), tc=None, om=None
+  - Empirical beta & slope at gbar*_BS: [{'pair': '(13,25)', 'ell_bar': 4.2459, 'beta_at_gstarBS': -0.08537, 'se_beta': 0.00315, 'slope_at_gstarBS': -0.07525, 'se_slope': 0.04141}, {'pair': '(25,49)', 'ell_bar': 5.9161, 'beta_at_gstarBS': -0.06662, 'se_beta': 0.00369, 'slope_at_gstarBS': -0.06417, 'se_slope': 0.0748}, {'pair': '(49,97)', 'ell_bar': 8.3031, 'beta_at_gstarBS': -0.03784, 'se_beta': 0.01141, 'slope_at_gstarBS': 0.33173, 'se_slope': 0.30881}, {'pair': '(69,137)', 'ell_bar': 9.8604, 'beta_at_gstarBS': -0.02705, 'se_beta': 0.01363, 'slope_at_gstarBS': 0.50884, 'se_slope': 0.48301}, {'pair': '(97,193)', 'ell_bar': 11.6972, 'beta_at_gstarBS': -0.05284, 'se_beta': 0.01583, 'slope_at_gstarBS': 0.48773, 'se_slope': 0.507}]
+  - Joint (beta=0, slope=+0.7416) GLS test: [{'omega': 0.15, 'joint_chi2_dof8': 60.795, 'p_value': 3.2533906317684524e-10, 'c0_val_fse': -0.06729, 'c1_slope_fse': -0.7255}, {'omega': 0.3, 'joint_chi2_dof8': 35.99, 'p_value': 1.7634850546410393e-05, 'c0_val_fse': -0.06529, 'c1_slope_fse': -0.69171}, {'omega': 0.5, 'joint_chi2_dof8': 15.278, 'p_value': 0.05396568882160024, 'c0_val_fse': -0.06224, 'c1_slope_fse': -0.64795}, {'omega': 0.7725, 'joint_chi2_dof8': 6.76, 'p_value': 0.5627069764429091, 'c0_val_fse': -0.05761, 'c1_slope_fse': -0.59091}, {'omega': 1.0, 'joint_chi2_dof8': 13.979, 'p_value': 0.08232323558943061, 'c0_val_fse': -0.0535, 'c1_slope_fse': -0.5457}, {'omega': 1.5, 'joint_chi2_dof8': 62.646, 'p_value': 1.4068296694614345e-10, 'c0_val_fse': -0.04439, 'c1_slope_fse': -0.45434}, {'omega': 2.0, 'joint_chi2_dof8': 138.508, 'p_value': 4.8475475728454606e-26, 'c0_val_fse': -0.03595, 'c1_slope_fse': -0.37418}]
+  - Bootstrap (Lambda, g_t) Variants Stability: {"Lambda23_gt4_eq18_primary": {"Delta_phi": 0.613735, "Delta_s": 2.258388, "gbar_star": 0.5022429, "slope_ys": 0.741612, "BS_lin_omegaFree_chi2_dof": 3.3284, "BS_lin_omegaFree_AIC": 292.96, "BS_lin_omegaFree_omega": 1.71797, "BS_lin_omegaGe1_chi2_dof": 3.3284, "BS_lin_omegaGe1_AIC": 292.96, "CFP_NoFSE_AIC": 424.98, "CFP_FSE_lin_AIC": 254.68}, "Lambda23_gt4_rounded": {"Delta_phi": 0.614, "Delta_s": 2.258, "gbar_star": 0.5023928, "slope_ys": 0.742, "BS_lin_omegaFree_chi2_dof": 3.3287, "BS_lin_omegaFree_AIC": 292.98, "BS_lin_omegaFree_omega": 1.7173, "BS_lin_omegaGe1_chi2_dof": 3.3287, "BS_lin_omegaGe1_AIC": 292.98, "CFP_NoFSE_AIC": 424.98, "CFP_FSE_lin_AIC": 254.68}, "Lambda15_gt4": {"Delta_phi": 0.595, "Delta_s": 2.201, "gbar_star": 0.4915288, "slope_ys": 0.799, "BS_lin_omegaFree_chi2_dof": 3.4981, "BS_lin_omegaFree_AIC": 305.85, "BS_lin_omegaFree_omega": 1.70028, "BS_lin_omegaGe1_chi2_dof": 3.4981, "BS_lin_omegaGe1_AIC": 305.85, "CFP_NoFSE_AIC": 424.98, "CFP_FSE_lin_AIC": 254.68}, "Lambda19_gt4": {"Delta_phi": 0.607, "Delta_s": 2.24, "gbar_star": 0.4984175, "slope_ys": 0.76, "BS_lin_omegaFree_chi2_dof": 3.3799, "BS_lin_omegaFree_AIC": 296.87, "BS_lin_omegaFree_omega": 1.71226, "BS_lin_omegaGe1_chi2_dof": 3.3799, "BS_lin_omegaGe1_AIC": 296.87, "CFP_NoFSE_AIC": 424.98, "CFP_FSE_lin_AIC": 254.68}, "Lambda19_gt3.95": {"Delta_phi": 0.599, "Delta_s": 2.199, "gbar_star": 0.4938355, "slope_ys": 0.801, "BS_lin_omegaFree_chi2_dof": 3.4883, "BS_lin_omegaFree_AIC": 305.11, "BS_lin_omegaFree_omega": 1.69409, "BS_lin_omegaGe1_chi2_dof": 3.4883, "BS_lin_omegaGe1_AIC": 305.11, "CFP_NoFSE_AIC": 424.98, "CFP_FSE_lin_AIC": 254.68}}
+  - Multi-Ratio Check at N=193, theta_max: {"Q_7/8_3/8": {"BS_CFT_pred": 0.49776, "MC_N193_thetaMax": 0.48107, "MC_sigma": 0.00706, "z_diff_from_BS_at_thetaMax": -2.36}, "Q_1_1/2": {"BS_CFT_pred": 0.6535, "MC_N193_thetaMax": 0.65235, "MC_sigma": 0.01357, "z_diff_from_BS_at_thetaMax": -0.09}, "Q_1_7/12": {"BS_CFT_pred": 0.75266, "MC_N193_thetaMax": 0.7543, "MC_sigma": 0.01486, "z_diff_from_BS_at_thetaMax": 0.11}, "R_012": {"BS_CFT_pred": 7.77621, "MC_N193_thetaMax": 7.00202, "MC_sigma": 0.1008, "z_diff_from_BS_at_thetaMax": -7.68}, "R_0123": {"BS_CFT_pred": 16.55241, "MC_N193_thetaMax": 15.6417, "MC_sigma": 0.36435, "z_diff_from_BS_at_thetaMax": -2.5}}
+
+[2B] PRIOR-FREE FUZZY-SPHERE TUNED SINGLET SEQUENCE EXTRAPOLATION (N=5..12):
+  - First diffs: [-0.062, -0.042, -0.029, -0.02, -0.014, -0.009, -0.006] | Ratios: [0.6774, 0.6905, 0.6897, 0.7, 0.6429, 0.6667]
+  - Aitken Delta^2 sequence: [{'triple_N': [5, 6, 7], 'aitken_Delta_s_inf': 2.8058}, {'triple_N': [6, 7, 8], 'aitken_Delta_s_inf': 2.80031}, {'triple_N': [7, 8, 9], 'aitken_Delta_s_inf': 2.80056}, {'triple_N': [8, 9, 10], 'aitken_Delta_s_inf': 2.79833}, {'triple_N': [9, 10, 11], 'aitken_Delta_s_inf': 2.8058}, {'triple_N': [10, 11, 12], 'aitken_Delta_s_inf': 2.804}]
+  - Window 5..12: pow_N -> 2.76492 (alpha=1.7899, max_res=0.002224, dither95=[2.763, 2.7668]) | pow_q -> 2.75371 (alpha_q=1.3966, res=0.002533) | lin_1/N -> 2.6751 (res=0.00966) | lin_1/sqrtN -> 2.47094 (res=0.014545) | quad_1/N -> 2.75663 (res=0.002336)
+  - Window 6..12: pow_N -> 2.77728 (alpha=2.0847, max_res=0.001227, dither95=[2.7747, 2.7793]) | pow_q -> 2.77137 (alpha_q=1.6975, res=0.00138) | lin_1/N -> 2.68837 (res=0.006636) | lin_1/sqrtN -> 2.51705 (res=0.009045) | quad_1/N -> 2.78227 (res=0.00124)
+  - Window 7..12: pow_N -> 2.78627 (alpha=2.4275, max_res=0.000695, dither95=[2.7837, 2.789]) | pow_q -> 2.78305 (alpha_q=2.037, res=0.000743) | lin_1/N -> 2.70177 (res=0.004212) | lin_1/sqrtN -> 2.55774 (res=0.005419) | quad_1/N -> 2.8053 (res=0.000603)
+  - Window 8..12: pow_N -> 2.79293 (alpha=2.8346, max_res=0.000379, dither95=[2.7892, 2.7966]) | pow_q -> 2.79115 (alpha_q=2.4324, res=0.000398) | lin_1/N -> 2.71493 (res=0.002388) | lin_1/sqrtN -> 2.59415 (res=0.002955) | quad_1/N -> 2.82594 (res=0.000327)
+  - Window 9..12: pow_N -> 2.79861 (alpha=3.4107, max_res=6e-06, dither95=[2.7922, 2.8029]) | pow_q -> 2.79768 (alpha_q=2.9807, res=1.2e-05) | lin_1/N -> 2.72757 (res=0.001336) | lin_1/sqrtN -> 2.62682 (res=0.001594) | quad_1/N -> 2.84751 (res=3.9e-05)
+  - Holdout (Train N=5..10 -> Predict 11,12): {'actual_11_12': [2.822, 2.816], 'free_power_N_train5..10': {'Delta_s_inf_hat': 2.7465, 'pred_11_12': [2.81846, 2.80916], 'abs_err_11_12': [0.00354, 0.00684]}, 'linear_1_over_N_train7..10': {'Delta_s_inf_hat': 2.68207, 'pred_11_12': [2.81621, 2.80503], 'abs_err_11_12': [0.00579, 0.01097]}, 'quad_1_over_N_train5..10': {'Delta_s_inf_hat': 2.72878, 'pred_11_12': [2.81817, 2.80861], 'abs_err_11_12': [0.00383, 0.00739]}}
+  - Exact +/-0.0005 Rounding-Box Feasible Delta_s_inf Intervals: {'grid_searched': [1.8, 3.02], '1term_power_N_ge_5': [], '1term_power_N_ge_7': [], '2term_same_sign_power_N_ge_5': [], '2term_monotone_decreasing_competing_N_ge_5': []}
+  - Log-walking fits: {'free_Delta_inf_log': {'Delta_s_inf': 2.64392, 'A': 0.28078, 'N0': 2.26892, 'max_abs_resid': 0.003504}, 'marginal_Delta_inf_fixed_3_log': {'max_abs_resid': 0.069416}}
+  - Tuned coupling g_*(N) convergence audit: {'first_diffs_dg_star': [-0.0029, 0.0102, 0.0188, 0.0246, 0.0287, 0.0316, 0.03394], 'second_diffs_d2g_star': [0.0131, 0.0086, 0.0058, 0.0041, 0.0029, 0.00234], 'power_fit_N6..12_exponent_beta_g': 0.0096, 'power_fit_N6..12_g_inf': 23.1498, 'converging_for_N_le_12': False}

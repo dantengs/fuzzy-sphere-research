@@ -1,0 +1,21 @@
+{
+  "schema": "afdet-fast-v1",
+  "base": "774f4c703c658a2851921ce40b8db8ac8f2e639e:mc (par03). N=5 serialized paths and raw reference may come from efc45e514686c8f0cd7b62738204d5c3f025f877:mc (mc01).",
+  "scope": "Sealed offline replay only. No propagation, seed changes, new physical samples, pairing changes or reference data. Use the original analysis.py and compare.py byte-for-byte. N5 before N6, no N6 checks until authorized.",
+  "algebra": [
+    "One fixed-row Laplace expansion suffices for G. Differentiate each row once for the transverse field.",
+    "Compute V0 and V1 contractions once with separate real and imaginary products. Exchange negates only V0. Sum all four parity and conjugation terms with weight 1/4.",
+    "Reuse small overlap minors, including six distinct three-row factors at N6. A rotated ket and its pair amplitudes serve four matched bras. Reassemble in the original p,d order."
+  ],
+  "stages": [
+    "--check N checks frozen tests, partition coverage, complementary minors, singular overlap and manufactured full matching against original.",
+    "--bench N uses three alternating full-grid trials per node, 128 synthetic pairs per thread per trial. Require each comparison to pass and ratio of median baseline to median optimized time > 1.05.",
+    "--audit N PATH uses original read-only raw.bin.paths. Check all eight time-level tiles of edge 173 plus full group with packet base 0 for each tile, no benchmark data mixed.",
+    "--reuse N verifies linked histories, then same --worker and --merge layout and single analysis. verify.py OLD_DIR NEW_DIR N runs in a separate working directory. Stop on any failed stage."
+  ],
+  "tolerances": {
+    "numeric": "Finite, |difference| <= 1e-10 max(1,|old|,|new|). Count all unequal float64 encodings separately. Input paths must be byte-identical.",
+    "se": "Final matrix and energy SE also require |difference| <= 1e-12 + 1e-4 |old SE|.",
+    "coverage": "All raw tiles, G/K and raw roots for full, 64 single and 2016 double deletions at both beta and three levels; corrected roots, standard errors, covariance and estimate consistency. Existing independent physics gates unchanged."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ED_rows": 32,
+  "energy_and_W_max_error": 2.220446049250313e-15,
+  "recomputed_profile_max_error": 0.0,
+  "matches": 96,
+  "conditional_rows": 248,
+  "attempts": 744,
+  "failures": 0,
+  "W_coverage": 16,
+  "monotonicity_both_units": true
+}

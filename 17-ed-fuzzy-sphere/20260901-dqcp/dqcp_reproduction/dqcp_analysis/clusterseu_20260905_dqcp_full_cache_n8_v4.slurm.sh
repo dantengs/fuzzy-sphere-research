@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=dqcp-fcache-n8-v4
+#SBATCH --partition=7day
+#SBATCH --constraint=amd
+#SBATCH --exclude=example-node-384-4
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=48
+#SBATCH --threads-per-core=1
+#SBATCH --hint=nomultithread
+#SBATCH --mem=48G
+#SBATCH --time=24:00:00
+#SBATCH --no-requeue
+#SBATCH --array=1-10%10
+set -euo pipefail
+source /nfs/work/researcher/fuzzy_sphere_so5_dqcp_20260830/project/dqcp_analysis/clusterseu_20260905_dqcp_full_cache_common_v4.sh
+verify_deployment
+verify_runtime_v2
+run_full_cache_shard_v4 8

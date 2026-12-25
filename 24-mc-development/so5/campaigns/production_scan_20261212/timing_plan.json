@@ -1,0 +1,94 @@
+{
+  "points": [
+    {
+      "config": "timing_N8_g0p5.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N8_g1p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N8_g3p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N12_g0p5.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N12_g1p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N12_g3p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N16_g0p5.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N16_g1p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N16_g3p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N20_g0p5.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N20_g1p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N20_g3p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N24_g0p5.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N24_g1p0.json",
+      "chains": [
+        0
+      ]
+    },
+    {
+      "config": "timing_N24_g3p0.json",
+      "chains": [
+        0
+      ]
+    }
+  ]
+}

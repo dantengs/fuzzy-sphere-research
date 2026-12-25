@@ -1,0 +1,31 @@
+FINAL RE-REVIEW: PROCEED TO EXTRACTED FULL REPLAY.
+The initially reported numerical gate finding below is RESOLVED in the current runner. Static reread confirms all three checks immediately follow the correct producing stage, use freshly written summaries, and raise on missing/nonmatching fields. TestSuite count fix also confirmed. Root reports all 9 runner fixtures passed; this reviewer did not independently execute the fixture suite or full replay. No remaining blocking integration issue found. Current equality helper permits Python numeric/bool equivalences (0 == False, 1 == True); the controlled summary writers emit known JSON types, so this is not a blocker for the current delivery. No additional permission is needed to run the already-authorized extraction verification. The detailed initial finding and path/runtime inspection follow for audit history.
+REPLAY RUNNER INDEPENDENT REVIEW — 2026-10-19
+
+Scope: tools/replay_audits.py and direct imported module integration only. No scientific conclusions or source inputs changed. This is a bounded static review, not a full replay receipt. No process/audit mode was executed against the original audit directory.
+
+P1 integration finding: PASS is not presently fail-closed on audit mismatches.
+- kk/independent_kk_audit.py audit() accumulates anomalies, writes inventory_summary.json with arithmetic_anomalies, then returns normally.
+- kk/check_primitives.py audit() accumulates errors, writes primitive_reconstruction_summary.json with discrepancy_count, then returns normally.
+- ope/audit_primitives.py main() writes primitive_summary.json with calibration_all_passed and returns normally even when that boolean is false.
+- replay_audits.py calls these methods without validating those fields and then unconditionally prints status PASS. subprocess(check=True) cannot catch a mismatch that never becomes a nonzero exit.
+Required correction: after each corresponding stage, read its just-written summary, require arithmetic_anomalies == 0, discrepancy_count == 0, and calibration_all_passed is True; require expected keys/types rather than silently defaulting absent fields to success. Preserve findings that are intentionally diagnostic (e.g. historical changed primitive rows, paper label corrections); those are not replay failures. Add positive and negative fixtures for the summary gates. Alternatively rename completion to execution_completed and explicitly surface validation state, but the promised strict replay is better served by a failing exit on arithmetic/calibration mismatch.
+
+Previously reported TestSuite length issue: current reread confirms repaired. suite_or_halt now returns result.testsRun; root_replay uses that return for its receipt. New countTestCases test is appropriate.
+
+Path-binding inspection: no additional binding defect found in normal CLI all/root/kk/ope invocation.
+- root: PROJECT, PACKAGE, RESULT are patched before process functions; HERE derives from the extracted root_audit.py. Git is invoked read-only with -C PROJECT.
+- kk: RELEASE, KKROOT, SPECTRUM, OLD are patched before audit. check_primitives imports KKROOT from independent_kk_audit only after that patched module is registered under the exact name in sys.modules. summarize_science obtains the same extracted HERE.
+- ope: oracle is registered under its imported name before geometry/primitives imports. oracle.HERE points to extracted ope. geometry RELEASE and OLD, primitive ANALYSIS/RELEASE/OLD/FULL11, component ROOT and legacy join OLD are patched before calls. geometry.BASE is stale after extraction but only used to initialize RELEASE/OLD, both overwritten; no later BASE access was found.
+- outputs use module HERE and therefore the extracted directory. No source-file writer was found along invoked paths. root's remote-script generator is not invoked by this runner. No SSH call is made.
+- each CLI mode runs in its own subprocess under mode all, avoiding cross-runtime or stale-module reuse. The fixed strings stored as provenance are evidence data, not active output paths.
+
+Runtime inspection: split root+kk under numpy/pandas and OPE under numpy/scipy is consistent with the imported modules. Both dependency checks precede any real-data stage under mode all. Single-stage modes do not run this preflight, but missing dependencies fail upon import before that stage's audit operations. tarfile extraction with filter='data' is available in the stated Python 3.12 runtime.
+
+Archive handling: only the twelve expected regular N5..N10 .bin/.toml members are extracted, with duplicate/missing/name inventory rejection and data filter. Extra nonregular members are ignored, not extracted. Primitive .bin content is subsequently SHA checked against its TOML. No directory traversal write path was found.
+
+Remaining integration limits, not new blocker findings:
+- Source validation currently checks only frozen release directory presence. Full replay also needs referenced historical analysis files, the two original release ZIPs, local Git executable/history/tag/branch and the bundled fresh_remote_snapshot. A missing dependency fails during the respective stage, potentially after earlier stages have written their new outputs. This is acceptable for the stated same-source-project replay but should be explicit in instructions.
+- The final PASS receipt should mean the named root/KK/OPE audits passed; reviewer standalone scripts are not invoked by this runner.
+- No end-to-end extraction result is claimed by this review. Root should run its next full replay against _verification/scientific_audit_v1_20261019 after fixing the mismatch gates.
+

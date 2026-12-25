@@ -1,0 +1,17 @@
+n = 10
+L = 3
+q1 = 1
+q2 = 0
+p = 1
+expected_dimension = 3398958
+requested_states = 24
+guard_states = 8
+blocksize = 24
+ncv = 192
+tolerance = 1e-10
+maxiter = 800
+cluster_tolerance = 1e-08
+dense_limit = 1000
+seed = 20261037
+native_threads = 64
+workers = 64

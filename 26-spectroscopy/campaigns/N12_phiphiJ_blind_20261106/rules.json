@@ -1,0 +1,30 @@
+{
+  "N": 12,
+  "state_selection": {
+    "phi": {"L": 0, "C2": 2, "P": -1},
+    "J": {"L": 1, "C2": 3, "P": 1},
+    "ordering": "Lowest energy in each quantum number sector, selected before using any OPE matrix element. Require support from raw KK data."
+  },
+  "Delta_max": 6.25,
+  "family_max_level": 7,
+  "family_Delta_margin": 0.5,
+  "family_rule": {"null_singular_value": 0.3, "identity_has_no_family": true},
+  "descendant_span_option": "B",
+  "raw_class_weight": 0.90,
+  "sensitivity_weight_gates": [0.85, 0.95],
+  "kappa_rule": {"pool_sizes": [6, 7, 8, 9, 10], "search_range": [0.001, 0.31622776601683794], "width": 0.25},
+  "kappa_sensitivity_factors": [0.3333333333333333, 3.0],
+  "L2_sensitivity_prefix_sizes": [54, 27],
+  "tolerances": {
+    "C2": 1e-5,
+    "energy": 1e-8,
+    "basis": 1e-8,
+    "matrix_abs": 1e-10,
+    "cross_route_matrix_abs": 1e-7
+  },
+  "answer_policy": {
+    "allow": ["raw spectra and operator checkpoints", "window, basis and run identities", "normalisation constants", "frozen group and spin conventions"],
+    "exclude": ["old numerical coefficients", "old P/D results", "published tables", "derived raw_current_control.toml", "xy_blocks_raw.csv values", "prior extrapolations"],
+    "exception_metadata": "Read only sector, basis, spin, raw state index, C2 and energy from ope3_phiphi_spin.csv to identify columns of the production checkpoint. Byte-level SHA verification can cover excluded files without parsing their values."
+  }
+}

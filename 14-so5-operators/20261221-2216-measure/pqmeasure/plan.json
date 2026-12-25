@@ -1,0 +1,15 @@
+{
+  "id": "pqmeasure-5g1-fixed-v1",
+  "fields": "score/fresh01 chain 0 measurement 0, then all targets from estats/replay/job-43214/sealed/evidence.json, no reselection. Verify original receipts, runtime, field digest and production dimensions.",
+  "scope": "N5 g=1 dt=.04, slices=200, 12 symmetric cut pairs. Fixed reconstruction only. No new measurements from a Markov chain, no spectral data. Cases and hashes stay private.",
+  "baseline": "Unmodified core, same compiler options, pinned single thread. Compare to production trace and p07/audit/fixed.insert on the same layers.",
+  "gates": {
+    "regression_strict": 1e-10,
+    "regression_error": "max component abs(new-ref)/max(1,abs(ref)) over every complex array, including all non-target channels, Green blocks and diagnostics. Same promotion/refinement decisions.",
+    "independent_strict": 2e-8,
+    "independent_error": "p07 fixed.error for one, late, two ordered matrix, j, jm and energy at every requested position using direct exterior-power insertions.",
+    "guards": "Keep all 201 cuts and all four QR histories, QR residual, overlap SVD, projection, spread and refinement criteria. Use a separate shadow build to check every skipped triangular SVD against its bound. No fast-math or changed precision."
+  },
+  "timing": "Reference profile once per case. After correctness, 5 alternating reference and candidate rounds on same core per case. Per round 2 warm calls, 12 Green, 48 observation, 48 spin and 48 Wick repetitions, 12 combined Green plus full observation repetitions. Report all rounds and median ratio. No sampling or disk time in kernels. Separate process RSS.",
+  "failure": "Stop on any failure, retain all files, diagnose before a new version. No threshold or sample changes."
+}

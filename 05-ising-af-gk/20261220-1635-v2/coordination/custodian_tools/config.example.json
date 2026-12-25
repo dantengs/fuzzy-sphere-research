@@ -1,0 +1,54 @@
+{
+  "schema": "custodian-config/2",
+  "constraint": "epyc9755",
+  "ops": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops",
+  "run": "REQUIRED_NEW_RUN_ABSOLUTE_PATH",
+  "root": "REQUIRED_NEW_PRIVATE_CUSTODIAN_ABSOLUTE_PATH",
+  "bundle": "REQUIRED_FROZEN_BUNDLE_ABSOLUTE_PATH",
+  "python": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops/runtime/bin/python",
+  "node": "REQUIRED_ACTUAL_REGISTERED_PREFLIGHT_NODE",
+  "bundle_sha256": "REQUIRED_BUNDLE_SHA256",
+  "registration_sha256": "REQUIRED_PRE_EXECUTION_REGISTRATION_SHA256",
+  "jobs": {
+    "mc": "REQUIRED_MC_JOB",
+    "ed": "REQUIRED_ED_JOB",
+    "preflight": "REQUIRED_PREFLIGHT_JOB"
+  },
+  "preflight": {
+    "directory": "REQUIRED_PRIVATE_PREFLIGHT_DIR",
+    "scheduler_path": "REQUIRED_REGISTERED_PREFLIGHT_TERMINAL_RECORD",
+    "scheduler_sha256": "REQUIRED_REGISTERED_RECORD_SHA256",
+    "box_sha256": "REQUIRED_PREFLIGHT_BOX_SHA256"
+  },
+  "node_selection": {
+    "path": "REQUIRED_NODE_SELECTION_JSON",
+    "sha256": "REQUIRED_INDEPENDENT_NODE_SELECTION_SHA256"
+  },
+  "scope_member": "evidence/reviews/REQUIRED_INDEX-CUSTODY_SCOPE.md",
+  "deployment_resources": {
+    "mc": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "4G",
+      "walltime": "12:00:00"
+    },
+    "ed": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "walltime": "01:00:00"
+    },
+    "audit": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "walltime": "01:00:00"
+    },
+    "preflight": {
+      "partition": "normal",
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "walltime": "00:10:00"
+    }
+  }
+}

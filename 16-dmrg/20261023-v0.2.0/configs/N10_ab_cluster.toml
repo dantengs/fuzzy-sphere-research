@@ -1,0 +1,18 @@
+# v0.2.0 SU(2)_A x SU(2)_B scheme, N=10 at Tcc g(10)=0.9437; compare with Tcc ope3 N10 and v0.1.0 results/N10_gstar.
+scheme = "su2xsu2"
+N = 10
+g = 0.9437
+out = "/nfs/work/researcher/dqcp_dmrg/v0.2.0/results/N10_ab"
+scratch_root = "/tmp/fsdmrg_N10_ab"
+n_threads = 64
+stack_mem_gb = 40
+bond_dims = [1000, 2000, 4000, 6000]
+sweeps_per_stage = 12
+stage_tol = 1e-6
+final_tol = 1e-9
+reinject_eps = 1e-3
+lambda_C = 5.0
+proj_weight = 20.0
+iprint = 1
+dav_max_size = 16
+lowmem_noise = true

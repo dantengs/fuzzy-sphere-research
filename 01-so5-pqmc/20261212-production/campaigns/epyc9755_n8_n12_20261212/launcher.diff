@@ -1,0 +1,32 @@
+--- git/cluster/chain.sbatch
++++ stage/cluster/chain.sbatch
+@@ -4,8 +4,8 @@
+ #SBATCH --ntasks=1
+ #SBATCH --cpus-per-task=1
+ #SBATCH --hint=nomultithread
+-#SBATCH --mem=4G
+-#SBATCH --time=00:20:00
++#SBATCH --mem=2G
++#SBATCH --time=08:00:00
+ set -euo pipefail
+ release=$(realpath "$1")
+ out=$(realpath -m "$2")
+@@ -18,6 +18,7 @@
+ [[ "$snapshot" = "${DQCP_SNAPSHOT:?submit via frontend.submit}" ]]
+ export DQCP_SNAPSHOT=$snapshot
+ export PYTHONPATH="$release/src" PYTHONDONTWRITEBYTECODE=1
++export OPENBLAS_CORETYPE=Zen NPY_DISABLE_CPU_FEATURES=AVX512F
+ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+ exe=$release/build/dqcp_cpu
+ mkdir -p "$out/audit"
+--- git/frontend/run.py
++++ stage/frontend/run.py
+@@ -51,7 +51,7 @@
+         start=time.monotonic()
+         try:
+             with (logs/(attempt+".stderr")).open("x") as err:
+-                proc=subprocess.Popen(cmd,env={"LC_ALL":"C","OPENBLAS_NUM_THREADS":"1",
++                proc=subprocess.Popen(cmd,env={"LC_ALL":"C","OPENBLAS_NUM_THREADS":"1","OPENBLAS_CORETYPE":"Zen",
+                                      "OMP_NUM_THREADS":"1"},stderr=err,stdout=subprocess.PIPE,text=True)
+                 try:
+                     output=proc.stdout.read()

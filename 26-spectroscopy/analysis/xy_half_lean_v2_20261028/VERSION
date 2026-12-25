@@ -1,0 +1,8 @@
+stageB-v2-lean v2.0.0  (frozen 2026-10-28 for production)
+code/xy_half_lean.jl            sha256 e1ed38a00de814e914c8f3d3409bf750ce42c5d2a03ee161e1988573dc8ff954  (LEAN_VERSION="stageB-v2-lean")
+jobs/N12_half_lowL_windows.sbatch sha256 ef50e0659dd8cb891700245fb4f8b318555ebb7491f3185aa856bac874dc7a58
+jobs/N12_half_lowL_kkope.sbatch   sha256 d3b3d093c6d39392adb19037df8292043544e4623cd1c2fca1c6efde94847589
+gate: R1 N8 regression vs frozen 53d551, LEAN_REGRESS_N8_ALL_PASS in logs/regress_N8-cmp-5820.out (lean_compare.jl 8f097e22)
+Tcc commit 232da369f399e6ec09574dc5f1a67df1e6352a6a
+jobs/N12_half_lowL_windows_xeon96.sbatch sha256 (see RELEASE_v2.0.0.sha256 on cluster)  (added 2026-10-28: xeon 96-core variant of the windows job; only cpus/threads differ)
+cluster: /nfs/work/researcher/Tcc_XY_Lean_20261028 (files read-only; manifest RELEASE_v2.0.0.sha256)

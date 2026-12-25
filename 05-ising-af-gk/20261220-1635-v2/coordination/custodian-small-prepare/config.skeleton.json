@@ -1,0 +1,54 @@
+{
+  "bundle": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops/frozen-small",
+  "bundle_sha256": "d2fa045ef13f3078f7de4a78b7ecd816581271ecea02497092f9f2ca6477ccac",
+  "constraint": "epyc9755",
+  "deployment_resources": {
+    "audit": {
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "partition": "normal",
+      "walltime": "01:00:00"
+    },
+    "ed": {
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "partition": "normal",
+      "walltime": "01:00:00"
+    },
+    "mc": {
+      "cpus_per_task": 1,
+      "memory": "4G",
+      "partition": "normal",
+      "walltime": "12:00:00"
+    },
+    "preflight": {
+      "cpus_per_task": 1,
+      "memory": "2G",
+      "partition": "normal",
+      "walltime": "00:10:00"
+    }
+  },
+  "jobs": {
+    "ed": null,
+    "mc": null,
+    "preflight": "32028"
+  },
+  "node": "example-node-384-0",
+  "node_selection": {
+    "path": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops/preflight-small/node-selection.json",
+    "sha256": "849b66406c7bc02be7ebf5fe8c3c6866534cb6d2f9fee515b52a563b860ee81c"
+  },
+  "ops": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops",
+  "preflight": {
+    "box_sha256": "98a8c8e93d7e98a556662c762cdec7c429a7dbd772d88a4c1d65945b62083347",
+    "directory": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops/preflight-small",
+    "scheduler_path": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops/custodian-small/preflight-job-32028.txt",
+    "scheduler_sha256": "5fb0d1ac4952ed5a9e6cc1ba71b2e77d25691247a1d9d781b1e04cfd8cd03dd5"
+  },
+  "python": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops/runtime/bin/python",
+  "registration_sha256": "4840e7ba8a5d81a3ef915318652614c25a72f2a84f3f1a443fa682e8f1364086",
+  "root": "/nfs/work/researcher/ising_af_gk_v2_20261220_ops/custodian-small",
+  "run": "/nfs/work/researcher/ising_af_gk_v2_20261220_run_small",
+  "schema": "custodian-config/2",
+  "scope_member": "evidence/reviews/2-CUSTODY_SCOPE.md"
+}

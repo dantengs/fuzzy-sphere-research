@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase2_half_csc_formal_evidence.schema.json",
+  "title": "Phase 2 formal evidence wrapper",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","status","exit_code","contract_sha256","git_branch","git_head","git_status","command","process","receipt_relative_path","receipt_sha256","component_relative_path","component_sha256","stdout_relative_path","stdout_sha256","stderr_relative_path","stderr_sha256","telemetry_relative_path","telemetry_sha256","source_manifest_relative_path","source_manifest_sha256"],
+  "properties": {
+    "schema_version":{"const":"phase2-half-csc-formal-evidence-v1"}, "status":{"enum":["computed_unvalidated","failed"]}, "exit_code":{"type":"integer"},
+    "contract_sha256":{"$ref":"#/$defs/sha"}, "git_branch":{"type":"string","minLength":1}, "git_head":{"type":"string","pattern":"^[0-9a-f]{40}$"}, "git_status":{"type":"array","items":{"type":"string"}}, "command":{"type":"string","minLength":1},
+    "process":{"type":"object","additionalProperties":false,"required":["pid","invocation_uuid","started_utc","ended_utc"],"properties":{"pid":{"type":"integer","minimum":1},"invocation_uuid":{"type":"string","minLength":1},"started_utc":{"type":"string","format":"date-time"},"ended_utc":{"type":"string","format":"date-time"}}},
+    "receipt_relative_path":{"const":"phase2_receipt.json"}, "receipt_sha256":{"$ref":"#/$defs/sha"}, "component_relative_path":{"const":"phase2_component.json"}, "component_sha256":{"$ref":"#/$defs/sha"}, "stdout_relative_path":{"const":"stdout.log"}, "stdout_sha256":{"$ref":"#/$defs/sha"}, "stderr_relative_path":{"const":"stderr.log"}, "stderr_sha256":{"$ref":"#/$defs/sha"}, "telemetry_relative_path":{"const":"external_gpu_telemetry.json"}, "telemetry_sha256":{"$ref":"#/$defs/sha"}, "source_manifest_relative_path":{"const":"source_manifest.json"}, "source_manifest_sha256":{"$ref":"#/$defs/sha"}
+  },
+  "$defs":{"sha":{"type":"string","pattern":"^[0-9a-f]{64}$"}}
+}

@@ -1,0 +1,280 @@
+--- a/backend/greens.cpp
++++ b/backend/greens.cpp
+@@ -6,8 +6,8 @@
+ #include <quadmath.h>
+ #include <utility>
+ 
+-extern "C" int dqcp_v2_history(int,int,int,int,double,double,const transport::Z*,
+-                              transport::Z*,double*,transport::Z*,double*) noexcept;
++int measurement_history(int,int,int,double,double,const transport::Z*,
++                        transport::Z*,double*,transport::Z*,double*) noexcept;
+ extern "C" const char* dqcp_v2_transport_error() noexcept;
+ 
+ namespace dqcp {
+@@ -63,11 +63,11 @@
+     History(Path& p,const Dense& layers,const Dense& trial,bool forward)
+         : frames((p.L+1)*p.dn), upper(forward?size_t(p.L)*p.n*p.n:0), vol(p.L+1) {
+         std::copy(trial.begin(),trial.end(),frames.begin());
+-        double diag[2]{};
+-        int status=dqcp_v2_history(p.d,p.n,p.L,1,p.cfg.max_condition,p.cfg.max_residual,
+-                                   layers.data(),frames.data(),vol.data(),forward?upper.data():nullptr,diag);
++        double residual=0;
++        int status=measurement_history(p.d,p.n,p.L,p.cfg.max_condition,p.cfg.max_residual,
++                                       layers.data(),frames.data(),vol.data(),forward?upper.data():nullptr,&residual);
+         if (status) throw std::runtime_error(std::string("Green QR history: ")+dqcp_v2_transport_error());
+-        p.result.qr_residual=std::max(p.result.qr_residual,diag[1]);
++        p.result.qr_residual=std::max(p.result.qr_residual,residual);
+     }
+ };
+ 
+--- a/backend/observables.cpp
++++ b/backend/observables.cpp
+@@ -62,6 +62,7 @@
+ class Wick {
+     const int n, d, size, groups;
+     const double* w;
++    std::vector<int> lo, end;
+     Vec down, factors, products, xg, xh, exchange;
+ 
+     const double* mode(int i, int s) const {
+@@ -73,7 +74,7 @@
+     void vertex(int i, const Z* density, Z* out) const {
+         for (int a=0; a<n; ++a) for (int c=0; c<n; ++c) {
+             Z v00{}, v01{}, v10{}, v11{};
+-            for (int s=std::max(a,c); s<std::min(a,c)+n; ++s) {
++            for (int s=std::max(std::max(a,c),lo[i]); s<std::min(std::min(a,c)+n,end[i]); ++s) {
+                 auto v = mode(i,s);
+                 double k = v[a]*v[c];
+                 if (k==0.) continue;
+@@ -111,8 +112,17 @@
+ public:
+     Wick(int orbitals, int count, const double* weights)
+         : n(orbitals), d(2*n), size(d*d), groups(count), w(weights),
+-          down(4u*size), factors(4u*size), products(4u*size_t(groups)*size),
+-          xg(size_t(groups)*n*n), xh(xg.size()), exchange(size_t(groups)*groups) {}
++          lo(groups,2*n-1), end(groups,0), down(4u*size), factors(4u*size),
++          products(4u*size_t(groups)*size), xg(size_t(groups)*n*n), xh(xg.size()),
++          exchange(size_t(groups)*groups) {
++        // For relative k, total L=n-1-k and M=s-(n-1), hence k<=s<2*n-1-k.
++        // Infer support from exact zeros so arbitrary basis order is preserved.
++        for (int i=0;i<groups;++i) for (int s=0;s<2*n-1;++s)
++            for (int a=0;a<n;++a) if (mode(i,s)[a]!=0.) {
++                lo[i]=std::min(lo[i],s); end[i]=s+1;
++                break;
++            }
++    }
+ 
+     void pair(const Z* row, Z* early, Z* late, Z* two) {
+         const Z* u2 = row;
+@@ -140,8 +150,9 @@
+         for (int s=0; s<2*n-1; ++s) {
+             partial<false>(s,gu,gd,xg);
+             partial<true>(s,hu,hd,xh);
+-            for (int i=0; i<groups; ++i) for (int j=0; j<groups; ++j) {
+-                for (int t=0; t<2*n-1; ++t) {
++            for (int i=0; i<groups; ++i) if (s>=lo[i] && s<end[i])
++            for (int j=0; j<groups; ++j) {
++                for (int t=lo[j]; t<end[j]; ++t) {
+                     Z g{}, h{};
+                     auto v = mode(j,t);
+                     for (int c=std::max(0,t-n+1); c<=std::min(n-1,t); ++c) {
+--- a/backend/transport.cpp
++++ b/backend/transport.cpp
+@@ -75,8 +75,7 @@
+ 
+     double weight(const Matrix& left, const Matrix& q, double vol, double lv) {
+         lapack.multiply(overlap,left,q,true);
+-        lapack.condition(overlap,64.*d*eps,limit);
+-        double value=2*(vol+lv+lapack.log_abs_det(overlap));
++        double value=2*(vol+lv+lapack.local_log_abs_det(overlap,64.*d*eps,limit));
+         require(std::isfinite(value),"nonfinite overlap log");
+         return value;
+     }
+@@ -103,7 +102,7 @@
+ // use C order (time, chain, ...). 'upper' is optional and only holds L entries.
+ static int history_impl(int d, int n, int slices, int chains, double cond, double tol,
+         const transport::Z* layers, transport::Z* frames, double* volumes, transport::Z* upper,
+-        double* diagnostics) noexcept {
++        double* diagnostics, double* qr_residual=nullptr) noexcept {
+     using namespace transport;
+     if (!valid_dimensions(d,n,slices,chains) || !(cond>0) || !(tol>=0)
+             || !layers || !frames || !volumes) return 1;
+@@ -125,12 +124,12 @@
+                 diagnostics[0]=op.max_cond;
+                 diagnostics[1]=op.max_res;
+             }
++            if (qr_residual) *qr_residual=op.max_res;
+         });
+     });
+ }
+ 
+-// Public histories, including Green measurements and reference replay,
+-// always compute the true SVD diagnostic. Only the sampler can opt out.
++// Public histories and reference replay always compute the true SVD diagnostic.
+ DQCP_EXPORT int dqcp_v2_history(int d, int n, int slices, int chains, double cond, double tol,
+         const transport::Z* layers, transport::Z* frames, double* volumes, transport::Z* upper,
+         double* diagnostics) noexcept {
+@@ -141,6 +140,16 @@
+ int sampling_history(int d,int n,int slices,double cond,double tol,
+         const transport::Z* layers,transport::Z* frames,double* volumes) noexcept {
+     return history_impl(d,n,slices,1,cond,tol,layers,frames,volumes,nullptr,nullptr);
++}
++
++// Only Greens::qr_residual is consumed. Use the existing conservative R
++// certificate and triangular logdet, never substitute a bound for an SVD
++// diagnostic. All per-cut overlap SVDs remain in greens.cpp.
++int measurement_history(int d,int n,int slices,double cond,double tol,
++        const transport::Z* layers,transport::Z* frames,double* volumes,
++        transport::Z* upper,double* residual) noexcept {
++    if (!residual) return 1;
++    return history_impl(d,n,slices,1,cond,tol,layers,frames,volumes,upper,nullptr,residual);
+ }
+ 
+ // Backward histories are already QR-checked by the caller. In a shared sweep,
+--- a/backend/blas_lapack.hpp
++++ b/backend/blas_lapack.hpp
+@@ -28,6 +28,12 @@
+ #ifdef __FAST_MATH__
+ #error "QR and Metropolis gates require IEEE floating-point semantics."
+ #endif
++
++#ifndef DQCP_OVERLAP_SCREEN
++#define DQCP_OVERLAP_SCREEN 0
++#endif
++static_assert(DQCP_OVERLAP_SCREEN>=0 && DQCP_OVERLAP_SCREEN<=2,
++              "overlap: 0 original, 1 certificate, 2 certificate with SVD shadow");
+ 
+ namespace transport {
+ using Z = std::complex<double>;
+@@ -132,6 +138,13 @@
+ 
+ inline OpenBLAS blas;
+ 
++#ifdef DQCP_OVERLAP_AUDIT
++struct OverlapAudit {
++    size_t passed=0, fallback=0, checked=0, mismatched=0;
++};
++inline thread_local OverlapAudit overlap_audit;
++#endif
++
+ // One workspace per history or per sweep, reused for every slice and branch.
+ template<class I> class Lapack {
+     I m, n, qr_work=0, svd_work=0;
+@@ -212,6 +225,44 @@
+         blas.call<4>(&n,&n,a.data(),&n,indices.data(),&info);
+         require(info==0,"zgetrf failed");
+         return diagonal_log_abs_det(a);
++    }
++
++    // Confined to local weights. Public diagnostics, marginal replays,
++    // out-of-range dimensions and all doubtful overlaps keep the original SVD.
++    double local_log_abs_det(Matrix& a, double floor, double limit) {
++        if constexpr (DQCP_OVERLAP_SCREEN!=0) {
++            if (n>=2 && n<=64) {
++                const double lower=overlap_lower_bound(a);
++                if (lower>0 && floor<lower/16 && limit>16*std::sqrt(n+1.)/lower) {
++                    const double value=diagonal_log_abs_det(scratch);
++#ifdef DQCP_OVERLAP_AUDIT
++                    ++overlap_audit.passed;
++#endif
++                    if constexpr (DQCP_OVERLAP_SCREEN==2) {
++#ifdef DQCP_OVERLAP_AUDIT
++                        ++overlap_audit.checked;
++#endif
++                        try {
++                            const double kappa=condition(a,floor,limit);
++                            require(sigma.back()>=lower && kappa<=std::sqrt(n+1.)/lower,"unsafe overlap bound");
++                            const double ref=log_abs_det(a);
++                            require(std::memcmp(&ref,&value,sizeof(double))==0,"changed overlap logdet");
++                        } catch (...) {
++#ifdef DQCP_OVERLAP_AUDIT
++                            ++overlap_audit.mismatched;
++#endif
++                            throw;
++                        }
++                    }
++                    return value;
++                }
++#ifdef DQCP_OVERLAP_AUDIT
++                ++overlap_audit.fallback;
++#endif
++            }
++        }
++        condition(a,floor,limit);
++        return log_abs_det(a);
+     }
+ 
+     // Only for the upper triangle extracted by reduced_qr, after its gate.
+@@ -280,6 +331,72 @@
+     }
+ 
+ private:
++    // Recompute the residual of the actual rounded factors, without
++    // assuming any particular pivot stability or LAPACK backward error.
++    double overlap_lower_bound(const Matrix& a) {
++        double anorm2=0;
++        for (auto z:a.a) anorm2+=std::norm(z);
++        if (!(anorm2<=n+.5)) return 0;
++        scratch=a;
++        if (dqcp::active_profile) ++dqcp::active_profile->lu_calls;
++        I info=0;
++        blas.call<4>(&n,&n,scratch.data(),&n,indices.data(),&info);
++        if (info!=0) return 0;
++        return n==5 ? certify_factors<5>(a,scratch,indices.data())
++                    : certify_factors<0>(a,scratch,indices.data());
++    }
++
++#ifdef DQCP_OVERLAP_AUDIT
++public: // test injected corrupt LU factors independently of the linked LAPACK
++#endif
++    // A lower bound on sigma_min(A), or 0 for "run the original SVD".
++    // The caller verified 2<=n<=64 and squared Frobenius norm <=n+.5.
++    // IPIV describes successive one-based row swaps, not a final permutation.
++    template<int fixed>
++    static double certify_factors(const Matrix& a, const Matrix& lu, const I* ipiv) {
++        const int N=fixed ? fixed : a.rows;
++        constexpr int capacity=fixed ? fixed : 64;
++        int perm[capacity];
++        for (int i=0;i<N;++i) perm[i]=i;
++        double det2=1;
++        for (Z z:lu.a) if (!(std::norm(z)<=100.)) return 0;
++        for (int j=0;j<N;++j) {
++            if (ipiv[j]<j+1 || ipiv[j]>N) return 0;
++            std::swap(perm[j],perm[ipiv[j]-1]);
++            double d2=std::norm(lu.a[j*(N+1)]);
++            if (!(d2>=0x1p-32)) return 0;
++            det2*=d2;
++            if (det2<0x1p-700 || det2>0x1p700) return 0;
++        }
++        if (!(det2>=0x1p-32)) return 0;
++        double error2=0;
++        Z r[capacity];
++        for (int j=0;j<N;++j) {
++            for (int i=0;i<N;++i) r[i]=a.a[j*N+perm[i]];
++            for (int k=0;k<=j;++k) {
++                const Z u=lu.a[j*N+k];
++                r[k]-=u;
++                for (int i=k+1;i<N;++i) r[i]-=lu.a[k*N+i]*u;
++            }
++            for (int i=0;i<N;++i) error2+=std::norm(r[i]);
++        }
++        if (!(error2<=0x1p-64)) return 0;
++        // Binary64, nearest, no reassociation. The checks give |component|<11,
++        // including the implicit unit diagonal. For n<=64 all scalar
++        // intermediates are <2^14. Each residual component uses <=257
++        // roundings with absolute errors <=2^-39 (also true for subnormals),
++        // combined by addition only. The sum-of-squares test bounds each
++        // computed component by 2^-31, hence ||PA-LU||_F < 2^-22.
++        // The positive Frobenius sum has <=8193 roundings along any path,
++        // so ||A||_F^2 < n+.51 and ||LU||_F^2 < n+1. By AM-GM the largest
++        // n-1 singular values of LU have product <=(1+2/(n-1))^((n-1)/2)<3.
++        // Pivot norms and their running product stay normal. Even with 1%
++        // slack, for D=sqrt(det2)>=2^-16 Weyl gives
++        // sigma_min(A) >= .99*D/3 - 2^-22 > D/4.
++        return .25*std::sqrt(det2);
++    }
++
++private:
+     double diagonal_log_abs_det(Matrix& a) {
+         double logdet=0.;
+         for (int i=0; i<n; ++i) logdet+=std::log(std::abs(a(i,i)));

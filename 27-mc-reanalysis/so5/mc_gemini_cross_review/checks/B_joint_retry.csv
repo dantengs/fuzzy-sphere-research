@@ -1,0 +1,5 @@
+job,window,model,n,old_k,old_chi2,old_omega,strict_chi2,correct_k,correct_chi2,dof,red_chi2,p,best_converged,converged_starts,max_penalty
+366,W8_th>=pi/4 Nmin=25,j_cfp_nofs,216,25,657.446,2.2366,657.446,16,846.472,200,4.2324,2.334e-80,True,17,0.0
+387,W6_th>=11pi/32 Nmin=13,j_cfp_nofs,168,25,467.915,1.671,510.123,16,790.408,152,5.2001,6.656e-87,True,18,0.0
+394,W6_th>=11pi/32 Nmin=25,j_cfp_nofs,144,25,393.638,1.0,393.638,16,532.791,128,4.1624,8.578e-51,True,18,0.0
+401,W6_th>=11pi/32 Nmin=49,j_cfp_nofs,120,25,267.291,1.0,253.751,16,289.986,104,2.7883,1.796e-19,True,18,0.0

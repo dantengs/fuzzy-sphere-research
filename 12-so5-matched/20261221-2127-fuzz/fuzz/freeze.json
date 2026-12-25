@@ -1,0 +1,11 @@
+{
+  "problem": "so5_mirror_5g1_v1",
+  "base_commit": "a8e11d163d48d2e220a0d58090a6b74b4ef5b6e1",
+  "solver": "FuzzifiED 2.0.1 and Julia 1.11.7 Float64 dense per joint symmetry block",
+  "spectrum": "all states at Ne=2N, Lz=0, n0=n3, n1=n2 (original convention), both PH signs without orbital reversal",
+  "targets": "E0 unique absolute ground, S and J first positive gaps at ground PH and (L2,C2)=(0,0),(2,3). Delta=ratio=2*S/J. Average degenerate copies within 1e-9. J count even.",
+  "small": "N=3 two-particle and half-filled analytic pair products, PH commutators, full reduced vs direct unblocked spectrum",
+  "gates": "thresholds frozen in check.jl and solve.jl, no N5 before test.pass + successful scheduler completion; no larger N",
+  "runs": "one small job then one benchmark job, 1 CPU with SMT disabled, 4GiB requested. Independent Julia process for cold timing and second process invoking full pipeline twice for warm timing; require identical values and all levels. No random sampling.",
+  "isolation": "preserve all attempts, do not inspect energies or unfiltered logs. On failure halt, diagnose and revalidate using a new immutable snapshot. No tuning to reference values."
+}

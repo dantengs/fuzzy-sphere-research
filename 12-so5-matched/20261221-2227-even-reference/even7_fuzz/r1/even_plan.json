@@ -1,0 +1,67 @@
+{
+  "id": "even_scalar_v1",
+  "created_utc": "2026-12-21 14:26:09 UTC",
+  "scope": "Validate PQMC with a fixed dimension rule, only one N=8 production batch if cleared. Old N=8 stage8 and its failed 11/15 are closed and will never be reclassified. Its subsequent all-even 15/15 was a same-target diagnostic. This protocol uses a new independent N=7 control at the first size admitting V6. The N=8 raw values and spectra have remained sealed, only the gate flags and a prior historical scale are known.",
+  "inherit": "p03/plan.json physical settings, timing, acceptance and sample sizes; stage8 overrides for N=8. g=1, S from the same PH sector as ground and L2=C2=0, J from L2=2 C2=3 with same PH. Delta=2S/J. The one estimator is expanded.extract with original E weights, shifts, directional rules, signal tests and current. No change of fit or selection by labels.",
+  "artifacts": {
+    "stage8.json": "b9f481cf7b113c2af997090a792151813d29c8d03328d1f88f05255ad44be5b9",
+    "rank8/pairdiag.json": "077894865f6bfd9d2c4c214ae384e79a95a9cc2638b5d41c1b843439ca1c0848",
+    "p03/plan.json": "885732346f0e00ddb01b6cef9f0173e43717227dc1b4b31676e35d1a72312600",
+    "pairanalysis/expanded.py": "55039da0bf11c2a6f332253d0bf461c17561d6ca81b90b164fc94cc0a1943f6b",
+    "routeE/moments.py": "eb23f5844058557961e5a1ba66a7dcfbfd2cf9468aa9bbbaa777a01b51f27ced",
+    "p08/blind2/extract.py": "3562de2c9169e9238af80e3f66fa7a7eacac511a039d41090a80864b154d6e99",
+    "pqham/v04/build/combined": "30dfa5dc9a53407a3dbb56e186d8d23df818fa1ee7e40bb0be0f490703938737",
+    "rank8/gate.py": "5d3cc0449a6d1ef8009297b4034b681e925090ccfa01d38437de3f25622e5d4d",
+    "p03/compare/ed_gate.py": "1d48b797e5a4602198ab680e964fc46dd62cc5f2a25a16ffba6e288706a632d6",
+    "p06/compare/match.py": "ee48da42f8cc41f8cb56f5eab73a2f51572f47bd4745a854db25ad46ebbe71d8",
+    "pairanalysis/N8/prediction.seal": "0d5c698eb6562ea05937777cd8eb7e31abde3089c163f1c7ab2ba320e078f552",
+    "fuzz_sparse/r2/43224/start1.sealed.json": "53d55f5a6356f04854d3121e8c38a31ebda6de6bab0f3fc36e85e8a9f366e384"
+  },
+  "allowed_k": "all even k in [0,N), V0 measured not fitted, D_k auxiliary fixed-field audit only.",
+  "benchmark": "N5 and N7 and N8 spectra by independent FuzzifiED, ordered one/late/two/conn, H and J by matched fixed-time references as applicable. Only FuzzifiED truth used for spectral errors. Never feed labels to the estimators or the sampler.",
+  "n8_mc": {
+    "n": 8,
+    "relatives": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "root_seed": 202612211851,
+    "task_id": "so5_center_E_8g1_v1",
+    "chains": 64,
+    "block_length": 96,
+    "blocks": 3,
+    "warmup": 1024,
+    "measure_every": 2,
+    "measurements_per_chain": 288,
+    "trace2_chains": [
+      0
+    ],
+    "parts": [
+      13,
+      13,
+      13,
+      13,
+      12
+    ],
+    "family": 986
+  },
+  "field_check": {
+    "sizes": [
+      7,
+      8
+    ],
+    "configuration": "Use p03 same g,dt and 200 slices, all 12 mirror pairs. Two deterministic checks only, zero and first Gaussian field per n; disjoint from production RNG. Original vs accelerated physical path plus independent full pair Wick and J component verification, compare relative to max(1,abs(reference)) at <2e-8. Include all ordered V matrix entries, V one, J, H and particle number checks. Do not require symmetry across single-field insertions.",
+    "root_seed": 202612211926,
+    "task_id": "fixed_even_v1",
+    "chain_id": 0
+  },
+  "release": [
+    "N5 prior independent MC acceptance plus deterministic same-input replay of all 64 deletions and synthetic 4x4 including rejection cases. Require fixed-field and whole-chain backend equivalence. Check each modified reference on N5 before using it for larger n.",
+    "N7 independently sealed continuous predictions on the two original total projections 8 and 12, plus FuzzifiED targets in an isolated process. Require 15/15 exact continuous tests with the same limits as p03 and independent fixed-field checks including V6. No N7 production batch. No reading any numerical label before final outcome or a terminal failure.",
+    "Only if N7 passes, validate the N8 fixed fields, and compute the N8 Gaussian-averaged transfer reference at the original 200 slices, dt=.04 with all V and all three J components. Verify cost with a small pilot first. Reuse the identically prescribed mirror predictions in pairanalysis/N8/full/a,b with checked J and E. Seal the step prediction c before calling the unchanged 24 p03 checks. Independent audit required for release.",
+    "Only after full prior acceptance, run a single batch at N8 on the five EPYC9755 hosts. Freeze driver and inputs first. No replacement, retry, thinning or supplemental draws. After all predictions and deletion results are sealed, review provenance and evaluate all 986 raw components jointly by p06, plus E signal and shape checks and p06 gap and ratio gates. Review tails and statistical limitations separately.",
+    "On any physical failure stop escalation. Archive failures. No threshold, window, k, seed or fit changes. Technical faults permit only a documented targeted fix after stopping and verification."
+  ]
+}

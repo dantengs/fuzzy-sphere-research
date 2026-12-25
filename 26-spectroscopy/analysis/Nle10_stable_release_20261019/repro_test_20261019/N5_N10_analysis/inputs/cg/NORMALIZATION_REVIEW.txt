@@ -1,0 +1,148 @@
+Independent normalization review, 2026-10-17
+
+Scope: generalized scalar-source three-point matrix extraction, N5–11,
+source Delta<=5, target Delta<=6.6, spatial spin l<=4, inserted phi/S/T.
+Representation set: 1,5,10,14,30,35,35p,55,81. This does not certify
+primary identities, complete spectral windows, or arbitrary spinning correlators.
+
+1. Clebsch–Gordan and trace conventions: accepted for multiplicity one.
+
+Let U_(a b),c be the unitary embedding C -> A tensor B, U^dagger U=I_C.
+Then sum_abc |U|^2=dim(C), so I_abc=U_(ab),c/sqrt(dim(C)) has unit
+Frobenius norm. A matrix amplitude lambda_iso U equals lambda_3j I with
+lambda_3j=sqrt(dim(C))*lambda_iso. Permutations preserve the Frobenius
+norm; in a one-dimensional invariant space the permuted invariant differs
+only by a phase. Therefore absolute lambda_3j is permutation comparable.
+Signed equality additionally requires globally compatible invariant phases.
+Original isolib.cg_iso takes abs(overlap), so its signed diagonal output
+is a component-based sign convention, not a proven permutation-invariant sign.
+
+For symmetric traceless internal tensors, define T_abc by complete index
+contraction (one contraction graph; n_AB=(kA+kB-kC)/2, and cyclically).
+Set K=||T||_F. Then lambda_trace=lambda_3j/K and
+K=sqrt(dim(C))*t_zonal/cg_iso for the positive zonal contractions used here.
+safe_cg.py computes T and K directly; no hardcoded CGT is needed. All 12
+allowed unordered triples relevant to the insertion set, and all applicable
+permutations, agree with the CG identity to 1.4432899320127035e-15.
+All original hardcoded CGT values agree with the independently contracted
+unit zonal tensors to their quoted precision.
+Examples: K(5,5,1)=sqrt5, K(14,14,1)=sqrt14,
+K(5,5,14)=sqrt14, K(14,14,14)=4.34741302385683.
+
+safe_cg.py constructs all nine representations directly from tensor
+symmetrizers and Casimir eigenspaces. It never opens reps.pkl. The saved
+trusted_reps_numeric_v1.npz contains only arrays and uses allow_pickle=False.
+cg_factors.json has 972 factor records, explicit unsupported reasons,
+trace_K entries for all relevant permutations, and exchange_parity evidence.
+In the six staged matrix files N5–9,11 there are 209 distinct mapped CG keys:
+9363 supported rows, 703 vanishing-component rows, 13409 representation-
+forbidden rows, and 121 multiplicity-unresolved rows. Counts exclude unmapped
+representations and are diagnostic row counts, not independent OPE channels.
+
+2. Internal multiplicity is a real, unavoidable limitation of scalar division.
+
+35 tensor 14 ->35 has multiplicity two (Casimir eigenspace dimension70).
+81 tensor14 ->81 likewise has multiplicity two (dimension162).
+Original isolib returns -1 and silently drops these. Preserve the measured
+component rows and mark the coefficients unresolved, never forbidden/zero.
+An independent exchange decomposition of 35 tensor35 ->14 gives TWO
+symmetric copies and ZERO antisymmetric copies. Thus Bose symmetry does
+not reduce its even-spin ambiguity to one number. The current table cannot
+claim a complete set of independent invariants in these channels.
+
+3. Spatial spin normalization: accepted with the documented harmonic convention.
+
+A unit-norm rank-l STF polarization in 3D obeys
+E_l:n^l=sqrt(l!/(2l-1)!!)*P_l(cos(theta)). Orthogonality of spherical
+harmonics gives ME_l/ME_vac=lambda*sqrt(l!/(2l+1)!!), assuming the same
+GetComponent normalization as the vacuum rank-zero anchor. Therefore
+c_l=sqrt((2l+1)!!/l!) is correct. For l=0..4:
+1, sqrt3, sqrt(15/2), sqrt(35/2), sqrt(315/8).
+The frozen ope3.jl header explicitly uses this convention; its canonical
+stress coefficient is twice the earlier production stress normalization.
+
+4. Tensor insertion odd-l pairing sign: independently validated.
+
+Use me_1+(-1)^l me_2, as in the original script. ZhouGenerator.jl explains
+the (-1)^l correction after reversing pair spherical components.
+More decisively, for N5 source55 Delta=3.95157 -> target55 spin3
+Delta=6.27361, dividing by safe CG factors gives across three sectors:
+minus: 0.004179662803542423,0.004179662803542462,0.0041796628035424424;
+plus:  0.007762230920864569,0.015578743176840059,0.02089831401771222.
+Minus agrees to 9.34e-15 relative; plus disagrees by 62.857 percent.
+All 20 cross-sector groups with both states sigmaE<=1e-6 agree under minus
+to at most 3.83e-14 relative. See tensor_odd_crosssector_audit.json.
+Forbidden-representation leakage separately validates even-l plus; by
+itself that leakage cannot choose the odd-l sign.
+
+5. Must-fix S insertion: explicit parity-even projection is justified.
+
+The frozen ZhouGenerator.jl uses uncentered d=n^2 and p=Delta^dagger Delta.
+With four local fermions {c_a,c_b^dagger}=kappa delta_ab, n=sum c^dagger c,
+Delta=c1 c2+c3 c4, PH sends n->4kappa-n and p->p+2kappa^2-kappa n.
+Thus d_odd=4kappa(n-2kappa), p_odd=kappa(n-2kappa)/2; d_odd=8p_odd.
+The parity-even local scalar is
+ S_even=S-kappa(4 beta_rho+beta_Delta/2)n
+          +kappa^2(8 beta_rho+beta_Delta)I.
+For radius^2=N the local kernel gives kappa=N/(4pi radius^2)=1/(4pi).
+An independent 16-state Fock oracle verifies these identities to 2.09e-17.
+
+Raw data match this diagnosis: opposite-parity S rank2–4 rows have
+max|me1-8me2|=8.74e-14. Yet the unprojected coefficients are NOT small:
+N11 rank2 T'->14 spin2 P- has |ME|/|Z_S|=2.8875881444;
+rank3 T'->14 spin3 P- has 1.2963899419.
+Changing the relative sign of beta does not repair the operator while
+preserving its established calibration.
+
+The parity_kk convention already includes the spin factor:
+P_phys=p_seg*p_seg(vacuum)*(-1)^L (frozen parity.jl).
+For scalar source -> spin-l target, the parity-even harmonic projection is
+O_l_even=[O_l+(-1)^l P_seg O_l P_seg]/2, hence
+ME_even=(1+P_X P_Z)*ME_raw/2.
+Implement this as an explicit NEW definition of the S insertion. Preserve
+raw ME and raw coefficients, projection factor, parity evidence, and the
+name of the projected convention. A projected zero is not a raw measured
+zero. Project only certified parity eigenstates with reliable state joins.
+The rank0 half-filled sector is unchanged because n0 is a fixed constant;
+rank1 total-density harmonic is proportional to total L and kills scalar
+sources. The vacuum-to-stress calibration is unchanged (both P+).
+
+6. Parity and Bose rules: do not infer exact zeros from a numerical threshold.
+
+For the reported physical parity labels the relevant scalar-source rule is
+P_X P_O P_Z=+1, with NO additional (-1)^l. Exact integer-sector KK-mode
+joins show phi and T forbidden-parity amplitudes <=2.01e-12 in units of
+their insertion normalization, while allowed odd-l values are order one.
+An extra (-1)^l would incorrectly forbid phi phi J.
+
+For two IDENTICAL scalar operators Bose requires exchange_sign*(-1)^l=+1.
+Same representation alone does not mean identical operator. Exchange signs:
+5 tensor5 ->1,14 symmetric; ->10 antisymmetric.
+14 tensor14 ->1,14,35p,55 symmetric; ->10,81 antisymmetric.
+These signs were computed from the swap operator in the target Casimir
+eigenspaces. Keep group-forbidden, component-zero, parity-projected-zero,
+Bose-forbidden, numerically-small, and missing/unresolved distinct.
+
+7. Ward checks: use matching internal and spacetime conventions.
+
+Stress: in the trace convention lambda_RRstress/lambda_phiphistress
+=Delta_R/Delta_phi for normalized orthogonal scalar primaries and a common
+stress normalization. In iso/3j convention the ratio is instead
+sqrt(dimR/5)*Delta_R/Delta_phi. Thus divide stress 3j values by sqrt(dimR)
+before comparing with named canonical stress values or the dimension ratio.
+
+Current: in the current-target iso or3j convention and common generators,
+lambda_RRJ/lambda_phiphiJ=sqrt[C2(R) dimR/(C2(5)*5)]. For R14 this is
+sqrt7, not merely a Casimir ratio. The supplied N6,7,8,9,11 ttJ/vvJ data
+give ratio-of-linear-intercepts2.6932253 and a fit of finite-size ratios
+2.6676988, compared with sqrt7=2.6457513. This is a finite-size consistency
+check, not an exact identity of the microscopic proxy. N10 was absent
+from that provisional fit and must be included in final numerical fits.
+
+Ward identities apply to the appropriate conserved-current/stress structure
+with specified CJ/CT, generators, two-point normalization and scalar primary
+identities. They do not reconstruct arbitrary correlators involving two or
+three spinning operators. The scalar-scalar-spin structure convention is
+consistent with Costa et al., Spinning Conformal Correlators,
+https://arxiv.org/abs/1107.3554 (section4.2); all numerical claims above come
+from the local code/data or the standalone algebraic checks in this folder.

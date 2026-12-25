@@ -1,0 +1,18 @@
+# N=8 comparison with Tcc ED (g=0.9) on one shared cluster node (64 cores per target).
+N = 8
+g = 0.9
+out = "/work/example/dqcp_dmrg/v0.1.0/results/N8_g0.9_local"
+scratch_root = "/tmp/fsdmrg_N8_g0.9"   # node-local: NFS scratch was 12x slower (bench 5217)
+n_threads = 64
+stack_mem_gb = 40
+bond_dims = [500, 1000, 2000, 3000, 4000]
+sweeps_per_stage = 12
+stage_tol = 1e-6
+final_tol = 1e-9
+reinject_eps = 1e-3
+S_init = "vacuum"
+lambda_L = 5.0
+lambda_C = 5.0
+mu_SB = 5.0
+proj_weight = 20.0
+iprint = 1

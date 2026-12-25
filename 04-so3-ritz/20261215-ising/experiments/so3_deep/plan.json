@@ -1,0 +1,451 @@
+{
+  "schema": "so3-block-plan/2",
+  "modules": {
+    "pole": [
+      "experiments/so3_deep/block_worker.py",
+      "so3_deep/__init__.py",
+      "so3_deep/pairs.py",
+      "so3_deep/projected.py",
+      "so3_deep/ritz.py"
+    ],
+    "all": [
+      "experiments/so3_deep/block_worker.py",
+      "so3_deep/__init__.py",
+      "so3_deep/pairs.py",
+      "so3_deep/projected.py"
+    ],
+    "shifted": [
+      "experiments/so3_deep/block_worker.py",
+      "so3_deep/__init__.py",
+      "so3_deep/pairs.py",
+      "so3_deep/projected.py"
+    ],
+    "explicit": [
+      "experiments/so3_deep/block_worker.py",
+      "so3_deep/validation/explicit.py"
+    ],
+    "anchor": [
+      "experiments/so3_deep/block_worker.py",
+      "so3_dimensions/dimensions.py",
+      "so3_dimensions/verify_dimensions.py",
+      "so3_ritz/src/so3_ritz/__init__.py",
+      "so3_ritz/src/so3_ritz/cli.py",
+      "so3_ritz/src/so3_ritz/solver.py",
+      "so3_ritz/src/so3_ritz/singlet.py",
+      "so3_ritz/src/so3_ritz/wick.py",
+      "so3_ritz/src/so3_ritz/orbitals.py"
+    ],
+    "audit": [
+      "experiments/so3_deep/block_audit.py",
+      "so3_deep/__init__.py",
+      "so3_deep/calibrate.py",
+      "so3_dimensions/dimensions.py",
+      "so3_dimensions/verify_dimensions.py"
+    ],
+    "independent": [
+      "experiments/so3_deep/block_worker.py",
+      "so3_deep/validation/tcheck.py",
+      "so3_ritz/validation/frontier.py"
+    ]
+  },
+  "stages": {
+    "bs4": {
+      "jobs": {
+        "bsp": {
+          "entry": "block_worker",
+          "minutes": 8,
+          "mem_gib": 2,
+          "cases": {
+            "sizes": [2,3,4,5],
+            "kind": "pole"
+          }
+        },
+        "bsf": {
+          "entry": "block_worker",
+          "minutes": 8,
+          "mem_gib": 2,
+          "cases": {
+            "sizes": [2,3,4,5],
+            "kind": "all"
+          }
+        },
+        "bse": {
+          "entry": "block_worker",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [2,3,4,5],
+            "kind": "explicit"
+          }
+        },
+        "bsa": {
+          "entry": "block_worker",
+          "minutes": 8,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [2,3,4,5],
+            "kind": "anchor"
+          }
+        },
+        "bsind0": {
+          "entry": "block_worker",
+          "minutes": 50,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [2,3,4,5],
+            "kind": "independent"
+          }
+        }
+      }
+    },
+    "bs_check4": {
+      "source": "bs4",
+      "jobs": {
+        "bsreview": {
+          "entry": "block_audit",
+          "minutes": 8,
+          "mem_gib": 2,
+          "inputs": [
+            "bsp",
+            "bsf",
+            "bse",
+            "bsa",
+            "bsind0"
+          ],
+          "cases": {
+            "sizes": [2,3,4,5],
+            "inputs": {
+              "bsp": {
+                "sizes": [2,3,4,5],
+                "kind": "pole"
+              },
+              "bsf": {
+                "sizes": [2,3,4,5],
+                "kind": "all"
+              },
+              "bse": {
+                "sizes": [2,3,4,5],
+                "kind": "explicit"
+              },
+              "bsa": {
+                "sizes": [2,3,4,5],
+                "kind": "anchor"
+              },
+              "bsind0": {
+                "sizes": [2,3,4,5],
+                "kind": "independent"
+              }
+            },
+            "checks": [
+              "algebra",
+              "alternate_trace",
+              "anchor_cli",
+              "calibration",
+              "canonical_fractions",
+              "independent_pencil",
+              "independent_J_T",
+              "metric_rank",
+              "moments",
+              "residual",
+              "weights"
+            ]
+          }
+        }
+      }
+    },
+    "bm1": {
+      "jobs": {
+        "bmp": {
+          "entry": "block_worker",
+          "minutes": 15,
+          "mem_gib": 3,
+          "cases": {
+            "sizes": [6,7,8],
+            "kind": "pole"
+          }
+        },
+        "bmf": {
+          "entry": "block_worker",
+          "minutes": 30,
+          "mem_gib": 4,
+          "cases": {
+            "sizes": [6,7,8],
+            "kind": "all"
+          }
+        },
+        "bme": {
+          "entry": "block_worker",
+          "minutes": 50,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [6],
+            "kind": "explicit"
+          }
+        },
+        "bma": {
+          "entry": "block_worker",
+          "minutes": 8,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [6,7,8],
+            "kind": "anchor"
+          }
+        },
+        "bmind0": {
+          "entry": "block_worker",
+          "minutes": 50,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [6,7,8],
+            "kind": "independent"
+          }
+        }
+      },
+      "gate": "bs_check4"
+    },
+    "bm_check1": {
+      "source": "bm1",
+      "jobs": {
+        "bmreview": {
+          "entry": "block_audit",
+          "minutes": 8,
+          "mem_gib": 2,
+          "inputs": [
+            "bmp",
+            "bmf",
+            "bme",
+            "bma",
+            "bmind0"
+          ],
+          "cases": {
+            "sizes": [6,7,8],
+            "inputs": {
+              "bmp": {
+                "sizes": [6,7,8],
+                "kind": "pole"
+              },
+              "bmf": {
+                "sizes": [6,7,8],
+                "kind": "all"
+              },
+              "bme": {
+                "sizes": [6],
+                "kind": "explicit"
+              },
+              "bma": {
+                "sizes": [6,7,8],
+                "kind": "anchor"
+              },
+              "bmind0": {
+                "sizes": [6,7,8],
+                "kind": "independent"
+              }
+            },
+            "checks": [
+              "algebra",
+              "alternate_trace",
+              "anchor_cli",
+              "calibration",
+              "canonical_fractions",
+              "independent_pencil",
+              "independent_J_T",
+              "metric_rank",
+              "moments",
+              "residual",
+              "weights"
+            ]
+          }
+        }
+      }
+    },
+    "bl1": {
+      "jobs": {
+        "blp9": {
+          "entry": "block_worker",
+          "minutes": 30,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [9,10],
+            "kind": "pole"
+          }
+        },
+        "blp11": {
+          "entry": "block_worker",
+          "minutes": 40,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [11],
+            "kind": "pole"
+          }
+        },
+        "blp12": {
+          "entry": "block_worker",
+          "minutes": 55,
+          "mem_gib": 6,
+          "cases": {
+            "sizes": [12],
+            "kind": "pole"
+          }
+        },
+        "blf": {
+          "entry": "block_worker",
+          "minutes": 55,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [9],
+            "kind": "all"
+          }
+        },
+        "blt10": {
+          "entry": "block_worker",
+          "minutes": 30,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [10],
+            "kind": "shifted"
+          }
+        },
+        "blt11": {
+          "entry": "block_worker",
+          "minutes": 40,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [11],
+            "kind": "shifted"
+          }
+        },
+        "blt12": {
+          "entry": "block_worker",
+          "minutes": 55,
+          "mem_gib": 6,
+          "cases": {
+            "sizes": [12],
+            "kind": "shifted"
+          }
+        },
+        "bla": {
+          "entry": "block_worker",
+          "minutes": 8,
+          "mem_gib": 1,
+          "cases": {
+            "sizes": [9,10,11,12],
+            "kind": "anchor"
+          }
+        },
+        "blind0": {
+          "entry": "block_worker",
+          "minutes": 50,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [9,10],
+            "kind": "independent"
+          }
+        },
+        "blind1": {
+          "entry": "block_worker",
+          "minutes": 50,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [11],
+            "kind": "independent"
+          }
+        },
+        "blind2": {
+          "entry": "block_worker",
+          "minutes": 50,
+          "mem_gib": 5,
+          "cases": {
+            "sizes": [12],
+            "kind": "independent"
+          }
+        }
+      },
+      "gate": "bm_check1"
+    },
+    "bl_check1": {
+      "source": "bl1",
+      "jobs": {
+        "blreview": {
+          "entry": "block_audit",
+          "minutes": 8,
+          "mem_gib": 2,
+          "inputs": [
+            "blp9",
+            "blp11",
+            "blp12",
+            "blf",
+            "blt10",
+            "blt11",
+            "blt12",
+            "bla",
+            "blind0",
+            "blind1",
+            "blind2"
+          ],
+          "cases": {
+            "sizes": [9,10,11,12],
+            "inputs": {
+              "blp9": {
+                "sizes": [9,10],
+                "kind": "pole"
+              },
+              "blp11": {
+                "sizes": [11],
+                "kind": "pole"
+              },
+              "blp12": {
+                "sizes": [12],
+                "kind": "pole"
+              },
+              "blf": {
+                "sizes": [9],
+                "kind": "all"
+              },
+              "blt10": {
+                "sizes": [10],
+                "kind": "shifted"
+              },
+              "blt11": {
+                "sizes": [11],
+                "kind": "shifted"
+              },
+              "blt12": {
+                "sizes": [12],
+                "kind": "shifted"
+              },
+              "bla": {
+                "sizes": [9,10,11,12],
+                "kind": "anchor"
+              },
+              "blind0": {
+                "sizes": [9,10],
+                "kind": "independent"
+              },
+              "blind1": {
+                "sizes": [11],
+                "kind": "independent"
+              },
+              "blind2": {
+                "sizes": [12],
+                "kind": "independent"
+              }
+            },
+            "checks": [
+              "algebra",
+              "alternate_trace",
+              "anchor_cli",
+              "calibration",
+              "canonical_fractions",
+              "independent_pencil",
+              "independent_J_T",
+              "metric_rank",
+              "moments",
+              "residual",
+              "weights"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

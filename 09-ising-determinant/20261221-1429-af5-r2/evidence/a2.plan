@@ -1,0 +1,21 @@
+2026-12-21T06:32:11+00:00
+9698b97c106825dfe352ae6c69b9771d731f8988b2a000c051e25000ee90137b  locks/mc2.sha
+8387d009ce66b7c36c57969d02c7f8189806ec8a0ae1c24e40e1750def9fd017  locks/ed2.sha
+402d530cb3ed08b43c2cf0a05a88c616cd6294eca6278b228a26668873f107c6  jobs/build2/seal
+8605f8076a45ea1ec7a31602a6d7b1b426c36529324daa4548d28c08874c4568  jobs/mt3/seal
+f68442ba57374c3ada2f7cce4e0ad45cbf944a7d1285dc4caf5fcfa94c624307  jobs/a1ed/seal
+074c29f65ab1ec510641a2e9578777d8ad5660e41a44d85fff54f64e3d32c5bd  src/mc2/mc/af5.cpp
+2133c2d185e7e4ef742acc96856de70d10fb9032c92b4d19658fedb38a6b0362  src/mc2/mc/analysis.py
+4741c3221c174578dceea7823e024cffcf291d6719a25533b3a865e7edddbbd9  src/mc2/mc/compare.py
+f8920b84fb8aab3be37edcea088f3e9c0f101fd4930b70ca0ff8e8eb95dabb93  src/mc2/mc/plan.json
+0dd30e81f43801f5f431a4797439816a40b3fa0f4d104b526a3940be196513e8  src/ed2/ed/reference.jl
+cb32232f11dd7f2942e49c89f48e4bc301362be4e57d978a436cb83af533fd90  src/ed2/ed/run.jl
+ad82b68bffc592feeec64abdad94f888e924511da8d3af45bb602a0ca18b7020  src/ed2/ed/sector.jl
+MC: bash src/mc2/ops/dispatch.sh a2mc mc2 16 mcrun build2 mt3
+ED unchanged sealed benchmark: a1ed
+REVIEW then compare: bash src/mc2/ops/dispatch.sh a2cmp mc2 1 compare a2mc a1ed
+Targeted independent v2 pilot. No pooling, no change of scope, no sample extension.
+Only status, resource allocation, verification of hashes before release. Review before compare.
+Wall clock (incl. startup, output and analysis), CPU time and max per-process RSS via wait4.
+ED cold process contains first solve plus warm solve. Warm solver separately in reference.
+Preserve failed attempts. Re-review fixes with a new attempt ID.
